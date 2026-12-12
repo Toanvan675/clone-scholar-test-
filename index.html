@@ -618,17 +618,32 @@
 
     /* 7. Texture đề mục nhóm menu bên trái (Tool, on-site, for you) */
     .rice-nav-group-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
       background-color: #c6dcf2;
       background-image: var(--nav-header-custom-bg, var(--tex-nav-heading));
       background-repeat: repeat;
       border: 1px solid #8faec9;
       border-radius: 2px 9999px 9999px 2px;
-      padding: 4px 14px 4px 10px;
+      padding: 4px 12px;
       font-size: 13px;
       font-weight: 800;
       color: #124375;
       text-shadow: -1px 0 #ffffff, 0 1px #ffffff, 1px 0 #ffffff, 0 -1px #ffffff;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(18, 67, 117, 0.08);
+    }
+
+    .rice-nav-group-title::before,
+    .rice-nav-group-title::after {
+      content: '☁';
+      font-size: 11px;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: -1px 0 #5b87b5, 0 1px #5b87b5, 1px 0 #5b87b5, 0 -1px #5b87b5;
+      flex-shrink: 0;
     }
 
     /* 8. Texture nút menu bên trái (<button> trong <aside>) */
@@ -817,6 +832,25 @@
     .animate-pop {
       animation: popIn 0.18s ease-out forwards;
     }
+
+    /* Cột sóng âm thanh Y2K rung rinh theo nhịp nhạc */
+    @keyframes eqWaveFallback {
+      0%, 100% { height: 22%; }
+      50% { height: 92%; }
+    }
+
+    .rice-eq-bar {
+      width: 3px;
+      height: 20%;
+      min-height: 3px;
+      border-radius: 1px 1px 0 0;
+      background: linear-gradient(180deg, #8cb3d9 0%, #3b6998 100%);
+      transition: height 0.08s ease;
+    }
+
+    .rice-eq-playing .rice-eq-bar.fallback-anim {
+      animation: eqWaveFallback 0.55s ease-in-out infinite alternate;
+    }
   </style>
 </head>
 
@@ -962,6 +996,16 @@
       videoEmbedUrl: 'https://www.youtube.com/embed/BMaI1r2Kqjg'
     };
 
+    // Danh sách nhạc cố định trong thư mục mp3/ do chủ trang quản lý
+    // Bạn chỉ cần đặt file vào folder mp3/ (ví dụ: mp3/1.mp3, mp3/2.mp3, hoặc chỉnh tên tại đây)
+    const MP3_PLAYLIST = [
+      { title: 'track 01.mp3', src: 'mp3/1.mp3' },
+      { title: 'track 02.mp3', src: 'mp3/2.mp3' },
+      { title: 'track 03.mp3', src: 'mp3/3.mp3' },
+      { title: 'lofi study.mp3', src: 'mp3/lofi.mp3' },
+      { title: 'sky theme.mp3', src: 'mp3/bgm.mp3' }
+    ];
+
     const ACADEMIC_TONE_DICTIONARY = [
       { phrase: 'làm mưa làm gió', replacement: 'tạo ra tác động sâu rộng và thu hút sự quan tâm lớn', category: 'Khẩu ngữ / Báo chí', explanation: 'Thay thế thành ngữ báo chí/khẩu ngữ bằng diễn đạt khách quan, trung tính.' },
       { phrase: 'thay đổi hoàn toàn', replacement: 'tái định hình đáng kể', category: 'Tuyệt đối hóa', explanation: 'Tránh tuyệt đối hóa (“hoàn toàn”) trong nhận định khoa học xã hội.' },
@@ -1009,13 +1053,23 @@
       revisionHistory: [],
       studentName: 'Nguyễn Minh Anh',
       studentId: 'SV20230418',
-      showMembersModal: false
+      showMembersModal: false,
+      mp3Tracks: [...MP3_PLAYLIST],
+      mp3CurrentIndex: 0,
+      mp3IsPlaying: false,
+      mp3Progress: 0,
+      mp3CurrentTime: '00:00',
+      mp3Duration: '00:00'
     };
 
     let toastTimer = null;
+    let audioCtx = null;
+    let audioAnalyser = null;
+    let audioFreqData = null;
+    let eqRafId = null;
 
     // =========================================================================
-    // 3. TIỆN ÍCH CƠ BẢN
+    // 3. CÁC HÀM TIỆN ÍCH XỬ LÝ CHUỖI & TRÌNH PHÁT NHẠC THƯ MỤC MP3/
     // =========================================================================
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
@@ -1028,12 +1082,232 @@
     }
 
     function escapeRegExp(str) {
-      return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
 
     function countWords(text) {
       if (!text || !text.trim()) return 0;
       return text.trim().split(/\s+/).length;
+    }
+
+    function formatAudioTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '00:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function getCurrentMp3Track() {
+      if (!state.mp3Tracks || state.mp3Tracks.length === 0) {
+        return { title: 'chưa có file trong mp3/', src: '' };
+      }
+      const safeIdx = ((state.mp3CurrentIndex % state.mp3Tracks.length) + state.mp3Tracks.length) % state.mp3Tracks.length;
+      return state.mp3Tracks[safeIdx];
+    }
+
+    function setupAudioVisualizer(audioEl) {
+      if (audioAnalyser) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        audioCtx = new AudioContextClass();
+        const source = audioCtx.createMediaElementSource(audioEl);
+        audioAnalyser = audioCtx.createAnalyser();
+        audioAnalyser.fftSize = 64;
+        source.connect(audioAnalyser);
+        audioAnalyser.connect(audioCtx.destination);
+        audioFreqData = new Uint8Array(audioAnalyser.frequencyBinCount);
+      } catch (e) {
+        audioAnalyser = null;
+      }
+    }
+
+    function startEqualizerLoop() {
+      if (eqRafId) cancelAnimationFrame(eqRafId);
+      function tick() {
+        const bars = document.querySelectorAll('.rice-eq-bar');
+        if (!state.mp3IsPlaying) {
+          bars.forEach((b) => {
+            b.style.height = '20%';
+          });
+          return;
+        }
+
+        if (audioAnalyser && audioFreqData) {
+          audioAnalyser.getByteFrequencyData(audioFreqData);
+          const hasSignal = audioFreqData.some((v) => v > 0);
+          if (hasSignal) {
+            bars.forEach((bar, i) => {
+              bar.classList.remove('fallback-anim');
+              const val = audioFreqData[(i * 2) % audioFreqData.length] || 0;
+              const pct = Math.max(18, Math.min(100, Math.round((val / 255) * 100)));
+              bar.style.height = `${pct}%`;
+            });
+          } else {
+            bars.forEach((bar, i) => {
+              bar.classList.add('fallback-anim');
+              bar.style.animationDelay = `${(i % 5) * 0.11}s`;
+            });
+          }
+        } else {
+          bars.forEach((bar, i) => {
+            bar.classList.add('fallback-anim');
+            bar.style.animationDelay = `${(i % 5) * 0.11}s`;
+          });
+        }
+
+        eqRafId = requestAnimationFrame(tick);
+      }
+      eqRafId = requestAnimationFrame(tick);
+    }
+
+    function playMp3TrackAtIndex(index) {
+      const audio = document.getElementById('rice-audio-player');
+      if (!audio || state.mp3Tracks.length === 0) return;
+
+      const total = state.mp3Tracks.length;
+      state.mp3CurrentIndex = ((index % total) + total) % total;
+      const track = getCurrentMp3Track();
+
+      state.mp3Progress = 0;
+      state.mp3CurrentTime = '00:00';
+      state.mp3Duration = '00:00';
+
+      setupAudioVisualizer(audio);
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+
+      audio.src = track.src;
+      audio
+        .play()
+        .then(() => {
+          state.mp3IsPlaying = true;
+          render();
+          startEqualizerLoop();
+        })
+        .catch(() => {
+          state.mp3IsPlaying = false;
+          render();
+          showToast('info', `Chưa tìm thấy tệp "${track.src}" trong thư mục mp3/.`);
+        });
+    }
+
+    function toggleMp3PlayPause() {
+      const audio = document.getElementById('rice-audio-player');
+      if (!audio) return;
+
+      const track = getCurrentMp3Track();
+      if (!track.src) {
+        showToast('info', 'Hãy đặt các tệp .mp3 vào thư mục mp3/ để phát nhạc!');
+        return;
+      }
+
+      setupAudioVisualizer(audio);
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+
+      if (!audio.src || !audio.src.endsWith(encodeURI(track.src))) {
+        playMp3TrackAtIndex(state.mp3CurrentIndex);
+        return;
+      }
+
+      if (audio.paused) {
+        audio
+          .play()
+          .then(() => {
+            state.mp3IsPlaying = true;
+            render();
+            startEqualizerLoop();
+          })
+          .catch(() => {
+            showToast('info', `Không phát được "${track.src}". Kiểm tra lại tệp trong folder mp3/.`);
+          });
+      } else {
+        audio.pause();
+        state.mp3IsPlaying = false;
+        render();
+      }
+    }
+
+    function skipToNextMp3Track(isAutoNext = false) {
+      if (state.mp3Tracks.length === 0) return;
+      const nextIdx = (state.mp3CurrentIndex + 1) % state.mp3Tracks.length;
+      playMp3TrackAtIndex(nextIdx);
+      if (!isAutoNext) {
+        const nextTrack = getCurrentMp3Track();
+        showToast('info', `Chuyển bài: ${nextTrack.title}`);
+      }
+    }
+
+    function seekMp3Playback(pctValue) {
+      const audio = document.getElementById('rice-audio-player');
+      if (!audio || !isFinite(audio.duration) || audio.duration <= 0) return;
+      const pct = Number(pctValue) || 0;
+      audio.currentTime = (pct / 100) * audio.duration;
+      state.mp3Progress = pct;
+      state.mp3CurrentTime = formatAudioTime(audio.currentTime);
+    }
+
+    async function discoverFolderMp3Playlist() {
+      try {
+        const res = await fetch('mp3/playlist.json', { cache: 'no-store' });
+        if (res.ok) {
+          const list = await res.json();
+          if (Array.isArray(list) && list.length > 0) {
+            state.mp3Tracks = list.map((item) => {
+              if (typeof item === 'string') {
+                const clean = item.replace(/^mp3\//i, '');
+                return { title: clean, src: `mp3/${clean}` };
+              }
+              return {
+                title: item.title || item.src.split('/').pop(),
+                src: item.src.startsWith('mp3/') ? item.src : `mp3/${item.src}`
+              };
+            });
+            state.mp3CurrentIndex = 0;
+            render();
+            return;
+          }
+        }
+      } catch (e) {}
+
+      const available = [];
+      await Promise.all(
+        MP3_PLAYLIST.map(async (item) => {
+          try {
+            const headRes = await fetch(item.src, { method: 'HEAD' });
+            if (headRes.ok) available.push(item);
+          } catch (e) {}
+        })
+      );
+
+      if (available.length > 0) {
+        state.mp3Tracks = available;
+        state.mp3CurrentIndex = 0;
+        render();
+      }
+    }
+
+    function stopMp3Playback() {
+      const audio = document.getElementById('rice-audio-player');
+      if (!audio) return;
+      audio.pause();
+      audio.currentTime = 0;
+      state.mp3IsPlaying = false;
+      state.mp3Progress = 0;
+      state.mp3CurrentTime = '00:00';
+      render();
+    }
+
+    function seekMp3Playback(pctValue) {
+      const audio = document.getElementById('rice-audio-player');
+      if (!audio || !isFinite(audio.duration) || audio.duration <= 0) return;
+      const pct = Number(pctValue) || 0;
+      audio.currentTime = (pct / 100) * audio.duration;
+      state.mp3Progress = pct;
+      state.mp3CurrentTime = formatAudioTime(audio.currentTime);
     }
 
     function showToast(type, message) {
@@ -2104,6 +2378,77 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
             </div>
           </div>
 
+          <!-- Trình phát nhạc MP3 cố định từ thư mục mp3/ + Cột sóng rung theo nhạc -->
+          <div class="rice-box text-[11px]">
+            <div class="rice-box-header justify-between">
+              <span>♪ mp3 player ♪</span>
+              <span class="font-mono text-[9.5px] text-[#3b6998]">
+                ${state.mp3Tracks.length > 0 ? `${state.mp3CurrentIndex + 1}/${state.mp3Tracks.length}` : '0/0'}
+              </span>
+            </div>
+            <div class="p-2 space-y-1.5 bg-[#f7fbff]">
+              <!-- Tên bài hát + Cột sóng âm thanh rung rinh -->
+              <div class="px-1.5 py-1 bg-white border border-[#9cb5cf] flex items-center justify-between gap-1.5">
+                <div class="text-[10.5px] font-mono font-bold text-[#124375] truncate flex-1" title="${escapeHtml(getCurrentMp3Track().title)}">
+                  ${state.mp3IsPlaying ? '▶' : '♪'} ${escapeHtml(getCurrentMp3Track().title)}
+                </div>
+
+                <!-- 10 cột sóng Equalizer -->
+                <div
+                  class="flex items-end gap-[2px] h-4 shrink-0 px-0.5 ${state.mp3IsPlaying ? 'rice-eq-playing' : ''}"
+                  aria-label="Audio visualizer"
+                >
+                  <span class="rice-eq-bar"></span>
+                  <span class="rice-eq-bar"></span>
+                  <span class="rice-eq-bar"></span>
+                  <span class="rice-eq-bar"></span>
+                  <span class="rice-eq-bar"></span>
+                  <span class="rice-eq-bar"></span>
+                  <span class="rice-eq-bar"></span>
+                  <span class="rice-eq-bar"></span>
+                  <span class="rice-eq-bar"></span>
+                  <span class="rice-eq-bar"></span>
+                </div>
+              </div>
+
+              <!-- Thanh tiến trình thời gian -->
+              <div class="space-y-0.5">
+                <input
+                  id="rice-mp3-seek"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="${Math.round(state.mp3Progress)}"
+                  oninput="seekMp3Playback(this.value)"
+                  class="w-full h-1.5 accent-[#547da6] cursor-pointer"
+                />
+                <div class="flex justify-between font-mono text-[9.5px] font-bold text-[#4e7399]">
+                  <span id="rice-mp3-cur">${state.mp3CurrentTime}</span>
+                  <span id="rice-mp3-dur">${state.mp3Duration}</span>
+                </div>
+              </div>
+
+              <!-- Chỉ giữ 2 nút điều khiển: Pause/Play và Skip bài hát -->
+              <div class="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onclick="toggleMp3PlayPause()"
+                  class="rice-btn rice-btn-primary py-1 text-[10.5px] cursor-pointer"
+                >
+                  ${state.mp3IsPlaying ? '❚❚ Pause' : '▶ Play'}
+                </button>
+                <button
+                  type="button"
+                  onclick="skipToNextMp3Track(false)"
+                  class="rice-btn py-1 text-[10.5px] cursor-pointer"
+                  title="Chuyển sang bài tiếp theo trong thư mục mp3/"
+                >
+                  ⏭ Skip
+                </button>
+              </div>
+            </div>
+          </div>
+
           <!-- Thẻ Status kiểu rice.place -->
           <div class="pt-0.5">
             <div class="rice-box text-[11px]">
@@ -2217,22 +2562,22 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                     Đề bài / Mục tiêu tiểu luận:
                   </label>
                   <textarea
-                    rows="6"
+                    rows="4"
                     oninput="state.topic = this.value"
                     placeholder="Nhập đề bài tiểu luận hoặc mục tiêu báo cáo..."
-                    class="rice-input w-full flex-1 min-h-[125px] p-2.5 text-xs sm:text-[13px] font-semibold leading-relaxed"
+                    class="rice-input w-full flex-1 min-h-[95px] p-2.5 text-xs sm:text-[13px] font-semibold leading-relaxed"
                   >${escapeHtml(state.topic)}</textarea>
                 </div>
 
-                <div class="flex-1 flex flex-col">
+                <div class="flex-[2] flex flex-col">
                   <label class="block text-[11px] font-extrabold text-[#466280] mb-1">
                     Rubric chấm điểm (nếu có):
                   </label>
                   <textarea
-                    rows="6"
+                    rows="8"
                     oninput="state.rubric = this.value"
                     placeholder="Dán các tiêu chí Rubric của giảng viên..."
-                    class="rice-input w-full flex-1 min-h-[125px] p-2.5 text-xs sm:text-[13px] font-semibold leading-relaxed"
+                    class="rice-input w-full flex-1 min-h-[175px] p-2.5 text-xs sm:text-[13px] font-semibold leading-relaxed"
                   >${escapeHtml(state.rubric)}</textarea>
                 </div>
               </div>
@@ -2285,10 +2630,10 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                   class="rice-input w-full flex-1 min-h-[275px] p-2.5 text-xs sm:text-[13px] font-semibold leading-relaxed"
                 >${escapeHtml(state.originalDraft)}</textarea>
 
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                   <select
                     onchange="state.engineMode = this.value"
-                    class="rice-input px-2 py-1.5 text-xs font-bold cursor-pointer"
+                    class="rice-input w-full px-2 py-1.5 text-xs font-bold cursor-pointer truncate"
                   >
                     <option value="hybrid" ${state.engineMode === 'hybrid' ? 'selected' : ''}>Quét sâu Toàn văn (Worker AI + Từ điển)</option>
                     <option value="offline" ${state.engineMode === 'offline' ? 'selected' : ''}>Nhanh tức thì (Từ điển Học thuật JS)</option>
@@ -2298,10 +2643,10 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                     type="button"
                     ${state.isAnalyzing ? 'disabled' : ''}
                     onclick="runAcademicDiagnosis()"
-                    class="rice-btn rice-btn-primary px-4 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer"
+                    class="rice-btn rice-btn-primary w-full px-2.5 py-1.5 text-xs flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                    <span>${state.isAnalyzing ? 'Đang dò từng câu từ...' : 'Dò Lỗi Toàn Văn & Highlight Ngay!'}</span>
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span class="truncate">${state.isAnalyzing ? 'Đang dò từng câu từ...' : 'Dò Lỗi Toàn Văn & Highlight'}</span>
                   </button>
                 </div>
               </div>
@@ -2334,9 +2679,8 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
             </div>
 
             <div class="rice-speech-bubble flex-1 p-3 text-xs leading-relaxed">
-              <div class="font-extrabold text-[#2c4157] mb-0.5 flex items-center justify-between">
+              <div class="font-extrabold text-[#2c4157] mb-0.5">
                 <span>Important message!</span>
-                <span class="text-[10px] text-[#6e8baa]">✦ human-in-the-loop</span>
               </div>
               <p class="text-[#b91c1c] font-bold">
                 Công cụ này KHÔNG viết hộ hay làm thay bài luận! Hệ thống chỉ giúp bạn phát hiện mọi câu từ chưa chuẩn học thuật, cảnh báo số liệu thiếu nguồn và lưu vết toàn bộ lịch sử tự biên tập.
@@ -3154,7 +3498,34 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      const audioEl = document.createElement('audio');
+      audioEl.id = 'rice-audio-player';
+      audioEl.preload = 'metadata';
+
+      audioEl.addEventListener('loadedmetadata', () => {
+        state.mp3Duration = formatAudioTime(audioEl.duration);
+        const durEl = document.getElementById('rice-mp3-dur');
+        if (durEl) durEl.textContent = state.mp3Duration;
+      });
+
+      audioEl.addEventListener('timeupdate', () => {
+        if (!isFinite(audioEl.duration) || audioEl.duration <= 0) return;
+        state.mp3Progress = (audioEl.currentTime / audioEl.duration) * 100;
+        state.mp3CurrentTime = formatAudioTime(audioEl.currentTime);
+        const seekEl = document.getElementById('rice-mp3-seek');
+        const curEl = document.getElementById('rice-mp3-cur');
+        if (seekEl) seekEl.value = Math.round(state.mp3Progress);
+        if (curEl) curEl.textContent = state.mp3CurrentTime;
+      });
+
+      audioEl.addEventListener('ended', () => {
+        skipToNextMp3Track(true);
+      });
+
+      document.body.appendChild(audioEl);
+
       applyFolderImagesIfAvailable();
+      discoverFolderMp3Playlist();
       render();
     });
   </script>
