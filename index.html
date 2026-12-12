@@ -310,55 +310,491 @@
     }
 
     /* =====================================================================
-       HIGHLIGHT ĐOẠN VĂN (ĐÃ SỬA / CÓ THỂ SỬA / CẦN KIỂM CHỨNG)
+       GIAO DIỆN Y2K SKY-BLUE / WEB 1.0 NHẬT BẢN (ĐỒNG BỘ TRỰC TIẾP TỪ RICE.HTML)
        ===================================================================== */
+    :root {
+      --sky-top: #9cb9d6;
+      --sky-mid: #c5daee;
+      --sky-low: #e4eff9;
+      --slate-ink: #124375;
+      --slate-soft: #4e7399;
+      --border-blue: #b2c8df;
+      --border-dark-blue: #7c9fc4;
+      --panel-bg: #f7fbff;
+      --panel-header: linear-gradient(180deg, #eef5fc 0%, #c8dcf0 52%, #b5cde6 100%);
+      --sidebar-cat: linear-gradient(180deg, #e7f1fb 0%, #c4daf0 55%, #b1cbe5 100%);
+    }
+
+    /* Nền bầu trời mây xanh pastel lấy trực tiếp từ rice.place/image/blueskies.png */
+    body {
+      font-family: 'Nunito', sans-serif;
+      color: var(--slate-ink);
+      background-color: #b8d0e8;
+      background-image: url("https://rice.place/image/blueskies.png");
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      image-rendering: pixelated;
+    }
+
+    /* Tự động ưu tiên ảnh cục bộ trong thư mục images/ nếu có */
+    body.has-folder-bg {
+      background-image: var(--folder-body-bg);
+      background-size: cover;
+      background-position: center center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+      image-rendering: auto;
+    }
+
+    /* Khung chính bao bọc kiểu Web 1.0 (.container + .rice-main-shell) */
+    .rice-main-shell {
+      background-color: #ffffff;
+      border: 1px solid #b2c8df;
+      box-shadow: 0 6px 24px rgba(53, 75, 99, 0.14);
+    }
+
+    /* Thanh sọc ngăn cách (.box) giống hệt r i c e.html */
+    .rice-pinstripe-bar {
+      height: 14px;
+      background-color: #f4f9fe;
+      background-image: repeating-linear-gradient(
+        90deg,
+        #dce8f5 0px,
+        #dce8f5 2px,
+        #ffffff 2px,
+        #ffffff 5px
+      );
+      border-top: 1px solid #b2c8df;
+      border-bottom: 1px solid #b2c8df;
+    }
+
+    /* Nền sọc dọc xanh-trắng cho cột Sidebar trái (<aside>) */
+    .rice-sidebar-pinstripe {
+      background-color: #f4f9fe;
+      background-image: repeating-linear-gradient(
+        90deg,
+        #dbe8f6 0px,
+        #dbe8f6 2px,
+        #ffffff 2px,
+        #ffffff 5px
+      );
+    }
+
+    /* Khung hộp nội dung cổ điển Web 1.0 */
+    .rice-box {
+      background-color: var(--panel-bg);
+      border: 1px solid #b2c8df;
+      box-shadow: inset 0 0 0 1px #ffffff;
+    }
+
+    .rice-box-header {
+      background: var(--panel-header);
+      border-bottom: 1px solid #b2c8df;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #124375;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      text-shadow: -1px 0 #ffffff, 0 1px #ffffff, 1px 0 #ffffff, 0 -1px #ffffff;
+    }
+
+    /* Tiêu đề nhóm menu bên trái (<h3> trong <aside>: Tool, on-site, for you):
+       Vuông góc bên trái (2px), bo tròn cong bên phải (9999px) */
+    .rice-nav-group-title {
+      background: var(--nav-header-custom-bg, var(--sidebar-cat));
+      background-size: cover;
+      background-position: center;
+      border: 1px solid #96b3d1;
+      border-radius: 2px 9999px 9999px 2px;
+      padding: 3.5px 14px 3.5px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #124375;
+      text-shadow: -1px 0 #ffffff, 0 1px #ffffff, 1px 0 #ffffff, 0 -1px #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+
+    /* Mục menu bên trái (<button> trong <aside>):
+       Vuông góc bên trái, bo tròn cong bên phải, có viên ngọc xanh nhỏ đầu nút */
+    .rice-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+      text-align: left;
+      padding: 4px 14px 4px 9px;
+      margin-bottom: 2.5px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #124375;
+      border: 1px solid #b2c8df;
+      border-radius: 2px 9999px 9999px 2px;
+      background: linear-gradient(180deg, #ffffff 0%, #f4f9fe 60%, #e6f0fb 100%);
+      box-shadow: inset 0 1px 0 #ffffff;
+      transition: all 0.14s ease;
+    }
+
+    .rice-nav-item::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      border: 1px solid #6b91b8;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #a5c7e8 55%, #6b96c2 100%);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
+    }
+
+    .rice-nav-item:hover:not(:disabled) {
+      background: linear-gradient(180deg, #ffffff 0%, #e3effb 60%, #cfe2f6 100%);
+      color: #0d3258;
+      padding-left: 12px;
+      border-color: #7c9fc4;
+    }
+
+    .rice-nav-item.active {
+      background: linear-gradient(180deg, #eef6fd 0%, #d4e5f7 55%, #bfd7f0 100%);
+      color: #0d3258;
+      font-weight: 800;
+      border-color: #6a8eb5;
+    }
+
+    .rice-nav-item.active::before {
+      border-color: #2f5b87;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #6ea1d4 55%, #376a9e 100%);
+    }
+
+    .rice-nav-item:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+/* ... existing code ... -->
+    /* Blinkies / Tem trang trí nhỏ dưới tiêu đề (.bullshit) */
+    .rice-blinkie {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      border: 1px solid #8ca8c7;
+      background: linear-gradient(180deg, #ffffff 0%, #dce9f7 100%);
+      color: #124375;
+      box-shadow: inset 0 1px 0 #ffffff;
+    }
+
+    /* Dải chạy ngang mutuals/stickers ở đáy khung trang giống r i c e.html */
+    @keyframes riceMarqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .rice-marquee-wrap {
+      overflow: hidden;
+      background: #f7fbff;
+      padding: 4px 0;
+      white-space: nowrap;
+    }
+
+    .rice-marquee-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      animation: riceMarqueeScroll 26s linear infinite;
+    }
+
+    .rice-marquee-wrap:hover .rice-marquee-track {
+      animation-play-state: paused;
+    }
+
+    /* =====================================================================
+       BỘ TEXTURE GỐC TỪ RICE.PLACE (STYLES.CSS & WHIMSICAL.CSS)
+       Áp dụng cho nền, đề mục (h3 / header), nút bấm (button) và khung ngăn (.box)
+       ===================================================================== */
+    :root {
+      --sky-top: #9cb9d6;
+      --sky-mid: #c5daee;
+      --sky-low: #e4eff9;
+      --slate-ink: #124375;
+      --slate-soft: #4e7399;
+      --border-blue: #b2c8df;
+      --border-dark-blue: #7c9fc4;
+      --panel-bg: #f7fbff;
+
+      /* Các URL texture chính thức từ rice.place kèm fallback CSS pattern */
+      --tex-sky-bg: url("https://rice.place/image/blueskies.png");
+      --tex-stripe-bar: url("https://rice.place/image/bluestripe.png"),
+        repeating-linear-gradient(90deg, #dce8f5 0px, #dce8f5 2px, #ffffff 2px, #ffffff 5px);
+      --tex-checker-light: url("https://rice.place/image/checkers.gif"),
+        repeating-conic-gradient(#eef5fc 0% 25%, #ffffff 0% 50%) 0 0 / 8px 8px;
+      --tex-nav-heading: url("https://rice.place/image/bluestripe.png"),
+        linear-gradient(180deg, #eef6fd 0%, #c6dcf2 52%, #b0cce8 100%);
+      --tex-btn-surface: url("https://rice.place/image/checkers.gif"),
+        linear-gradient(180deg, #ffffff 0%, #f1f7fe 55%, #dfecfa 100%);
+      --tex-btn-hover: url("https://rice.place/image/bluestripe.png"),
+        linear-gradient(180deg, #ffffff 0%, #dfeefc 55%, #c6def6 100%);
+      --tex-header-panel: url("https://rice.place/image/bluestripe.png"),
+        linear-gradient(180deg, #f2f8fe 0%, #cde0f3 52%, #b7d0ea 100%);
+      --tex-icon-orb: url("https://rice.place/image/g07-icon-circle.gif");
+    }
+
+    /* 1. Texture nền bầu trời mây xanh */
+    body {
+      font-family: 'Nunito', sans-serif;
+      color: var(--slate-ink);
+      background-color: #b8d0e8;
+      background-image: var(--tex-sky-bg);
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      image-rendering: pixelated;
+    }
+
+    body.has-folder-bg {
+      background-image: var(--folder-body-bg);
+      background-size: cover;
+      background-position: center center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+      image-rendering: auto;
+    }
+
+    /* 2. Khung chính bao bọc kiểu Web 1.0 */
+    .rice-main-shell {
+      background-color: #ffffff;
+      border: 1px solid #b2c8df;
+      box-shadow: 0 6px 24px rgba(53, 75, 99, 0.14);
+    }
+
+    /* 3. Texture thanh ngăn cách sọc xanh (.box) */
+    .rice-pinstripe-bar {
+      height: 15px;
+      background-color: #f4f9fe;
+      background-image: var(--tex-stripe-bar);
+      background-repeat: repeat;
+      border-top: 1px solid #b2c8df;
+      border-bottom: 1px solid #b2c8df;
+    }
+
+    /* 4. Texture sọc dọc cho cột Sidebar trái (<aside>) */
+    .rice-sidebar-pinstripe {
+      background-color: #f4f9fe;
+      background-image: var(--tex-stripe-bar);
+      background-repeat: repeat;
+    }
+
+    /* 5. Khung hộp nội dung phủ texture caro siêu mảnh */
+    .rice-box {
+      background-color: var(--panel-bg);
+      background-image: var(--tex-checker-light);
+      background-repeat: repeat;
+      border: 1px solid #b2c8df;
+      box-shadow: inset 0 0 0 1px #ffffff;
+    }
+
+    /* 6. Texture đề mục khung hộp (.rice-box-header / .title) */
+    .rice-box-header {
+      background-color: #cde0f3;
+      background-image: var(--tex-header-panel);
+      background-repeat: repeat;
+      border-bottom: 1px solid #b2c8df;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #124375;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      text-shadow: -1px 0 #ffffff, 0 1px #ffffff, 1px 0 #ffffff, 0 -1px #ffffff;
+    }
+
+    /* 7. Texture đề mục nhóm menu bên trái (Tool, on-site, for you) */
+    .rice-nav-group-title {
+      background-color: #c6dcf2;
+      background-image: var(--nav-header-custom-bg, var(--tex-nav-heading));
+      background-repeat: repeat;
+      border: 1px solid #8faec9;
+      border-radius: 2px 9999px 9999px 2px;
+      padding: 4px 14px 4px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #124375;
+      text-shadow: -1px 0 #ffffff, 0 1px #ffffff, 1px 0 #ffffff, 0 -1px #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(18, 67, 117, 0.08);
+    }
+
+    /* 8. Texture nút menu bên trái (<button> trong <aside>) */
+    .rice-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+      text-align: left;
+      padding: 4px 14px 4px 8px;
+      margin-bottom: 2.5px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #124375;
+      border: 1px solid #b2c8df;
+      border-radius: 2px 9999px 9999px 2px;
+      background-color: #f4f9fe;
+      background-image: var(--tex-btn-surface);
+      background-repeat: repeat;
+      text-shadow: 0 1px 0 #ffffff;
+      box-shadow: inset 0 1px 0 #ffffff;
+      transition: all 0.14s ease;
+    }
+
+    .rice-nav-item::before {
+      content: '';
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      background-image: var(--tex-icon-orb),
+        radial-gradient(circle at 35% 35%, #ffffff 0%, #a5c7e8 55%, #6b96c2 100%);
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .rice-nav-item:hover:not(:disabled) {
+      background-image: var(--tex-btn-hover);
+      color: #0d3258;
+      padding-left: 12px;
+      border-color: #7c9fc4;
+    }
+
+    .rice-nav-item.active {
+      background-image: var(--tex-nav-heading);
+      color: #0d3258;
+      font-weight: 800;
+      border-color: #6a8eb5;
+      box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(18, 67, 117, 0.12);
+    }
+
+    .rice-nav-item:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    /* 9. Texture nút bấm hành động chính (.rice-btn) */
+    .rice-btn {
+      background-color: #eaf3fc;
+      background-image: var(--tex-btn-surface);
+      background-repeat: repeat;
+      border: 1px solid var(--border-dark-blue);
+      border-radius: 5px;
+      color: #124375;
+      font-weight: 800;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(53, 75, 99, 0.12);
+      transition: all 0.14s ease;
+    }
+
+    .rice-btn:hover:not(:disabled) {
+      background-image: var(--tex-btn-hover);
+      border-color: #4b6a8a;
+      transform: translateY(-0.5px);
+    }
+
+    .rice-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .rice-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .rice-btn-primary {
+      background-color: #6892bc;
+      background-image: repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.16) 0px,
+          rgba(255, 255, 255, 0.16) 2px,
+          transparent 2px,
+          transparent 5px
+        ),
+        linear-gradient(180deg, #8cb3d9 0%, #6892bc 52%, #547da6 100%);
+      border: 1px solid #3c5d7e;
+      color: #ffffff;
+      text-shadow: 0 1px 1px rgba(27, 45, 64, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 1px 3px rgba(44, 65, 87, 0.22);
+    }
+
+    .rice-btn-primary:hover:not(:disabled) {
+      background-image: repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.22) 0px,
+          rgba(255, 255, 255, 0.22) 2px,
+          transparent 2px,
+          transparent 5px
+        ),
+        linear-gradient(180deg, #7aa5cf 0%, #5883ae 52%, #466f98 100%);
+      color: #ffffff;
+    }
+
+    .rice-btn-mint {
+      background-color: #bfead7;
+      background-image: repeating-conic-gradient(rgba(255, 255, 255, 0.35) 0% 25%, transparent 0% 50%) 0 0 / 6px 6px,
+        linear-gradient(180deg, #e2f7ee 0%, #bfead7 55%, #a3dec4 100%);
+      border: 1px solid #599c7f;
+      color: #1f4d3a;
+    }
+
+    /* Các class Highlight trực quan cho Bước 3 */
     .hl-suggest {
       background-color: #fef3c7;
+      border-bottom: 2px solid #d97706;
       color: #78350f;
-      border-bottom: 2px wavy #d97706;
+      padding: 1px 4px;
       border-radius: 3px;
-      padding: 0 3px;
-      font-weight: 800;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background-color 0.15s ease;
     }
 
     .hl-suggest:hover {
       background-color: #fde68a;
-      box-shadow: 0 1px 3px rgba(180, 83, 9, 0.25);
     }
 
     .hl-applied {
       background-color: #d1fae5;
-      color: #065f46;
       border-bottom: 2px solid #059669;
+      color: #065f46;
+      padding: 1px 4px;
       border-radius: 3px;
-      padding: 0 4px;
-      font-weight: 800;
     }
 
     .hl-flag {
       background-color: #ffe4e6;
+      border-bottom: 2px dashed #e11d48;
       color: #9f1239;
-      border-bottom: 1.5px dashed #e11d48;
+      padding: 1px 4px;
       border-radius: 3px;
-      padding: 0 3px;
-      font-weight: 700;
     }
 
     .hl-flag-verified {
-      background-color: #dbeafe;
-      color: #1e40af;
-      border-bottom: 1.5px solid #2563eb;
+      background-color: #e0f2fe;
+      border-bottom: 2px solid #0284c7;
+      color: #075985;
+      padding: 1px 4px;
       border-radius: 3px;
-      padding: 0 3px;
-      font-weight: 700;
     }
 
-    /* Hiệu ứng tia quét xanh trời */
-    @keyframes skyScanSweep {
-      0% { top: 0%; opacity: 0.9; }
-      100% { top: 98%; opacity: 0.9; }
+    /* Hiệu ứng tia quét khi đang phân tích */
+    @keyframes scanBeamMove {
+      0% { top: 0; }
+      50% { top: 100%; }
+      100% { top: 0; }
     }
 
     .sky-scan-beam {
@@ -366,52 +802,47 @@
       left: 0;
       right: 0;
       height: 3px;
-      background: linear-gradient(90deg, transparent, #3b82f6, #60a5fa, #3b82f6, transparent);
-      box-shadow: 0 0 12px 3px rgba(96, 165, 250, 0.65);
-      animation: skyScanSweep 1.6s ease-in-out infinite alternate;
-      pointer-events: none;
+      background: linear-gradient(90deg, transparent, #3b82f6, transparent);
+      box-shadow: 0 0 8px #60a5fa;
+      animation: scanBeamMove 2.2s ease-in-out infinite;
       z-index: 20;
+      pointer-events: none;
     }
 
     @keyframes popIn {
-      0% { opacity: 0; transform: translateY(6px); }
-      100% { opacity: 1; transform: translateY(0); }
+      0% { opacity: 0; transform: scale(0.96) translateY(4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     .animate-pop {
-      animation: popIn 0.22s ease-out forwards;
-    }
-
-    /* Thanh cuộn kiểu Web 1.0 xanh nhạt */
-    ::-webkit-scrollbar {
-      width: 9px;
-      height: 9px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #edf4fb;
-      border-left: 1px solid #b5cde6;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: linear-gradient(180deg, #dce9f6 0%, #b4cde6 100%);
-      border: 1px solid #7c99b8;
+      animation: popIn 0.18s ease-out forwards;
     }
   </style>
 </head>
-<body class="min-h-screen py-3 sm:py-5 px-2 sm:px-4 selection:bg-[#b5cde6] selection:text-[#1e3246]">
 
-  <!-- TOAST THÔNG BÁO NỔI -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 max-w-[92vw] sm:max-w-sm pointer-events-none"></div>
-
-  <!-- MODAL THÀNH VIÊN NHÓM -->
+<body class="min-h-screen py-3 px-2 sm:px-4">
+  <!-- Thông báo Toast & Modal Thành viên -->
+  <div id="toast-container" class="fixed top-3 right-3 z-50 max-w-xs w-full pointer-events-none"></div>
   <div id="members-modal-container"></div>
 
-  <!-- KHUNG TRANG CHÍNH CĂN GIỮA KIỂU RICE.PLACE (MAX-WIDTH 1060PX) -->
-  <div class="max-w-[1060px] mx-auto space-y-2.5">
-
+  <!-- Khung chứa chính giữa màn hình -->
+  <div class="max-w-[980px] mx-auto space-y-2.5">
     <!-- 1. BANNER TIÊU ĐỀ HOA VĂN TRÊN BẦU TRỜI XANH -->
-    <header class="text-center pt-1 pb-1 select-none relative">
-      <div class="inline-flex flex-col items-center justify-center">
-        <svg viewBox="0 0 680 115" class="w-full max-w-[560px] h-auto overflow-visible drop-shadow-[0_2px_4px_rgba(255,255,255,0.95)]" aria-label="ScholarVerify AI">
+    <header class="text-center pt-1 pb-0.5 select-none relative">
+      <div class="inline-flex flex-col items-center justify-center relative">
+        <!-- Thiên thần nhỏ góc phải tiêu đề (#eri từ rice.place) -->
+        <div class="hidden sm:flex items-center gap-1 absolute -right-14 bottom-6 bg-white/90 border border-[#9cb5cf] px-1.5 py-0.5 rounded-full shadow-xs" title="ScholarVerify Guardian">
+          <img
+            src="https://rice.place/image/eri_angel.gif"
+            alt="eri angel"
+            class="w-6 h-6 object-contain"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
+          />
+          <span class="hidden text-sm">👼</span>
+          <span class="text-[9px] font-extrabold text-[#124375]">ussh</span>
+        </div>
+
+        <svg viewBox="0 0 680 112" class="w-full max-w-[560px] h-auto overflow-visible drop-shadow-[0_2px_4px_rgba(255,255,255,0.95)]" aria-label="ScholarVerify AI">
           <g fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.92">
             <path d="M 155 46 C 125 22, 85 30, 88 54 C 91 74, 122 72, 125 56 C 127 44, 112 40, 106 49" />
             <path d="M 145 68 C 110 88, 60 82, 46 62 C 36 47, 52 34, 64 44" />
@@ -442,24 +873,30 @@
           </text>
           <text
             x="340"
-            y="89"
+            y="88"
             text-anchor="middle"
             font-family="'Nunito', sans-serif"
             font-size="12.5"
             font-weight="800"
-            fill="#354b63"
+            fill="#124375"
             letter-spacing="1.5"
           >
             ✦ NHÓM 27 • USSH • HỆ THỐNG PHẢN BIỆN & KIỂM CHỨNG HỌC THUẬT ✦
           </text>
         </svg>
 
-        <div class="flex flex-wrap items-center justify-center gap-1.5 mt-1">
+        <!-- Dải blinkies & pixel stamps gốc từ rice.place (.bullshit) -->
+        <div class="flex flex-wrap items-center justify-center gap-1 mt-0.5">
+          <img src="https://rice.place/blinkies/1.gif" alt="" class="h-[15px] object-contain" onerror="this.style.display='none'" />
+          <img src="https://rice.place/blinkies/3.gif" alt="" class="h-[15px] object-contain" onerror="this.style.display='none'" />
+          <img src="https://rice.place/blinkies/6.gif" alt="" class="h-[15px] object-contain" onerror="this.style.display='none'" />
           <span class="rice-blinkie">☁️ sky.edition</span>
           <span class="rice-blinkie">🔍 full-text audit</span>
           <span class="rice-blinkie">🖊️ live highlight</span>
           <span class="rice-blinkie">📜 integrity log</span>
-          <span class="rice-blinkie">🦉 ussh.27</span>
+          <img src="https://rice.place/blinkies/10.gif" alt="" class="h-[15px] object-contain" onerror="this.style.display='none'" />
+          <img src="https://rice.place/blinkies/12.gif" alt="" class="h-[15px] object-contain" onerror="this.style.display='none'" />
+          <img src="https://rice.place/blinkies/15.gif" alt="" class="h-[15px] object-contain" onerror="this.style.display='none'" />
         </div>
       </div>
     </header>
@@ -467,10 +904,16 @@
     <!-- 2. KHUNG WEB 1.0 CHÍNH (SIDEBAR TRÁI + VÙNG NỘI DUNG PHẢI) -->
     <div id="rice-app-container" class="rice-main-shell"></div>
 
-    <!-- 3. CHÂN TRANG NHỎ GỌN -->
-    <footer class="rice-main-shell px-3 py-2 text-[11px] font-bold text-[#466280] flex flex-wrap items-center justify-between gap-2">
-      <span>© 2026 ScholarVerify.ai — Sản phẩm của Nhóm 27 - USSH</span>
-      <span>HK261 INF1150 10 Ứng dụng AI (T.Quân) 26.QHCC.C</span>
+    <!-- 3. CHÂN TRANG NHỎ GỌN KÈM PIXEL CLOVER -->
+    <footer class="rice-main-shell px-3 py-2 text-[11px] font-bold text-[#124375] text-center sm:flex sm:items-center sm:justify-between gap-2 relative">
+      <span class="inline-flex items-center justify-center gap-1.5">
+        <img src="https://rice.place/image/blueheart.png" alt="" class="w-3.5 h-3.5 object-contain" onerror="this.style.display='none'" />
+        <span>ScholarVerify.ai — Sản phẩm của <strong>Nhóm 27 - USSH</strong> | 2026 ~ forever</span>
+      </span>
+      <span class="inline-flex items-center justify-center gap-1.5">
+        <span>HK261 INF1150 10 Ứng dụng AI (T.Quân) 26.QHCC.C</span>
+        <img src="https://rice.place/image/toromatoes.gif" alt="" class="h-4 object-contain" onerror="this.style.display='none'" />
+      </span>
     </footer>
   </div>
 
@@ -2626,8 +3069,22 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
         rightBodyHtml = renderInfoTab();
       }
 
+      const marqueeBadges = [
+        '☁️ scholarverify.ai',
+        '🎓 nhóm 27 - ussh',
+        '🔍 quét toàn văn không giới hạn',
+        '🖊️ highlight trực quan',
+        '📜 nhật ký liêm chính',
+        '🛡️ chống ảo giác số liệu',
+        '💙 human-in-the-loop',
+        '🐱 inf1150 10'
+      ];
+      const marqueeHtml = [...marqueeBadges, ...marqueeBadges]
+        .map((b) => `<span class="rice-blinkie shrink-0">${b}</span>`)
+        .join('');
+
       container.innerHTML = `
-        <div class="rice-pinstripe-bar h-3.5 w-full"></div>
+        <div class="rice-pinstripe-bar w-full"></div>
 
         <div class="flex flex-col lg:flex-row">
           ${renderLeftNavigationSidebar()}
@@ -2636,6 +3093,15 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
             ${renderWelcomeTopBanner()}
             ${rightBodyHtml}
           </main>
+        </div>
+
+        <div class="rice-pinstripe-bar w-full"></div>
+
+        <!-- Dải chạy ngang (.mutuals / .marquee) giống hệt r i c e.html -->
+        <div class="rice-marquee-wrap">
+          <div class="rice-marquee-track">
+            ${marqueeHtml}
+          </div>
         </div>
       `;
 
