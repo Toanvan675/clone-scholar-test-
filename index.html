@@ -56,19 +56,17 @@
 
       /* Các URL texture chính thức từ rice.place kèm fallback CSS pattern */
       --tex-sky-bg: url("https://rice.place/image/blueskies.png");
-      --tex-stripe-bar: url("https://rice.place/image/bluestripe.png"),
-        repeating-linear-gradient(90deg, #dce8f5 0px, #dce8f5 2px, #ffffff 2px, #ffffff 5px);
-      --tex-checker-light: url("https://rice.place/image/checkers.gif"),
-        repeating-conic-gradient(#eef5fc 0% 25%, #ffffff 0% 50%) 0 0 / 8px 8px;
-      --tex-nav-heading: url("https://rice.place/image/bluestripe.png"),
+      --tex-stripe-bar: repeating-linear-gradient(90deg, #dce8f5 0px, #dce8f5 2px, #ffffff 2px, #ffffff 5px);
+      --tex-checker-light: repeating-conic-gradient(#eef5fc 0% 25%, #ffffff 0% 50%) 0 0 / 8px 8px;
+      --tex-nav-heading: repeating-linear-gradient(90deg, rgba(255,255,255,0.28) 0px, rgba(255,255,255,0.28) 2px, transparent 2px, transparent 5px),
         linear-gradient(180deg, #eef6fd 0%, #c6dcf2 52%, #b0cce8 100%);
-      --tex-btn-surface: url("https://rice.place/image/checkers.gif"),
+      --tex-btn-surface: repeating-conic-gradient(rgba(220,234,249,0.45) 0% 25%, rgba(255,255,255,0.6) 0% 50%) 0 0 / 6px 6px,
         linear-gradient(180deg, #ffffff 0%, #f1f7fe 55%, #dfecfa 100%);
-      --tex-btn-hover: url("https://rice.place/image/bluestripe.png"),
+      --tex-btn-hover: repeating-linear-gradient(90deg, rgba(255,255,255,0.35) 0px, rgba(255,255,255,0.35) 2px, transparent 2px, transparent 5px),
         linear-gradient(180deg, #ffffff 0%, #dfeefc 55%, #c6def6 100%);
-      --tex-header-panel: url("https://rice.place/image/bluestripe.png"),
+      --tex-header-panel: repeating-linear-gradient(90deg, rgba(255,255,255,0.25) 0px, rgba(255,255,255,0.25) 2px, transparent 2px, transparent 5px),
         linear-gradient(180deg, #f2f8fe 0%, #cde0f3 52%, #b7d0ea 100%);
-      --tex-icon-orb: url("https://rice.place/image/g07-icon-circle.gif");
+      --tex-icon-orb: radial-gradient(circle at 35% 35%, #ffffff 0%, #a5c7e8 55%, #6b96c2 100%);
     }
 
     /* 1. Texture nền bầu trời mây xanh */
@@ -76,7 +74,7 @@
       font-family: 'Nunito', sans-serif;
       color: var(--slate-ink);
       background-color: #b8d0e8;
-      background-image: var(--tex-sky-bg);
+      background-image: var(--tex-sky-bg), linear-gradient(180deg, #8fb4da 0%, #c5daee 52%, #e6f1fc 100%);
       background-size: cover;
       background-position: center center;
       background-repeat: no-repeat;
@@ -776,15 +774,13 @@
             fill="#124375"
             letter-spacing="1.5"
           >
-            ✦ NHÓM 27 • USSH • HỆ THỐNG PHẢN BIỆN & KIỂM CHỨNG HỌC THUẬT ✦
+            ✦ NHÓM 27 • USSH • HỆ THỐNG PHẢN BIỆN &amp; KIỂM CHỨNG HỌC THUẬT ✦
           </text>
         </svg>
 
-        <!-- Dải blinkies & pixel stamps gốc từ rice.place (.bullshit) + nút xem lại intro -->
+        <!-- Dải blinkies & pixel stamps nội tuyến + nút xem lại intro -->
         <div class="flex flex-wrap items-center justify-center gap-1 mt-0.5">
-          <img src="https://rice.place/blinkies/1.gif" alt="" class="h-[15px] object-contain" onerror="this.style.display='none'" />
-          <img src="https://rice.place/blinkies/3.gif" alt="" class="h-[15px] object-contain" onerror="this.style.display='none'" />
-          <img src="https://rice.place/blinkies/6.gif" alt="" class="h-[15px] object-contain" onerror="this.style.display='none'" />
+          <span class="rice-blinkie">✦ USSH 27</span>
           <button
             type="button"
             onclick="replayCloudIntro()"
@@ -796,9 +792,7 @@
           <span class="rice-blinkie">🔍 full-text audit</span>
           <span class="rice-blinkie">🖊️ live highlight</span>
           <span class="rice-blinkie">📜 integrity log</span>
-          <img src="https://rice.place/blinkies/10.gif" alt="" class="h-[15px] object-contain" onerror="this.style.display='none'" />
-          <img src="https://rice.place/blinkies/12.gif" alt="" class="h-[15px] object-contain" onerror="this.style.display='none'" />
-          <img src="https://rice.place/blinkies/15.gif" alt="" class="h-[15px] object-contain" onerror="this.style.display='none'" />
+          <span class="rice-blinkie">💙 human-in-the-loop</span>
         </div>
       </div>
     </header>
@@ -806,15 +800,15 @@
     <!-- 2. KHUNG WEB 1.0 CHÍNH (SIDEBAR TRÁI + VÙNG NỘI DUNG PHẢI) -->
     <div id="rice-app-container" class="rice-main-shell"></div>
 
-    <!-- 3. CHÂN TRANG NHỎ GỌN KÈM PIXEL CLOVER -->
+    <!-- 3. CHÂN TRANG NHỎ GỌN -->
     <footer class="rice-main-shell px-3 py-2 text-[11px] font-bold text-[#124375] text-center sm:flex sm:items-center sm:justify-between gap-2 relative">
       <span class="inline-flex items-center justify-center gap-1.5">
-        <img src="https://rice.place/image/blueheart.png" alt="" class="w-3.5 h-3.5 object-contain" onerror="this.style.display='none'" />
+        <span class="text-[#3b6998]">💙</span>
         <span>ScholarVerify.ai — Sản phẩm của <strong>Nhóm 27 - USSH</strong> | 2026 ~ forever</span>
       </span>
       <span class="inline-flex items-center justify-center gap-1.5">
         <span>HK261 INF1150 10 Ứng dụng AI (T.Quân) 26.QHCC.C</span>
-        <img src="https://rice.place/image/toromatoes.gif" alt="" class="h-4 object-contain" onerror="this.style.display='none'" />
+        <span class="text-[#3b6998]">☁</span>
       </span>
     </footer>
   </div>
@@ -840,7 +834,7 @@
 
       // Reset các animation mây rẽ & chữ hiện dần để chạy lại mượt mà từ đầu
       const animatedNodes = introEl.querySelectorAll(
-        '.intro-cloud-left, .intro-cloud-right, .cloud-emerge-1, .cloud-emerge-2, .cloud-emerge-3, .cloud-emerge-4, .cloud-emerge-5'
+        '.intro-cloud-left, .intro-cloud-right, .cloud-emerge-1, .cloud-emerge-2, .cloud-emerge-3'
       );
       animatedNodes.forEach((node) => {
         node.style.animation = 'none';
@@ -1410,7 +1404,7 @@
         cells += `
           <span class="py-0.5 text-center ${
             isToday
-              ? 'bg-[#7fa6cc] text-white font-extrabold rounded-xs'
+              ? 'bg-[#7fa6cc] text-white font-extrabold rounded-sm'
               : 'text-[#124375] font-semibold'
           }">${d}</span>
         `;
@@ -1792,39 +1786,89 @@
       state.searchingFlagId = key;
       render();
 
+      // Trích xuất thông minh thực thể, tổ chức, năm & số liệu từ câu nghi vấn
+      const cleanSentence = flag.excerpt.trim();
+      const orgMatches = cleanSentence.match(
+        /(Đại học [A-ZÀ-Ỹ][\p{L}\s]{1,25}|Bộ [A-ZÀ-Ỹ][\p{L}\s]{1,25}|Harvard|MIT|Stanford|UNESCO|World Bank|OECD|IMF|McKinsey|Gartner|Pew Research|Tổng cục Thống kê)/gu
+      ) || [];
+      const yearMatches = cleanSentence.match(/\b(19|20)\d{2}\b/g) || [];
+      const statMatches = cleanSentence.match(/\d+(?:[.,]\d+)?%|\b\d+\s*(?:lần|tỷ|triệu|nghìn)\b/gi) || [];
+
+      const stopWords = new Set([
+        'theo', 'một', 'nghiên', 'cứu', 'gần', 'đây', 'của', 'năm', 'có', 'tới',
+        'trong', 'các', 'và', 'cho', 'thấy', 'điều', 'này', 'việc', 'hiện', 'nay',
+        'tại', 'với', 'những', 'được', 'rằng', 'tỷ', 'lệ', 'mức', 'vào', 'cuối',
+        'đầu', 'nếu', 'không', 'thì', 'sẽ', 'đã', 'đang', 'về', 'từ', 'khi'
+      ]);
+      const keywordTokens = cleanSentence
+        .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length > 2 && !stopWords.has(w.toLowerCase()));
+
+      const coreTerms = [];
+      if (orgMatches[0]) coreTerms.push(orgMatches[0].trim());
+      if (yearMatches[0]) coreTerms.push(yearMatches[0]);
+      keywordTokens.forEach((tok) => {
+        if (coreTerms.length < 7 && !coreTerms.some((t) => t.toLowerCase().includes(tok.toLowerCase()))) {
+          coreTerms.push(tok);
+        }
+      });
+      const searchQuery = (coreTerms.join(' ') || cleanSentence.slice(0, 60)).trim();
+      const scholarUrl = `https://scholar.google.com/scholar?q=${encodeURIComponent(searchQuery)}`;
+      const semanticUrl = `https://www.semanticscholar.org/search?q=${encodeURIComponent(searchQuery)}`;
+
       let hintText = '';
       try {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 9000);
+        const timer = setTimeout(() => controller.abort(), 10000);
         const response = await fetch(AI_WORKER_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           signal: controller.signal,
           body: JSON.stringify({
-            action: 'grounding',
-            excerpt: flag.excerpt,
-            topic: state.topic
+            action: 'audit',
+            topic: state.topic || 'Kiểm chứng nguồn trích dẫn học thuật',
+            rubric: state.rubric || 'Đối chiếu nguồn gốc số liệu và trích dẫn chuẩn APA/IEEE',
+            draft: `[YÊU CẦU TRA CỨU & KIỂM CHỨNG NGUỒN GỐC]\nCâu cần xác minh: "${cleanSentence}"\nLý do gắn cờ: ${flag.flagReason}\nHãy chỉ ra tên báo cáo/nghiên cứu gốc có khả năng liên quan, từ khóa tìm kiếm chính xác và cách sửa câu nếu không có nguồn xác thực.`,
+            chunkIndex: 1,
+            totalChunks: 1
           })
         });
         clearTimeout(timer);
+
         if (response.ok) {
           const data = await response.json();
-          hintText = data.hint || data.result || '';
+          const parsed = data.result || data;
+          if (typeof parsed === 'string' && parsed.trim()) {
+            hintText = parsed.trim();
+          } else if (parsed && typeof parsed === 'object') {
+            if (parsed.hint) hintText = parsed.hint;
+            else if (parsed.goalDeviationSummary) hintText = parsed.goalDeviationSummary;
+            else if (Array.isArray(parsed.verificationFlags) && parsed.verificationFlags[0]?.verificationGuide) {
+              hintText = parsed.verificationFlags[0].verificationGuide;
+            }
+          }
         }
       } catch (e) {}
 
       if (!hintText) {
-        const keywords = flag.excerpt
-          .replace(/[^\p{L}\p{N}\s]/gu, ' ')
-          .split(/\s+/)
-          .filter((w) => w.length > 3)
-          .slice(0, 6)
-          .join(' ');
-        hintText = `• Từ khóa tra cứu Google Scholar / Scopus: "${keywords}"\n• Lưu ý kiểm chứng: Đối chiếu năm công bố, tên tác giả và mẫu khảo sát thực tế. Nếu không tìm thấy nguồn gốc chính xác, hãy lược bỏ số liệu cụ thể và diễn đạt định tính.`;
+        const detectedParts = [];
+        if (orgMatches.length > 0) detectedParts.push(`Tổ chức/Nguồn nhắc tới: ${[...new Set(orgMatches)].join(', ')}`);
+        if (statMatches.length > 0) detectedParts.push(`Số liệu cần đối chiếu: ${[...new Set(statMatches)].join(', ')}`);
+        if (yearMatches.length > 0) detectedParts.push(`Mốc thời gian: ${[...new Set(yearMatches)].join(', ')}`);
+
+        hintText = [
+          detectedParts.length > 0 ? `• Nhận diện yếu tố cần kiểm chứng: ${detectedParts.join(' | ')}` : '• Nhận diện luận điểm: Khẳng định định tính/tuyệt đối hóa chưa kèm bằng chứng thực nghiệm.',
+          `• Từ khóa tra cứu chuẩn xác: "${searchQuery}"`,
+          `• Hướng xử lý học thuật: Nếu không tìm thấy công bố gốc khớp chính xác con số trên, hãy lược bỏ số liệu ước đoán và chuyển sang diễn đạt thận trọng (ví dụ: "Nhiều khảo sát bước đầu ghi nhận xu hướng...").`
+        ].join('\n');
       }
 
       const cur = state.verifiedFlags[key] || { verified: false, sourceNote: '', searchHint: '' };
       cur.searchHint = hintText;
+      cur.scholarUrl = scholarUrl;
+      cur.semanticUrl = semanticUrl;
+      cur.searchQuery = searchQuery;
       state.verifiedFlags[key] = cur;
       state.searchingFlagId = null;
       render();
@@ -2272,7 +2316,7 @@
           <div class="rice-box flex-1 p-3 flex gap-3 items-start">
             <div class="flex flex-col items-center gap-2 shrink-0">
               <div
-                class="w-16 h-16 sm:w-20 sm:h-20 bg-white border border-[#7c99b8] flex items-center justify-center overflow-hidden p-0.5 shadow-xs"
+                class="w-16 h-16 sm:w-20 sm:h-20 bg-white border border-[#7c99b8] flex items-center justify-center overflow-hidden p-0.5 shadow-sm"
                 title="Đặt tệp cat.webp vào thư mục images/ để thay thế"
               >
                 <img
@@ -2297,7 +2341,7 @@
               </div>
 
               <div
-                class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-[#7c99b8] flex items-center justify-center overflow-hidden p-0.5 shadow-xs"
+                class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-[#7c99b8] flex items-center justify-center overflow-hidden p-0.5 shadow-sm"
                 title="Đặt tệp logo.png / logo.webp / logo.jpg vào thư mục images/ để thay thế"
               >
                 <img
@@ -2475,7 +2519,7 @@
           <div class="flex flex-col sm:flex-row items-center gap-3 pt-1">
             <div class="flex flex-col items-center shrink-0" title="Thay ảnh bằng tệp talk.webp trong thư mục images/">
               <span class="text-[10px] font-bold text-[#59738f] mb-1">integrity badge</span>
-              <div class="w-20 h-20 bg-white border border-[#7c99b8] flex items-center justify-center overflow-hidden p-1 shadow-xs">
+              <div class="w-20 h-20 bg-white border border-[#7c99b8] flex items-center justify-center overflow-hidden p-1 shadow-sm">
                 <img
                   src="${escapeHtml(resolvedAssetUrls.talk)}"
                   alt="Integrity Mascot"
@@ -2674,7 +2718,7 @@
                           </span>
                         </div>
 
-                        <blockquote class="p-2 bg-white border-l-3 border-[#e11d48] border border-[#dce8f5] italic font-bold text-[#24384d]">
+                        <blockquote class="p-2 bg-white border-l-[3px] border-[#e11d48] border border-[#dce8f5] italic font-bold text-[#24384d]">
                           “${escapeHtml(flag.excerpt)}”
                         </blockquote>
 
@@ -2690,8 +2734,30 @@
                         ${
                           st.searchHint
                             ? `
-                            <div class="p-2 bg-[#fefce8] border border-[#fde047] text-[11px] font-semibold text-[#713f12] whitespace-pre-line">
-                              ${escapeHtml(st.searchHint)}
+                            <div class="p-2 bg-[#fefce8] border border-[#fde047] text-[11px] font-semibold text-[#713f12] space-y-1.5">
+                              <div class="whitespace-pre-line leading-relaxed">${escapeHtml(st.searchHint)}</div>
+                              ${
+                                st.scholarUrl
+                                  ? `<div class="pt-1 border-t border-[#fde047] flex flex-wrap items-center gap-1.5">
+                                      <a
+                                        href="${escapeHtml(st.scholarUrl)}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="rice-btn px-2 py-0.5 text-[10px] inline-flex items-center gap-1 cursor-pointer"
+                                      >
+                                        <span>🎓 Mở Google Scholar</span>
+                                      </a>
+                                      <a
+                                        href="${escapeHtml(st.semanticUrl)}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="rice-btn px-2 py-0.5 text-[10px] inline-flex items-center gap-1 cursor-pointer"
+                                      >
+                                        <span>📚 Mở Semantic Scholar</span>
+                                      </a>
+                                    </div>`
+                                  : ''
+                              }
                             </div>
                           `
                             : ''
@@ -2929,8 +2995,8 @@
             <div class="lg:col-span-7 space-y-3">
               <div class="rice-box">
                 <div class="rice-box-header">
-                  <span>Bản thảo & Bản đồ Highlight Trực Quan</span>
-                  <span>${countWords(state.editedDraft)} từ</span>
+                  <span>Bản thảo &amp; Bản đồ Highlight Trực Quan</span>
+                  <span id="step3-word-badge">${countWords(state.editedDraft)} từ</span>
                 </div>
 
                 <div class="p-3 space-y-2.5">
@@ -2988,7 +3054,13 @@
                       : `
                       <textarea
                         rows="14"
-                        oninput="state.editedDraft = this.value"
+                        oninput="
+                          state.editedDraft = this.value;
+                          const s3b = document.getElementById('step3-word-badge');
+                          if (s3b) s3b.textContent = countWords(this.value) + ' từ';
+                          const ww = document.getElementById('welcome-stat-words');
+                          if (ww) ww.textContent = countWords(this.value) + ' từ';
+                        "
                         class="rice-input w-full p-3 text-xs sm:text-[13.5px] font-semibold leading-relaxed"
                       >${escapeHtml(state.editedDraft)}</textarea>
                     `
@@ -3179,7 +3251,7 @@
 
       container.innerHTML = `
         <div
-          class="fixed inset-0 z-50 bg-[#24384d]/45 backdrop-blur-xs flex items-center justify-center p-4"
+          class="fixed inset-0 z-50 bg-[#24384d]/45 backdrop-blur-sm flex items-center justify-center p-4"
           onclick="if(event.target === this){ state.showMembersModal = false; renderMembersModal(); }"
         >
           <div class="rice-main-shell max-w-md w-full animate-pop">
