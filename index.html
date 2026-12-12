@@ -1683,15 +1683,43 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
       return `
         <div class="flex flex-col sm:flex-row items-start justify-between gap-3 pb-3 border-b border-[#c5d8ec]">
           <div class="flex items-start gap-3 flex-1 min-w-0">
-            <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 bg-white border border-[#7c99b8] p-1 shadow-xs">
-              <img
-                src="images/cat.webp"
-                alt="ScholarVerify Mascot"
-                class="w-full h-full object-cover"
-                onerror="if(!this.dataset.fallbackTried){ this.dataset.fallbackTried='1'; this.src='owl.jpg'; } else { this.style.display='none'; this.nextElementSibling.style.display='flex'; }"
-              />
-              <div class="hidden w-full h-full bg-[#dceaf7] items-center justify-center text-2xl">
-                🐱
+            <div class="flex flex-col items-center gap-1.5 shrink-0">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 bg-white border border-[#7c99b8] p-1 shadow-xs">
+                <img
+                  src="images/cat.webp"
+                  alt="ScholarVerify Mascot"
+                  class="w-full h-full object-cover"
+                  onerror="if(!this.dataset.fallbackTried){ this.dataset.fallbackTried='1'; this.src='owl.jpg'; } else { this.style.display='none'; this.nextElementSibling.style.display='flex'; }"
+                />
+                <div class="hidden w-full h-full bg-[#dceaf7] items-center justify-center text-2xl">
+                  🐱
+                </div>
+              </div>
+
+              <!-- Logo bo tròn nằm ngay dưới con mèo (thay ảnh bằng images/logo.png, logo.webp hoặc logo.jpg) -->
+              <div
+                class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-[#7c99b8] p-1 shadow-xs overflow-hidden flex items-center justify-center"
+                title="Đặt tệp logo.png / logo.webp / logo.jpg trong thư mục images/ để thay thế"
+              >
+                <img
+                  src="images/logo.png"
+                  alt="Logo Nhóm 27 USSH"
+                  class="w-full h-full rounded-full object-cover"
+                  onerror="
+                    const step = Number(this.dataset.step || 0);
+                    const fallbacks = ['images/logo.webp', 'images/logo.jpg', 'logo.jpg'];
+                    if (step < fallbacks.length) {
+                      this.dataset.step = String(step + 1);
+                      this.src = fallbacks[step];
+                    } else {
+                      this.style.display = 'none';
+                      this.nextElementSibling.style.display = 'flex';
+                    }
+                  "
+                />
+                <span class="hidden w-full h-full rounded-full bg-[#e6f1fc] items-center justify-center text-[10px] font-extrabold text-[#2c4157]">
+                  USSH
+                </span>
               </div>
             </div>
 
