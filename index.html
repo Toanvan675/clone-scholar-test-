@@ -42,45 +42,44 @@
 
     /* =====================================================================
        GIAO DIỆN Y2K SKY-BLUE / WEB 1.0 NHẬT BẢN (LẤY CẢM HỨNG TỪ RICE.PLACE)
-       Bảng màu xanh trời pastel (#a9c2dc, #d4e3f2, #f5f9fd, #3c546e)
        ===================================================================== */
     :root {
       --sky-top: #9cb9d6;
       --sky-mid: #c5daee;
       --sky-low: #e4eff9;
-      --slate-ink: #354b63;
-      --slate-soft: #59738f;
+      --slate-ink: #1e4b7a;
+      --slate-soft: #4e7399;
       --border-blue: #9cb5cf;
       --border-dark-blue: #6e8baa;
       --panel-bg: #f7fbff;
       --panel-header: linear-gradient(180deg, #eef5fc 0%, #c8dcf0 52%, #b5cde6 100%);
-      --sidebar-cat: linear-gradient(180deg, #f3f8fe 0%, #cfe0f2 55%, #bccfe4 100%);
+      --sidebar-cat: linear-gradient(180deg, #e7f1fb 0%, #c4daf0 55%, #b1cbe5 100%);
     }
 
-    /* Nền bầu trời mây xanh pastel bồng bềnh giống ảnh mẫu */
+    /* Nền bầu trời mây xanh pastel lấy trực tiếp từ rice.place/image/blueskies.png */
     body {
       font-family: 'Nunito', sans-serif;
       color: var(--slate-ink);
       background-color: #b8d0e8;
-      background-image:
-        radial-gradient(ellipse 340px 140px at 14% 18%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 70%),
-        radial-gradient(ellipse 420px 160px at 78% 12%, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0) 72%),
-        radial-gradient(ellipse 380px 150px at 85% 48%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 70%),
-        radial-gradient(ellipse 450px 180px at 18% 68%, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0) 72%),
-        radial-gradient(ellipse 320px 130px at 62% 85%, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0) 70%),
-        linear-gradient(180deg, #98b8d8 0%, #bdd5ec 45%, #dceaf7 100%);
+      background-image: url("https://rice.place/image/blueskies.png");
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
       background-attachment: fixed;
+      image-rendering: pixelated;
     }
 
-    body.has-custom-bg {
-      background-image: url('background.jpg');
+    /* Tự động ưu tiên ảnh cục bộ trong thư mục images/ nếu có */
+    body.has-folder-bg {
+      background-image: var(--folder-body-bg);
       background-size: cover;
       background-position: center center;
       background-attachment: fixed;
       background-repeat: no-repeat;
+      image-rendering: auto;
     }
 
-    /* Khung chính bao bọc kiểu Web 1.0 với viền sọc dọc xanh-trắng (Pinstripe Frame) */
+    /* Khung chính bao bọc kiểu Web 1.0 */
     .rice-main-shell {
       background-color: #ffffff;
       border: 1.5px solid var(--border-dark-blue);
@@ -96,6 +95,18 @@
         #ffffff 6px
       );
       border-bottom: 1.5px solid var(--border-blue);
+    }
+
+    /* Nền sọc dọc xanh-trắng cho cột Sidebar trái giống hệt ảnh rice.place */
+    .rice-sidebar-pinstripe {
+      background-color: #f4f9fe;
+      background-image: repeating-linear-gradient(
+        90deg,
+        #dbe8f6 0px,
+        #dbe8f6 2px,
+        #ffffff 2px,
+        #ffffff 5px
+      );
     }
 
     /* Khung hộp nội dung cổ điển Web 1.0 */
@@ -118,63 +129,75 @@
       gap: 6px;
     }
 
-    /* Tiêu đề nhóm menu bên trái (navigation, workspace, tools...) */
+    /* Tiêu đề nhóm menu bên trái (Tool, on-site, for you):
+       Vuông góc bên trái (3px), bo tròn cong bên phải (9999px) */
     .rice-nav-group-title {
-      background: var(--sidebar-cat);
-      border: 1px solid var(--border-blue);
-      border-radius: 6px;
-      padding: 3px 9px;
-      font-size: 12px;
+      background: var(--nav-header-custom-bg, var(--sidebar-cat));
+      background-size: cover;
+      background-position: center;
+      border: 1px solid #8ca8c7;
+      border-radius: 3px 9999px 9999px 3px;
+      padding: 4px 14px 4px 10px;
+      font-size: 13px;
       font-weight: 800;
-      color: var(--slate-ink);
-      box-shadow: inset 0 1px 0 #ffffff;
+      color: #1c4c7e;
+      text-shadow: -1px 0 #ffffff, 0 1px #ffffff, 1px 0 #ffffff, 0 -1px #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
 
-    /* Mục menu bên trái có dấu chấm tròn xanh & gạch dưới mảnh */
+    /* Mục menu bên trái giống hệt ảnh rice.place:
+       Vuông góc bên trái, bo tròn cong bên phải, có viên ngọc xanh nhỏ đầu nút */
     .rice-nav-item {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       width: 100%;
       text-align: left;
-      padding: 4px 8px;
+      padding: 4.5px 14px 4.5px 9px;
+      margin-bottom: 2.5px;
       font-size: 12.5px;
       font-weight: 700;
-      color: #466280;
-      border-bottom: 1px solid #dce8f4;
-      background: transparent;
-      transition: all 0.15s ease;
+      color: #26598c;
+      border: 1px solid #a7c1dc;
+      border-radius: 2px 9999px 9999px 2px;
+      background: linear-gradient(180deg, #ffffff 0%, #f3f8fe 60%, #e4effb 100%);
+      box-shadow: inset 0 1px 0 #ffffff;
+      transition: all 0.14s ease;
+    }
+
+    .rice-nav-item::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      border: 1px solid #5c83ab;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #a5c7e8 55%, #6b96c2 100%);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);
     }
 
     .rice-nav-item:hover:not(:disabled) {
-      background-color: #eaf3fc;
-      color: #24384d;
-      padding-left: 11px;
+      background: linear-gradient(180deg, #ffffff 0%, #e3effb 60%, #cfe2f6 100%);
+      color: #14395e;
+      padding-left: 12px;
+      border-color: #7c9fc4;
     }
 
     .rice-nav-item.active {
-      background: linear-gradient(90deg, #dceaf8 0%, #f4f9fe 100%);
-      color: #22364b;
+      background: linear-gradient(180deg, #eef6fd 0%, #d4e5f7 55%, #bfd7f0 100%);
+      color: #123558;
       font-weight: 800;
-      border-left: 3px solid #6b8eb2;
+      border-color: #6a8eb5;
+    }
+
+    .rice-nav-item.active::before {
+      border-color: #2f5b87;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #6ea1d4 55%, #376a9e 100%);
     }
 
     .rice-nav-item:disabled {
-      opacity: 0.45;
+      opacity: 0.48;
       cursor: not-allowed;
-    }
-
-    .rice-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 9999px;
-      background-color: #8fb0d1;
-      border: 1px solid #597694;
-      flex-shrink: 0;
-    }
-
-    .rice-nav-item.active .rice-dot {
-      background-color: #4e749c;
     }
 
     /* Nút bấm kiểu Y2K glossy pastel */
@@ -238,7 +261,7 @@
       box-shadow: inset 1px 1px 2px rgba(89, 115, 143, 0.12), 0 0 0 2px rgba(140, 179, 217, 0.35);
     }
 
-    /* Bong bóng thoại "Important message!" giống góc dưới ảnh mẫu */
+    /* Bong bóng thoại "Important message!" */
     .rice-speech-bubble {
       position: relative;
       background: #f5f9fe;
@@ -385,28 +408,23 @@
   <!-- KHUNG TRANG CHÍNH CĂN GIỮA KIỂU RICE.PLACE (MAX-WIDTH 1060PX) -->
   <div class="max-w-[1060px] mx-auto space-y-2.5">
 
-    <!-- 1. BANNER TIÊU ĐỀ HOA VĂN TRÊN BẦU TRỜI XANH (GIỐNG HEADER RICE.PLACE) -->
+    <!-- 1. BANNER TIÊU ĐỀ HOA VĂN TRÊN BẦU TRỜI XANH -->
     <header class="text-center pt-1 pb-1 select-none relative">
       <div class="inline-flex flex-col items-center justify-center">
-        <!-- SVG Hoa văn Filigree uốn lượn bao quanh chữ ScholarVerify -->
         <svg viewBox="0 0 680 115" class="w-full max-w-[560px] h-auto overflow-visible drop-shadow-[0_2px_4px_rgba(255,255,255,0.95)]" aria-label="ScholarVerify AI">
-          <!-- Hoa văn uốn lượn bên trái -->
           <g fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.92">
             <path d="M 155 46 C 125 22, 85 30, 88 54 C 91 74, 122 72, 125 56 C 127 44, 112 40, 106 49" />
             <path d="M 145 68 C 110 88, 60 82, 46 62 C 36 47, 52 34, 64 44" />
             <path d="M 162 84 C 125 102, 82 98, 68 86" />
           </g>
-          <!-- Hoa văn uốn lượn bên phải -->
           <g fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.92">
             <path d="M 525 46 C 555 22, 595 30, 592 54 C 589 74, 558 72, 555 56 C 553 44, 568 40, 574 49" />
             <path d="M 535 68 C 570 88, 620 82, 634 62 C 644 47, 628 34, 616 44" />
             <path d="M 518 84 C 555 102, 598 98, 612 86" />
           </g>
-          <!-- Ngôi sao trang trí -->
           <polygon points="215,12 218,20 226,20 220,25 222,33 215,28 208,33 210,25 204,20 212,20" fill="#ffffff" opacity="0.9" />
           <polygon points="472,15 474,21 480,21 475,25 477,31 472,27 467,31 469,25 464,21 470,21" fill="#e2eef9" opacity="0.95" />
 
-          <!-- Chữ tiêu đề chính -->
           <text
             x="340"
             y="64"
@@ -436,7 +454,6 @@
           </text>
         </svg>
 
-        <!-- Dải Blinkies / Tem trang trí nhỏ dưới tiêu đề giống rice.place -->
         <div class="flex flex-wrap items-center justify-center gap-1.5 mt-1">
           <span class="rice-blinkie">☁️ sky.edition</span>
           <span class="rice-blinkie">🔍 full-text audit</span>
@@ -529,16 +546,16 @@
     // 2. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG (STATE)
     // =========================================================================
     const state = {
-      activeTab: 'workspace', // 'workspace' | 'prompts' | 'info'
-      currentStep: 0, // 0: Nhập bài, 1: Soi Rubric, 2: Bảng cờ, 3: Highlight & Sửa lỗi
+      activeTab: 'workspace',
+      currentStep: 0,
       engineMode: 'hybrid',
       usedEngineLabel: 'Sẵn sàng quét toàn văn',
       topic: SAMPLE_DATA.topic,
       rubric: SAMPLE_DATA.rubric,
       originalDraft: SAMPLE_DATA.draft,
       editedDraft: SAMPLE_DATA.draft,
-      editorViewMode: 'highlight', // 'highlight' | 'edit'
-      toneFilter: 'all', // 'all' | 'pending' | 'applied'
+      editorViewMode: 'highlight',
+      toneFilter: 'all',
       isAnalyzing: false,
       magicProgress: 0,
       magicStageText: 'Đang chuẩn bị quét toàn văn...',
@@ -1562,17 +1579,16 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
       const hasResult = !!state.analysisResult;
 
       return `
-        <aside class="w-full lg:w-[210px] shrink-0 bg-[#f6fafe] border-b lg:border-b-0 lg:border-r border-[#9cb5cf] p-2.5 space-y-3 select-none">
-          <!-- Nhóm 1: navigation -->
-          <div class="space-y-1">
-            <div class="rice-nav-group-title">navigation</div>
-            <div class="pt-0.5">
+        <aside class="w-full lg:w-[225px] shrink-0 rice-sidebar-pinstripe border-b lg:border-b-0 lg:border-r border-[#9cb5cf] py-2 pl-2 pr-3 select-none space-y-2.5">
+          <!-- Nhóm 1: Tool -->
+          <div>
+            <div class="rice-nav-group-title mb-1">Tool</div>
+            <div>
               <button
                 type="button"
                 onclick="state.activeTab = 'workspace'; state.currentStep = 0; render();"
                 class="rice-nav-item cursor-pointer ${state.activeTab === 'workspace' && state.currentStep === 0 ? 'active' : ''}"
               >
-                <span class="rice-dot"></span>
                 <span>0. nhập bài & đề bài</span>
               </button>
               <button
@@ -1581,7 +1597,6 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                 onclick="state.activeTab = 'workspace'; state.currentStep = 1; render();"
                 class="rice-nav-item ${hasResult ? 'cursor-pointer' : ''} ${state.activeTab === 'workspace' && state.currentStep === 1 ? 'active' : ''}"
               >
-                <span class="rice-dot"></span>
                 <span class="truncate">1. soi rubric (${stats.rubricDone}/${stats.rubricTotal})</span>
               </button>
               <button
@@ -1590,7 +1605,6 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                 onclick="state.activeTab = 'workspace'; state.currentStep = 2; render();"
                 class="rice-nav-item ${hasResult ? 'cursor-pointer' : ''} ${state.activeTab === 'workspace' && state.currentStep === 2 ? 'active' : ''}"
               >
-                <span class="rice-dot"></span>
                 <span class="truncate">2. bảng cờ (${stats.flagsDone}/${stats.flagsTotal})</span>
               </button>
               <button
@@ -1599,22 +1613,20 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                 onclick="state.activeTab = 'workspace'; state.currentStep = 3; render();"
                 class="rice-nav-item ${hasResult ? 'cursor-pointer' : ''} ${state.activeTab === 'workspace' && state.currentStep === 3 ? 'active' : ''}"
               >
-                <span class="rice-dot"></span>
                 <span class="truncate">3. highlight & sửa (${stats.toneApplied}/${stats.toneTotal})</span>
               </button>
             </div>
           </div>
 
           <!-- Nhóm 2: on-site -->
-          <div class="space-y-1">
-            <div class="rice-nav-group-title">on-site</div>
-            <div class="pt-0.5">
+          <div>
+            <div class="rice-nav-group-title mb-1">on-site</div>
+            <div>
               <button
                 type="button"
                 onclick="state.activeTab = 'prompts'; render();"
                 class="rice-nav-item cursor-pointer ${state.activeTab === 'prompts' ? 'active' : ''}"
               >
-                <span class="rice-dot"></span>
                 <span>bộ prompt chuẩn</span>
               </button>
               <button
@@ -1622,7 +1634,6 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                 onclick="state.activeTab = 'info'; render();"
                 class="rice-nav-item cursor-pointer ${state.activeTab === 'info' ? 'active' : ''}"
               >
-                <span class="rice-dot"></span>
                 <span>giới thiệu & video</span>
               </button>
               <button
@@ -1630,45 +1641,37 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                 onclick="state.showMembersModal = true; renderMembersModal();"
                 class="rice-nav-item cursor-pointer"
               >
-                <span class="rice-dot"></span>
                 <span>thành viên nhóm 27</span>
               </button>
             </div>
           </div>
 
-          <!-- Nhóm 3: quick actions -->
-          <div class="space-y-1">
-            <div class="rice-nav-group-title">for you</div>
-            <div class="pt-0.5">
-              <button
-                type="button"
-                onclick="handleLoadSample()"
-                class="rice-nav-item cursor-pointer"
-              >
-                <span class="rice-dot"></span>
-                <span>nạp bài mẫu thử</span>
-              </button>
+          <!-- Nhóm 3: for you -->
+          <div>
+            <div class="rice-nav-group-title mb-1">for you</div>
+            <div>
               <a
                 href="${GOOGLE_FORM_URL}"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="rice-nav-item cursor-pointer"
               >
-                <span class="rice-dot"></span>
                 <span>gửi góp ý (form)</span>
               </a>
             </div>
           </div>
 
           <!-- Thẻ Status kiểu rice.place -->
-          <div class="rice-box text-[11px]">
-            <div class="rice-box-header justify-center">
-              <span>☆ currently ☆</span>
-            </div>
-            <div class="p-2 space-y-1 text-[#466280] font-semibold">
-              <div><strong>status:</strong> <span class="text-emerald-700 font-extrabold">online 🟢</span></div>
-              <div><strong>engine:</strong> <span class="text-[#2c4157]">${escapeHtml(state.usedEngineLabel)}</span></div>
-              <div><strong>words:</strong> <span class="text-[#2c4157]">${countWords(state.editedDraft)} từ</span></div>
+          <div class="pt-0.5">
+            <div class="rice-box text-[11px]">
+              <div class="rice-box-header justify-center">
+                <span>☆ currently ☆</span>
+              </div>
+              <div class="p-2 space-y-1 text-[#466280] font-semibold">
+                <div><strong>status:</strong> <span class="text-emerald-700 font-extrabold">online 🟢</span></div>
+                <div><strong>engine:</strong> <span class="text-[#2c4157]">${escapeHtml(state.usedEngineLabel)}</span></div>
+                <div><strong>words:</strong> <span class="text-[#2c4157]">${countWords(state.editedDraft)} từ</span></div>
+              </div>
             </div>
           </div>
         </aside>
@@ -1679,17 +1682,16 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
       const stats = getProgressStats();
       return `
         <div class="flex flex-col sm:flex-row items-start justify-between gap-3 pb-3 border-b border-[#c5d8ec]">
-          <!-- Avatar vuông viền xanh + Lời chào kiểu rice.place -->
           <div class="flex items-start gap-3 flex-1 min-w-0">
             <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 bg-white border border-[#7c99b8] p-1 shadow-xs">
               <img
-                src="owl.jpg"
+                src="images/cat.webp"
                 alt="ScholarVerify Mascot"
                 class="w-full h-full object-cover"
-                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                onerror="if(!this.dataset.fallbackTried){ this.dataset.fallbackTried='1'; this.src='owl.jpg'; } else { this.style.display='none'; this.nextElementSibling.style.display='flex'; }"
               />
               <div class="hidden w-full h-full bg-[#dceaf7] items-center justify-center text-2xl">
-                🦉
+                🐱
               </div>
             </div>
 
@@ -1714,7 +1716,6 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
             </div>
           </div>
 
-          <!-- Widget Lịch Mini góc phải giống rice.place -->
           ${renderMiniCalendarWidget()}
         </div>
       `;
@@ -1836,7 +1837,7 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
             </div>
           </div>
 
-          <!-- Khung "Important message!" + Linh vật giống phần dưới của rice.place -->
+          <!-- Khung "Important message!" -->
           <div class="flex flex-col sm:flex-row items-center gap-3 pt-1">
             <div class="flex flex-col items-center shrink-0">
               <span class="text-[10px] font-bold text-[#59738f] mb-1">integrity badge</span>
@@ -2243,7 +2244,7 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                 </div>
               </div>
 
-              <!-- HỘP LỊCH SỬ LƯU VẾT TỨC THÌ (KIỂU UPDATES BOX CỦA RICE.PLACE) -->
+              <!-- HỘP LỊCH SỬ LƯU VẾT TỨC THÌ -->
               <div class="rice-box">
                 <div class="rice-box-header">
                   <span>updates / lịch sử sửa (${state.revisionHistory.length})</span>
@@ -2409,13 +2410,6 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
               class="rice-btn px-3 py-1.5 text-xs cursor-pointer"
             >
               ← Quay lại Bước 2
-            </button>
-            <button
-              type="button"
-              onclick="state.activeTab = 'info'; render();"
-              class="rice-btn px-3.5 py-1.5 text-xs cursor-pointer"
-            >
-              Sang mục Giới thiệu & Video →
             </button>
           </div>
         </div>
@@ -2605,10 +2599,8 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
       }
 
       container.innerHTML = `
-        <!-- Thanh sọc dọc trắng-xanh trên cùng của khung chính (Pinstripe Header Bar) -->
         <div class="rice-pinstripe-bar h-3.5 w-full"></div>
 
-        <!-- Bố cục 2 cột: Cột điều hướng trái + Cột nội dung chính phải -->
         <div class="flex flex-col lg:flex-row">
           ${renderLeftNavigationSidebar()}
 
@@ -2623,21 +2615,42 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
     }
 
     // =========================================================================
-    // 7. KHỞI TẠO ỨNG DỤNG
+    // 7. KHỞI TẠO ỨNG DỤNG & TỰ ĐỘNG NẠP ẢNH TĨNH TỪ THƯ MỤC IMAGES/
     // =========================================================================
-    function applyCustomBackgroundIfAvailable() {
-      const bgProbe = new Image();
-      bgProbe.onload = function () {
-        document.body.classList.add('has-custom-bg');
-      };
-      bgProbe.onerror = function () {
-        document.body.classList.remove('has-custom-bg');
-      };
-      bgProbe.src = 'background.jpg';
+    function probeFirstAvailableImage(candidates, onSuccess) {
+      let idx = 0;
+      function tryNext() {
+        if (idx >= candidates.length) return;
+        const path = candidates[idx++];
+        const img = new Image();
+        img.onload = function () {
+          onSuccess(path);
+        };
+        img.onerror = tryNext;
+        img.src = path;
+      }
+      tryNext();
+    }
+
+    function applyFolderImagesIfAvailable() {
+      probeFirstAvailableImage(
+        ['images/bg.jpg', 'images/bg.png', 'images/bg.webp', 'images/bg.gif'],
+        (foundPath) => {
+          document.documentElement.style.setProperty('--folder-body-bg', `url("${foundPath}")`);
+          document.body.classList.add('has-folder-bg');
+        }
+      );
+
+      probeFirstAvailableImage(
+        ['images/nav-bg.jpg', 'images/nav-bg.png', 'images/nav-bg.webp', 'images/nav-bg.gif'],
+        (foundPath) => {
+          document.documentElement.style.setProperty('--nav-header-custom-bg', `url("${foundPath}")`);
+        }
+      );
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      applyCustomBackgroundIfAvailable();
+      applyFolderImagesIfAvailable();
       render();
     });
   </script>
