@@ -472,8 +472,7 @@
     // =========================================================================
     // 1. CẤU HÌNH CLOUDFLARE WORKER PROXY + DỮ LIỆU MẪU HỌC THUẬT
     // =========================================================================
-    // Dán URL Cloudflare Worker của bạn vào đây (nếu để trống hoặc lỗi mạng, web tự chạy Bộ phân tích JS Offline dự phòng)
-    const AI_WORKER_URL = '';
+    const AI_WORKER_URL = 'https://calm-heart-fe62.toanvan675.workers.dev';
     const GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScv-3_2z_sH4yuBSQTLdD0XY51qMHFSYnq19FAMNSIm87_uaQ/viewform?usp=publish-editor';
 
     const SAMPLE_DATA = {
@@ -517,7 +516,6 @@
       videoEmbedUrl: 'https://www.youtube.com/embed/BMaI1r2Kqjg'
     };
 
-    // Từ điển chuyển đổi văn phong khẩu ngữ sang thuật ngữ học thuật (dùng cho chế độ dự phòng JS)
     const ACADEMIC_TONE_DICTIONARY = [
       {
         phrase: 'làm mưa làm gió',
@@ -579,7 +577,7 @@
       introClosing: false,
       activeTab: 'workspace',
       currentStep: 0,
-      engineMode: 'hybrid', // 'hybrid' | 'offline'
+      engineMode: 'hybrid',
       usedEngineLabel: '',
       topic: SAMPLE_DATA.topic,
       rubric: SAMPLE_DATA.rubric,
@@ -803,7 +801,6 @@
       }
     }
 
-    // Bộ phân tích Học thuật thông minh chạy bằng JS thuần (khi không có Worker hoặc mất mạng)
     function runLocalAcademicHeuristicEngine(topic, rubricText, draftText) {
       const draftLower = draftText.toLowerCase();
       const sentences = draftText
@@ -811,7 +808,6 @@
         .map((s) => s.trim())
         .filter((s) => s.length > 12);
 
-      // 1. Tách tiêu chí từ Rubric của người dùng
       const rawRubricLines = (rubricText || '')
         .split('\n')
         .map((l) => l.trim())
@@ -827,7 +823,6 @@
               '4. Văn phong & Thuật ngữ học thuật'
             ];
 
-      // 2. Quét các câu có số liệu, tổ chức hoặc khẳng định tuyệt đối thiếu nguồn (Bước 2)
       const verificationFlags = [];
       const statPattern = /(\d+(?:[.,]\d+)?\s*%|\bgấp\s+\d+\s+lần\b|\bnăm\s+20\d{2}\b|\b\d+\s+năm\s+tới\b)/i;
       const orgPattern = /\b(Harvard|Bộ Giáo dục|UNESCO|World Bank|Ngân hàng Thế giới|McKinsey|VCCI|Tổng cục Thống kê|nghiên cứu gần đây|theo thống kê)\b/i;
@@ -870,11 +865,9 @@
         }
       });
 
-      // 3. Quét lỗi văn phong khẩu ngữ (Bước 3)
       const toneRefinements = [];
       ACADEMIC_TONE_DICTIONARY.forEach((entry) => {
         if (draftLower.includes(entry.phrase.toLowerCase())) {
-          // Lấy đúng cụm từ theo chữ hoa/thường trong bản nháp gốc
           const idx = draftLower.indexOf(entry.phrase.toLowerCase());
           const exactMatch = draftText.slice(idx, idx + entry.phrase.length);
           toneRefinements.push({
@@ -885,7 +878,6 @@
         }
       });
 
-      // 4. Đánh giá từng tiêu chí Rubric (Bước 1)
       const topicKeywords = topic
         .toLowerCase()
         .replace(/[^\p{L}\p{N}\s]/gu, ' ')
@@ -943,7 +935,6 @@
         };
       });
 
-      // 5. Lỗ hổng lập luận phản biện (Bước 1)
       const structureIssues = [
         {
           aspect: 'Khái quát hóa vội vàng (Hasty Generalization)',
@@ -965,7 +956,6 @@
         }
       ];
 
-      // Tính điểm ước tính hợp lý dựa trên số lỗi phát hiện
       const penalty = verificationFlags.length * 0.45 + toneRefinements.length * 0.25;
       const estimatedScore = Math.max(4.5, Math.min(8.5, Number((8.5 - penalty).toFixed(1))));
 
@@ -1119,13 +1109,11 @@ ${state.originalDraft}`;
             parsed = parseJsonFromAIResponse(rawText);
             state.usedEngineLabel = 'Cloudflare Worker AI';
           } catch (workerErr) {
-            // Tự động chuyển sang bộ phân tích JS Offline nếu Worker bận hoặc mất mạng
             await new Promise((r) => setTimeout(r, 900));
             parsed = runLocalAcademicHeuristicEngine(state.topic, state.rubric, state.originalDraft);
             state.usedEngineLabel = 'Bộ phân tích Học thuật JS (Dự phòng)';
           }
         } else {
-          // Chạy trực tiếp Bộ phân tích Học thuật JS (đảm bảo trải nghiệm mượt 1.2s)
           await new Promise((r) => setTimeout(r, 1200));
           parsed = runLocalAcademicHeuristicEngine(state.topic, state.rubric, state.originalDraft);
           state.usedEngineLabel = 'Bộ phân tích Học thuật JS (Không cần đăng nhập)';
@@ -1193,15 +1181,18 @@ ${state.originalDraft}`;
 
 Trích đoạn cần kiểm chứng: "${flag.excerpt}"`;
 
-          hintText = await callCloudflareWorkerAI(
-            'Bạn là chuyên gia thẩm định trích dẫn học thuật.',
-            prompt,
-            'text'
-          );
+          try {
+            hintText = await callCloudflareWorkerAI(
+              'Bạn là chuyên gia thẩm định trích dẫn học thuật.',
+              prompt,
+              'text'
+            );
+          } catch (e) {
+            hintText = '';
+          }
         }
 
         if (!hintText.trim()) {
-          // Tạo từ khóa & hướng dẫn tra cứu Google Scholar tự động từ câu trích dẫn
           const keywords = flag.excerpt
             .replace(/[^\p{L}\p{N}\s%]/gu, ' ')
             .split(/\s+/)
@@ -1876,7 +1867,6 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
       header.innerHTML = `
         <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
           <div class="flex items-center justify-between gap-2">
-            <!-- Logo USSH + Cú mèo + Tên viết tay -->
             <div class="flex items-center gap-2 sm:gap-3 min-w-0">
               ${renderLogoSlot()}
               ${renderPurpleGraduationOwlSVG()}
@@ -1890,7 +1880,6 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
               </div>
             </div>
 
-            <!-- Thanh điều hướng Tab + Nút Thành viên (Đã gỡ bỏ đăng nhập Puter) -->
             <div class="flex items-center gap-2 shrink-0">
               <nav class="hidden md:flex items-center gap-1.5 py-0.5">
                 ${tabs
@@ -1923,7 +1912,6 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                 <span>Thành viên</span>
               </button>
 
-              <!-- Nút Menu thu gọn cho phiên bản điện thoại -->
               <button
                 type="button"
                 data-mobile-menu-toggle
