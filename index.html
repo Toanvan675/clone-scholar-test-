@@ -41,479 +41,6 @@
     }
 
     /* =====================================================================
-       GIAO DIỆN Y2K SKY-BLUE / WEB 1.0 NHẬT BẢN (LẤY CẢM HỨNG TỪ RICE.PLACE)
-       ===================================================================== */
-    :root {
-      --sky-top: #9cb9d6;
-      --sky-mid: #c5daee;
-      --sky-low: #e4eff9;
-      --slate-ink: #1e4b7a;
-      --slate-soft: #4e7399;
-      --border-blue: #9cb5cf;
-      --border-dark-blue: #6e8baa;
-      --panel-bg: #f7fbff;
-      --panel-header: linear-gradient(180deg, #eef5fc 0%, #c8dcf0 52%, #b5cde6 100%);
-      --sidebar-cat: linear-gradient(180deg, #e7f1fb 0%, #c4daf0 55%, #b1cbe5 100%);
-    }
-
-    /* Nền bầu trời mây xanh pastel lấy trực tiếp từ rice.place/image/blueskies.png */
-    body {
-      font-family: 'Nunito', sans-serif;
-      color: var(--slate-ink);
-      background-color: #b8d0e8;
-      background-image: url("https://rice.place/image/blueskies.png");
-      background-size: cover;
-      background-position: center center;
-      background-repeat: no-repeat;
-      background-attachment: fixed;
-      image-rendering: pixelated;
-    }
-
-    /* Tự động ưu tiên ảnh cục bộ trong thư mục images/ nếu có */
-    body.has-folder-bg {
-      background-image: var(--folder-body-bg);
-      background-size: cover;
-      background-position: center center;
-      background-attachment: fixed;
-      background-repeat: no-repeat;
-      image-rendering: auto;
-    }
-
-    /* Khung chính bao bọc kiểu Web 1.0 */
-    .rice-main-shell {
-      background-color: #ffffff;
-      border: 1.5px solid var(--border-dark-blue);
-      box-shadow: 0 6px 24px rgba(53, 75, 99, 0.16);
-    }
-
-    .rice-pinstripe-bar {
-      background-image: repeating-linear-gradient(
-        90deg,
-        #dce8f5 0px,
-        #dce8f5 3px,
-        #ffffff 3px,
-        #ffffff 6px
-      );
-      border-bottom: 1.5px solid var(--border-blue);
-    }
-
-    /* Nền sọc dọc xanh-trắng cho cột Sidebar trái giống hệt ảnh rice.place */
-    .rice-sidebar-pinstripe {
-      background-color: #f4f9fe;
-      background-image: repeating-linear-gradient(
-        90deg,
-        #dbe8f6 0px,
-        #dbe8f6 2px,
-        #ffffff 2px,
-        #ffffff 5px
-      );
-    }
-
-    /* Khung hộp nội dung cổ điển Web 1.0 */
-    .rice-box {
-      background-color: var(--panel-bg);
-      border: 1px solid var(--border-blue);
-      box-shadow: inset 0 0 0 1px #ffffff;
-    }
-
-    .rice-box-header {
-      background: var(--panel-header);
-      border-bottom: 1px solid var(--border-blue);
-      padding: 4px 10px;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--slate-ink);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    /* Tiêu đề nhóm menu bên trái (Tool, on-site, for you):
-       Vuông góc bên trái (3px), bo tròn cong bên phải (9999px) */
-    .rice-nav-group-title {
-      background: var(--nav-header-custom-bg, var(--sidebar-cat));
-      background-size: cover;
-      background-position: center;
-      border: 1px solid #8ca8c7;
-      border-radius: 3px 9999px 9999px 3px;
-      padding: 4px 14px 4px 10px;
-      font-size: 13px;
-      font-weight: 800;
-      color: #1c4c7e;
-      text-shadow: -1px 0 #ffffff, 0 1px #ffffff, 1px 0 #ffffff, 0 -1px #ffffff;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    }
-
-    /* Mục menu bên trái giống hệt ảnh rice.place:
-       Vuông góc bên trái, bo tròn cong bên phải, có viên ngọc xanh nhỏ đầu nút */
-    .rice-nav-item {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      width: 100%;
-      text-align: left;
-      padding: 4.5px 14px 4.5px 9px;
-      margin-bottom: 2.5px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #26598c;
-      border: 1px solid #a7c1dc;
-      border-radius: 2px 9999px 9999px 2px;
-      background: linear-gradient(180deg, #ffffff 0%, #f3f8fe 60%, #e4effb 100%);
-      box-shadow: inset 0 1px 0 #ffffff;
-      transition: all 0.14s ease;
-    }
-
-    .rice-nav-item::before {
-      content: '';
-      width: 7px;
-      height: 7px;
-      border-radius: 9999px;
-      flex-shrink: 0;
-      border: 1px solid #5c83ab;
-      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #a5c7e8 55%, #6b96c2 100%);
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);
-    }
-
-    .rice-nav-item:hover:not(:disabled) {
-      background: linear-gradient(180deg, #ffffff 0%, #e3effb 60%, #cfe2f6 100%);
-      color: #14395e;
-      padding-left: 12px;
-      border-color: #7c9fc4;
-    }
-
-    .rice-nav-item.active {
-      background: linear-gradient(180deg, #eef6fd 0%, #d4e5f7 55%, #bfd7f0 100%);
-      color: #123558;
-      font-weight: 800;
-      border-color: #6a8eb5;
-    }
-
-    .rice-nav-item.active::before {
-      border-color: #2f5b87;
-      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #6ea1d4 55%, #376a9e 100%);
-    }
-
-    .rice-nav-item:disabled {
-      opacity: 0.48;
-      cursor: not-allowed;
-    }
-
-    /* Nút bấm kiểu Y2K glossy pastel */
-    .rice-btn {
-      background: linear-gradient(180deg, #ffffff 0%, #e1edf8 52%, #cde0f2 100%);
-      border: 1px solid var(--border-dark-blue);
-      border-radius: 5px;
-      color: #2c4157;
-      font-weight: 800;
-      box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(53, 75, 99, 0.12);
-      transition: all 0.14s ease;
-    }
-
-    .rice-btn:hover:not(:disabled) {
-      background: linear-gradient(180deg, #ffffff 0%, #d2e4f6 52%, #b8d2ec 100%);
-      border-color: #4b6a8a;
-      transform: translateY(-0.5px);
-    }
-
-    .rice-btn:active:not(:disabled) {
-      transform: translateY(1px);
-    }
-
-    .rice-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .rice-btn-primary {
-      background: linear-gradient(180deg, #8cb3d9 0%, #6892bc 52%, #547da6 100%);
-      border: 1px solid #3c5d7e;
-      color: #ffffff;
-      text-shadow: 0 1px 1px rgba(27, 45, 64, 0.45);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 1px 3px rgba(44, 65, 87, 0.22);
-    }
-
-    .rice-btn-primary:hover:not(:disabled) {
-      background: linear-gradient(180deg, #7aa5cf 0%, #5883ae 52%, #466f98 100%);
-      color: #ffffff;
-    }
-
-    .rice-btn-mint {
-      background: linear-gradient(180deg, #e2f7ee 0%, #bfead7 55%, #a3dec4 100%);
-      border: 1px solid #599c7f;
-      color: #1f4d3a;
-    }
-
-    /* Ô nhập liệu mảnh mai kiểu Web 1.0 */
-    .rice-input {
-      background-color: #ffffff;
-      border: 1px solid var(--border-blue);
-      border-radius: 4px;
-      color: #2c4157;
-      box-shadow: inset 1px 1px 2px rgba(89, 115, 143, 0.12);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .rice-input:focus {
-      outline: none;
-      border-color: #547da6;
-      box-shadow: inset 1px 1px 2px rgba(89, 115, 143, 0.12), 0 0 0 2px rgba(140, 179, 217, 0.35);
-    }
-
-    /* Bong bóng thoại "Important message!" */
-    .rice-speech-bubble {
-      position: relative;
-      background: #f5f9fe;
-      border: 1px solid var(--border-blue);
-      border-radius: 6px;
-    }
-
-    @media (min-width: 640px) {
-      .rice-speech-bubble::before {
-        content: '';
-        position: absolute;
-        left: -9px;
-        top: 26px;
-        width: 0;
-        height: 0;
-        border-top: 7px solid transparent;
-        border-bottom: 7px solid transparent;
-        border-right: 9px solid var(--border-blue);
-      }
-      .rice-speech-bubble::after {
-        content: '';
-        position: absolute;
-        left: -7.5px;
-        top: 27px;
-        width: 0;
-        height: 0;
-        border-top: 6px solid transparent;
-        border-bottom: 6px solid transparent;
-        border-right: 8px solid #f5f9fe;
-      }
-    }
-
-    /* Blinkies / Tem trang trí nhỏ dưới tiêu đề */
-    .rice-blinkie {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 1px 7px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      font-weight: 700;
-      border: 1px solid #6e8baa;
-      background: linear-gradient(180deg, #ffffff 0%, #dce9f7 100%);
-      color: #354b63;
-      box-shadow: inset 0 1px 0 #ffffff;
-    }
-
-    /* =====================================================================
-       GIAO DIỆN Y2K SKY-BLUE / WEB 1.0 NHẬT BẢN (ĐỒNG BỘ TRỰC TIẾP TỪ RICE.HTML)
-       ===================================================================== */
-    :root {
-      --sky-top: #9cb9d6;
-      --sky-mid: #c5daee;
-      --sky-low: #e4eff9;
-      --slate-ink: #124375;
-      --slate-soft: #4e7399;
-      --border-blue: #b2c8df;
-      --border-dark-blue: #7c9fc4;
-      --panel-bg: #f7fbff;
-      --panel-header: linear-gradient(180deg, #eef5fc 0%, #c8dcf0 52%, #b5cde6 100%);
-      --sidebar-cat: linear-gradient(180deg, #e7f1fb 0%, #c4daf0 55%, #b1cbe5 100%);
-    }
-
-    /* Nền bầu trời mây xanh pastel lấy trực tiếp từ rice.place/image/blueskies.png */
-    body {
-      font-family: 'Nunito', sans-serif;
-      color: var(--slate-ink);
-      background-color: #b8d0e8;
-      background-image: url("https://rice.place/image/blueskies.png");
-      background-size: cover;
-      background-position: center center;
-      background-repeat: no-repeat;
-      background-attachment: fixed;
-      image-rendering: pixelated;
-    }
-
-    /* Tự động ưu tiên ảnh cục bộ trong thư mục images/ nếu có */
-    body.has-folder-bg {
-      background-image: var(--folder-body-bg);
-      background-size: cover;
-      background-position: center center;
-      background-attachment: fixed;
-      background-repeat: no-repeat;
-      image-rendering: auto;
-    }
-
-    /* Khung chính bao bọc kiểu Web 1.0 (.container + .rice-main-shell) */
-    .rice-main-shell {
-      background-color: #ffffff;
-      border: 1px solid #b2c8df;
-      box-shadow: 0 6px 24px rgba(53, 75, 99, 0.14);
-    }
-
-    /* Thanh sọc ngăn cách (.box) giống hệt r i c e.html */
-    .rice-pinstripe-bar {
-      height: 14px;
-      background-color: #f4f9fe;
-      background-image: repeating-linear-gradient(
-        90deg,
-        #dce8f5 0px,
-        #dce8f5 2px,
-        #ffffff 2px,
-        #ffffff 5px
-      );
-      border-top: 1px solid #b2c8df;
-      border-bottom: 1px solid #b2c8df;
-    }
-
-    /* Nền sọc dọc xanh-trắng cho cột Sidebar trái (<aside>) */
-    .rice-sidebar-pinstripe {
-      background-color: #f4f9fe;
-      background-image: repeating-linear-gradient(
-        90deg,
-        #dbe8f6 0px,
-        #dbe8f6 2px,
-        #ffffff 2px,
-        #ffffff 5px
-      );
-    }
-
-    /* Khung hộp nội dung cổ điển Web 1.0 */
-    .rice-box {
-      background-color: var(--panel-bg);
-      border: 1px solid #b2c8df;
-      box-shadow: inset 0 0 0 1px #ffffff;
-    }
-
-    .rice-box-header {
-      background: var(--panel-header);
-      border-bottom: 1px solid #b2c8df;
-      padding: 4px 10px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #124375;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      text-shadow: -1px 0 #ffffff, 0 1px #ffffff, 1px 0 #ffffff, 0 -1px #ffffff;
-    }
-
-    /* Tiêu đề nhóm menu bên trái (<h3> trong <aside>: Tool, on-site, for you):
-       Vuông góc bên trái (2px), bo tròn cong bên phải (9999px) */
-    .rice-nav-group-title {
-      background: var(--nav-header-custom-bg, var(--sidebar-cat));
-      background-size: cover;
-      background-position: center;
-      border: 1px solid #96b3d1;
-      border-radius: 2px 9999px 9999px 2px;
-      padding: 3.5px 14px 3.5px 10px;
-      font-size: 13px;
-      font-weight: 800;
-      color: #124375;
-      text-shadow: -1px 0 #ffffff, 0 1px #ffffff, 1px 0 #ffffff, 0 -1px #ffffff;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
-    }
-
-    /* Mục menu bên trái (<button> trong <aside>):
-       Vuông góc bên trái, bo tròn cong bên phải, có viên ngọc xanh nhỏ đầu nút */
-    .rice-nav-item {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      width: 100%;
-      text-align: left;
-      padding: 4px 14px 4px 9px;
-      margin-bottom: 2.5px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #124375;
-      border: 1px solid #b2c8df;
-      border-radius: 2px 9999px 9999px 2px;
-      background: linear-gradient(180deg, #ffffff 0%, #f4f9fe 60%, #e6f0fb 100%);
-      box-shadow: inset 0 1px 0 #ffffff;
-      transition: all 0.14s ease;
-    }
-
-    .rice-nav-item::before {
-      content: '';
-      width: 7px;
-      height: 7px;
-      border-radius: 9999px;
-      flex-shrink: 0;
-      border: 1px solid #6b91b8;
-      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #a5c7e8 55%, #6b96c2 100%);
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85);
-    }
-
-    .rice-nav-item:hover:not(:disabled) {
-      background: linear-gradient(180deg, #ffffff 0%, #e3effb 60%, #cfe2f6 100%);
-      color: #0d3258;
-      padding-left: 12px;
-      border-color: #7c9fc4;
-    }
-
-    .rice-nav-item.active {
-      background: linear-gradient(180deg, #eef6fd 0%, #d4e5f7 55%, #bfd7f0 100%);
-      color: #0d3258;
-      font-weight: 800;
-      border-color: #6a8eb5;
-    }
-
-    .rice-nav-item.active::before {
-      border-color: #2f5b87;
-      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #6ea1d4 55%, #376a9e 100%);
-    }
-
-    .rice-nav-item:disabled {
-      opacity: 0.48;
-      cursor: not-allowed;
-    }
-/* ... existing code ... -->
-    /* Blinkies / Tem trang trí nhỏ dưới tiêu đề (.bullshit) */
-    .rice-blinkie {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 1px 6px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 9.5px;
-      font-weight: 700;
-      border: 1px solid #8ca8c7;
-      background: linear-gradient(180deg, #ffffff 0%, #dce9f7 100%);
-      color: #124375;
-      box-shadow: inset 0 1px 0 #ffffff;
-    }
-
-    /* Dải chạy ngang mutuals/stickers ở đáy khung trang giống r i c e.html */
-    @keyframes riceMarqueeScroll {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-
-    .rice-marquee-wrap {
-      overflow: hidden;
-      background: #f7fbff;
-      padding: 4px 0;
-      white-space: nowrap;
-    }
-
-    .rice-marquee-track {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      animation: riceMarqueeScroll 26s linear infinite;
-    }
-
-    .rice-marquee-wrap:hover .rice-marquee-track {
-      animation-play-state: paused;
-    }
-
-    /* =====================================================================
        BỘ TEXTURE GỐC TỪ RICE.PLACE (STYLES.CSS & WHIMSICAL.CSS)
        Áp dụng cho nền, đề mục (h3 / header), nút bấm (button) và khung ngăn (.box)
        ===================================================================== */
@@ -766,6 +293,94 @@
       color: #1f4d3a;
     }
 
+    /* Ô nhập liệu mảnh mai kiểu Web 1.0 */
+    .rice-input {
+      background-color: #ffffff;
+      border: 1px solid var(--border-blue);
+      border-radius: 4px;
+      color: #124375;
+      box-shadow: inset 1px 1px 2px rgba(89, 115, 143, 0.12);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .rice-input:focus {
+      outline: none;
+      border-color: #547da6;
+      box-shadow: inset 1px 1px 2px rgba(89, 115, 143, 0.12), 0 0 0 2px rgba(140, 179, 217, 0.35);
+    }
+
+    /* Bong bóng thoại "Important message!" */
+    .rice-speech-bubble {
+      position: relative;
+      background: #f5f9fe;
+      border: 1px solid var(--border-blue);
+      border-radius: 6px;
+    }
+
+    @media (min-width: 640px) {
+      .rice-speech-bubble::before {
+        content: '';
+        position: absolute;
+        left: -9px;
+        top: 26px;
+        width: 0;
+        height: 0;
+        border-top: 7px solid transparent;
+        border-bottom: 7px solid transparent;
+        border-right: 9px solid var(--border-blue);
+      }
+      .rice-speech-bubble::after {
+        content: '';
+        position: absolute;
+        left: -7.5px;
+        top: 27px;
+        width: 0;
+        height: 0;
+        border-top: 6px solid transparent;
+        border-bottom: 6px solid transparent;
+        border-right: 8px solid #f5f9fe;
+      }
+    }
+
+    /* Blinkies / Tem trang trí nhỏ dưới tiêu đề (.bullshit) */
+    .rice-blinkie {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      border: 1px solid #8ca8c7;
+      background: linear-gradient(180deg, #ffffff 0%, #dce9f7 100%);
+      color: #124375;
+      box-shadow: inset 0 1px 0 #ffffff;
+    }
+
+    /* Dải chạy ngang mutuals/stickers ở đáy khung trang */
+    @keyframes riceMarqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .rice-marquee-wrap {
+      overflow: hidden;
+      background: #f7fbff;
+      padding: 4px 0;
+      white-space: nowrap;
+    }
+
+    .rice-marquee-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      animation: riceMarqueeScroll 26s linear infinite;
+    }
+
+    .rice-marquee-wrap:hover .rice-marquee-track {
+      animation-play-state: paused;
+    }
+
     /* Các class Highlight trực quan cho Bước 3 */
     .hl-suggest {
       background-color: #fef3c7;
@@ -851,10 +466,268 @@
     .rice-eq-playing .rice-eq-bar.fallback-anim {
       animation: eqWaveFallback 0.55s ease-in-out infinite alternate;
     }
+
+    /* =====================================================================
+       INTRO MÂY TRẮNG & TRỜI XANH Y2K (CHỮ XUẤT HIỆN DẦN TỪ CÁC LÀN MÂY)
+       ===================================================================== */
+    .y2k-intro-overlay {
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 62%),
+        linear-gradient(180deg, #7ba7d6 0%, #a5c7ea 45%, #cfe3f7 78%, #edf5fe 100%);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .y2k-intro-overlay::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: var(--tex-sky-bg);
+      background-size: cover;
+      background-position: center;
+      opacity: 0.42;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+
+    .y2k-intro-overlay.is-closing {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    /* Làn mây rẽ sang 2 bên để lộ dần nội dung chữ ở giữa */
+    @keyframes cloudPartLeft {
+      0% {
+        transform: translateX(0) scale(1.06);
+        opacity: 0.96;
+      }
+      100% {
+        transform: translateX(-42%) scale(0.98);
+        opacity: 0.72;
+      }
+    }
+
+    @keyframes cloudPartRight {
+      0% {
+        transform: translateX(0) scale(1.06);
+        opacity: 0.96;
+      }
+      100% {
+        transform: translateX(42%) scale(0.98);
+        opacity: 0.72;
+      }
+    }
+
+    @keyframes cloudFloatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes cloudHorizontalDrift {
+      0% { transform: translateX(-18px); }
+      50% { transform: translateX(18px); }
+      100% { transform: translateX(-18px); }
+    }
+
+    @keyframes twinkleStarY2K {
+      0%, 100% { opacity: 0.35; transform: scale(0.88); }
+      50% { opacity: 1; transform: scale(1.14); }
+    }
+
+    /* Chữ xuất hiện dần từ làn sương mây trắng */
+    @keyframes emergeFromClouds {
+      0% {
+        opacity: 0;
+        filter: blur(11px);
+        transform: translateY(18px) scale(0.97);
+      }
+      55% {
+        opacity: 0.82;
+        filter: blur(2.5px);
+      }
+      100% {
+        opacity: 1;
+        filter: blur(0px);
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .intro-cloud-left {
+      animation: cloudPartLeft 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .intro-cloud-right {
+      animation: cloudPartRight 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .intro-cloud-bob {
+      animation: cloudFloatBob 4.6s ease-in-out infinite;
+    }
+
+    .intro-cloud-drift {
+      animation: cloudHorizontalDrift 9s ease-in-out infinite;
+    }
+
+    .intro-twinkle {
+      animation: twinkleStarY2K 2.4s ease-in-out infinite;
+    }
+
+    .cloud-emerge-1 {
+      opacity: 0;
+      animation: emergeFromClouds 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+    }
+
+    .cloud-emerge-2 {
+      opacity: 0;
+      animation: emergeFromClouds 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.75s forwards;
+    }
+
+    .cloud-emerge-3 {
+      opacity: 0;
+      animation: emergeFromClouds 1.25s cubic-bezier(0.22, 1, 0.36, 1) 1.3s forwards;
+    }
+
+    .cloud-emerge-4 {
+      opacity: 0;
+      animation: emergeFromClouds 1.25s cubic-bezier(0.22, 1, 0.36, 1) 1.85s forwards;
+    }
+
+    .cloud-emerge-5 {
+      opacity: 0;
+      animation: emergeFromClouds 1.15s cubic-bezier(0.22, 1, 0.36, 1) 2.35s forwards;
+    }
+
+    .y2k-cloud-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(242, 248, 255, 0.9) 100%);
+      border: 1.5px solid #9cb8d6;
+      box-shadow:
+        0 8px 28px rgba(18, 67, 117, 0.14),
+        0 0 28px rgba(255, 255, 255, 0.92),
+        inset 0 1px 0 #ffffff;
+    }
   </style>
 </head>
 
 <body class="min-h-screen py-3 px-2 sm:px-4">
+  <!-- =====================================================================
+       MÀN HÌNH INTRO MÂY TRẮNG & TRỜI XANH Y2K (CHỮ HIỆN DẦN TỪ LÀN MÂY)
+       ===================================================================== -->
+  <div
+    id="y2k-cloud-intro"
+    class="y2k-intro-overlay fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 overflow-y-auto overflow-x-hidden select-none"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Giới thiệu ScholarVerify.ai"
+  >
+    <!-- Các ngôi sao lấp lánh Y2K trên bầu trời -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
+      <svg class="intro-twinkle absolute top-[9%] left-[12%] w-6 h-6 text-white drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+        <polygon points="12,1 14.5,9 23,9 16,14 18.5,22 12,17 5.5,22 8,14 1,9 9.5,9" />
+      </svg>
+      <svg class="intro-twinkle absolute top-[14%] right-[16%] w-5 h-5 text-[#eef7ff] drop-shadow" style="animation-delay: 0.8s;" viewBox="0 0 24 24" fill="currentColor">
+        <polygon points="12,1 14.5,9 23,9 16,14 18.5,22 12,17 5.5,22 8,14 1,9 9.5,9" />
+      </svg>
+      <svg class="intro-twinkle absolute bottom-[22%] left-[18%] w-4 h-4 text-white drop-shadow" style="animation-delay: 1.4s;" viewBox="0 0 24 24" fill="currentColor">
+        <polygon points="12,1 14.5,9 23,9 16,14 18.5,22 12,17 5.5,22 8,14 1,9 9.5,9" />
+      </svg>
+    </div>
+
+    <!-- Làn mây tiền cảnh bên trái & phải rẽ dần ra khi mở web -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-20" aria-hidden="true">
+      <!-- Đám mây lớn bên trái -->
+      <div class="intro-cloud-left absolute top-[10%] -left-16 sm:left-0 w-[340px] sm:w-[490px] opacity-95">
+        <svg viewBox="0 0 460 240" class="w-full h-auto drop-shadow-[0_10px_25px_rgba(255,255,255,0.95)]">
+          <defs>
+            <linearGradient id="cloudGradL" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="78%" stop-color="#f2f8ff" />
+              <stop offset="100%" stop-color="#d4e6f9" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M40,195 C12,195 0,174 8,150 C14,132 32,122 50,124 C54,94 82,74 114,80 C130,52 168,42 198,60 C222,36 268,38 288,68 C318,64 346,84 348,114 C374,118 392,140 386,166 C382,184 364,195 342,195 Z"
+            fill="url(#cloudGradL)"
+          />
+        </svg>
+      </div>
+
+      <!-- Đám mây lớn bên phải -->
+      <div class="intro-cloud-right absolute top-[16%] -right-16 sm:right-0 w-[340px] sm:w-[490px] opacity-95">
+        <svg viewBox="0 0 460 240" class="w-full h-auto drop-shadow-[0_10px_25px_rgba(255,255,255,0.95)]">
+          <defs>
+            <linearGradient id="cloudGradR" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="78%" stop-color="#f2f8ff" />
+              <stop offset="100%" stop-color="#d4e6f9" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M95,195 C68,195 52,176 58,152 C64,134 82,124 102,126 C108,92 140,72 174,80 C196,46 244,40 274,66 C302,48 344,58 358,90 C388,92 412,116 408,146 C405,174 384,195 352,195 Z"
+            fill="url(#cloudGradR)"
+          />
+        </svg>
+      </div>
+
+      <!-- Biển mây bồng bềnh phía chân màn hình -->
+      <div class="intro-cloud-drift absolute -bottom-8 left-0 right-0 w-full opacity-95">
+        <svg viewBox="0 0 1200 170" preserveAspectRatio="none" class="w-full h-[85px] sm:h-[125px]">
+          <path
+            d="M0,170 L0,105 C45,75 110,78 145,108 C185,62 265,60 310,102 C360,55 450,55 495,105 C545,65 630,65 675,105 C725,52 820,52 870,104 C920,64 1005,66 1050,106 C1095,74 1155,76 1200,104 L1200,170 Z"
+            fill="#ffffff"
+          />
+          <path
+            d="M0,170 L0,126 C65,98 145,102 195,130 C250,90 345,92 395,130 C455,88 555,88 615,128 C675,92 770,92 825,130 C885,92 980,92 1035,128 C1090,98 1150,100 1200,124 L1200,170 Z"
+            fill="#eaf3fc"
+          />
+        </svg>
+      </div>
+    </div>
+
+    <!-- NỘI DUNG INTRO TRUNG TÂM XUẤT HIỆN DẦN TỪ CÁC LÀN MÂY -->
+    <div class="relative z-10 max-w-[680px] w-full my-auto space-y-5 text-center px-3">
+      <!-- Tầng 1: Tên công cụ nổi bật giữa bầu trời mây trắng -->
+      <div class="cloud-emerge-1 intro-cloud-bob">
+        <div class="inline-flex items-center justify-center gap-2 sm:gap-3">
+          <span class="text-2xl sm:text-4xl text-white drop-shadow-[0_2px_4px_#5b87b5]">☁</span>
+          <h1
+            class="font-handwriting text-4xl sm:text-6xl font-bold text-white tracking-wide"
+            style="
+              text-shadow:
+                -2px -2px 0 #5b87b5,
+                 2px -2px 0 #5b87b5,
+                -2px  2px 0 #5b87b5,
+                 2px  2px 0 #5b87b5,
+                 0px  4px 16px rgba(255, 255, 255, 0.95);
+            "
+          >
+            ScholarVerify.ai
+          </h1>
+          <span class="text-2xl sm:text-4xl text-white drop-shadow-[0_2px_4px_#5b87b5]">☁</span>
+        </div>
+      </div>
+
+      <!-- Tầng 2: 1 dòng mục đích của công cụ hiện dần từ làn mây -->
+      <p
+        class="cloud-emerge-2 text-sm sm:text-base font-extrabold text-[#124375] leading-relaxed px-2"
+        style="text-shadow: -1px 0 #ffffff, 0 1px #ffffff, 1px 0 #ffffff, 0 -1px #ffffff, 0 2px 10px rgba(255,255,255,0.95);"
+      >
+        Công cụ phản biện học thuật &amp; kiểm chứng nguồn tin giúp sinh viên tự rà soát bài luận chuẩn liêm chính mà không viết hộ bài.
+      </p>
+
+      <!-- Tầng 3: Nút bước vào không gian chính -->
+      <div class="cloud-emerge-3 pt-1 flex items-center justify-center">
+        <button
+          type="button"
+          onclick="closeCloudIntro()"
+          class="rice-btn rice-btn-primary px-6 py-2.5 text-xs sm:text-sm rounded-full shadow-md cursor-pointer inline-flex items-center gap-2"
+        >
+          <span>☁️ Bước vào ScholarVerify.ai</span>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Thông báo Toast & Modal Thành viên -->
   <div id="toast-container" class="fixed top-3 right-3 z-50 max-w-xs w-full pointer-events-none"></div>
   <div id="members-modal-container"></div>
@@ -864,18 +737,6 @@
     <!-- 1. BANNER TIÊU ĐỀ HOA VĂN TRÊN BẦU TRỜI XANH -->
     <header class="text-center pt-1 pb-0.5 select-none relative">
       <div class="inline-flex flex-col items-center justify-center relative">
-        <!-- Thiên thần nhỏ góc phải tiêu đề (#eri từ rice.place) -->
-        <div class="hidden sm:flex items-center gap-1 absolute -right-14 bottom-6 bg-white/90 border border-[#9cb5cf] px-1.5 py-0.5 rounded-full shadow-xs" title="ScholarVerify Guardian">
-          <img
-            src="https://rice.place/image/eri_angel.gif"
-            alt="eri angel"
-            class="w-6 h-6 object-contain"
-            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
-          />
-          <span class="hidden text-sm">👼</span>
-          <span class="text-[9px] font-extrabold text-[#124375]">ussh</span>
-        </div>
-
         <svg viewBox="0 0 680 112" class="w-full max-w-[560px] h-auto overflow-visible drop-shadow-[0_2px_4px_rgba(255,255,255,0.95)]" aria-label="ScholarVerify AI">
           <g fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.92">
             <path d="M 155 46 C 125 22, 85 30, 88 54 C 91 74, 122 72, 125 56 C 127 44, 112 40, 106 49" />
@@ -919,12 +780,19 @@
           </text>
         </svg>
 
-        <!-- Dải blinkies & pixel stamps gốc từ rice.place (.bullshit) -->
+        <!-- Dải blinkies & pixel stamps gốc từ rice.place (.bullshit) + nút xem lại intro -->
         <div class="flex flex-wrap items-center justify-center gap-1 mt-0.5">
           <img src="https://rice.place/blinkies/1.gif" alt="" class="h-[15px] object-contain" onerror="this.style.display='none'" />
           <img src="https://rice.place/blinkies/3.gif" alt="" class="h-[15px] object-contain" onerror="this.style.display='none'" />
           <img src="https://rice.place/blinkies/6.gif" alt="" class="h-[15px] object-contain" onerror="this.style.display='none'" />
-          <span class="rice-blinkie">☁️ sky.edition</span>
+          <button
+            type="button"
+            onclick="replayCloudIntro()"
+            class="rice-blinkie cursor-pointer hover:bg-white transition-colors"
+            title="Phát lại màn hình Intro mây trắng trời xanh"
+          >
+            ☁️ xem intro
+          </button>
           <span class="rice-blinkie">🔍 full-text audit</span>
           <span class="rice-blinkie">🖊️ live highlight</span>
           <span class="rice-blinkie">📜 integrity log</span>
@@ -952,6 +820,35 @@
   </div>
 
   <script>
+    // =========================================================================
+    // 0. ĐIỀU KHIỂN INTRO MÂY TRẮNG & TRỜI XANH Y2K
+    // =========================================================================
+    function closeCloudIntro() {
+      const introEl = document.getElementById('y2k-cloud-intro');
+      if (!introEl) return;
+      introEl.classList.add('is-closing');
+      setTimeout(() => {
+        introEl.style.display = 'none';
+      }, 650);
+    }
+
+    function replayCloudIntro() {
+      const introEl = document.getElementById('y2k-cloud-intro');
+      if (!introEl) return;
+      introEl.classList.remove('is-closing');
+      introEl.style.display = 'flex';
+
+      // Reset các animation mây rẽ & chữ hiện dần để chạy lại mượt mà từ đầu
+      const animatedNodes = introEl.querySelectorAll(
+        '.intro-cloud-left, .intro-cloud-right, .cloud-emerge-1, .cloud-emerge-2, .cloud-emerge-3, .cloud-emerge-4, .cloud-emerge-5'
+      );
+      animatedNodes.forEach((node) => {
+        node.style.animation = 'none';
+        void node.offsetHeight;
+        node.style.animation = '';
+      });
+    }
+
     // =========================================================================
     // 1. CẤU HÌNH CLOUDFLARE WORKER PROXY + DỮ LIỆU MẪU + TỪ ĐIỂN HỌC THUẬT SÂU
     // =========================================================================
@@ -2045,7 +1942,6 @@
         }
       });
 
-      // Sắp xếp theo vị trí và loại bỏ chồng lấn ưu tiên highlight sửa từ
       spans.sort((a, b) => a.start - b.start || (a.type === 'suggest' ? -1 : 1));
       const cleanSpans = [];
       let cursor = 0;
