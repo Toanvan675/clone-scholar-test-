@@ -2198,9 +2198,9 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
 
       return `
         <div class="space-y-3">
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-            <!-- Hộp Đề bài & Rubric -->
-            <div class="md:col-span-5 rice-box flex flex-col justify-between">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+            <!-- Hộp Đề bài & Rubric (mở rộng bằng 1/2 chiều ngang, bằng đúng hộp Bản nháp) -->
+            <div class="md:col-span-6 rice-box flex flex-col justify-between">
               <div class="rice-box-header">
                 <span>1. Đề bài & Tiêu chí Rubric</span>
                 <button
@@ -2211,35 +2211,35 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                   Nạp bài mẫu
                 </button>
               </div>
-              <div class="p-3 space-y-2.5 flex-1">
-                <div>
+              <div class="p-3 space-y-2.5 flex-1 flex flex-col">
+                <div class="flex-1 flex flex-col">
                   <label class="block text-[11px] font-extrabold text-[#466280] mb-1">
                     Đề bài / Mục tiêu tiểu luận:
                   </label>
                   <textarea
-                    rows="3"
+                    rows="6"
                     oninput="state.topic = this.value"
                     placeholder="Nhập đề bài tiểu luận hoặc mục tiêu báo cáo..."
-                    class="rice-input w-full p-2 text-xs font-semibold leading-relaxed"
+                    class="rice-input w-full flex-1 min-h-[125px] p-2.5 text-xs sm:text-[13px] font-semibold leading-relaxed"
                   >${escapeHtml(state.topic)}</textarea>
                 </div>
 
-                <div>
+                <div class="flex-1 flex flex-col">
                   <label class="block text-[11px] font-extrabold text-[#466280] mb-1">
                     Rubric chấm điểm (nếu có):
                   </label>
                   <textarea
-                    rows="7"
+                    rows="6"
                     oninput="state.rubric = this.value"
                     placeholder="Dán các tiêu chí Rubric của giảng viên..."
-                    class="rice-input w-full p-2 text-xs font-semibold leading-relaxed"
+                    class="rice-input w-full flex-1 min-h-[125px] p-2.5 text-xs sm:text-[13px] font-semibold leading-relaxed"
                   >${escapeHtml(state.rubric)}</textarea>
                 </div>
               </div>
             </div>
 
-            <!-- Hộp Bản nháp bài luận dài -->
-            <div class="md:col-span-7 rice-box flex flex-col relative overflow-hidden">
+            <!-- Hộp Bản nháp bài luận dài (bằng 1/2 chiều ngang, cân đối với hộp 1) -->
+            <div class="md:col-span-6 rice-box flex flex-col relative overflow-hidden">
               ${state.isAnalyzing ? `<div class="sky-scan-beam"></div>` : ''}
 
               <div class="rice-box-header">
@@ -2282,7 +2282,7 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                     }
                   "
                   placeholder="Dán nội dung bản nháp tiểu luận hoặc báo cáo của bạn vào đây (dù dài hàng nghìn chữ hệ thống vẫn chia phần dò trọn vẹn)..."
-                  class="rice-input w-full flex-1 min-h-[260px] p-2.5 text-xs sm:text-[13px] font-semibold leading-relaxed"
+                  class="rice-input w-full flex-1 min-h-[275px] p-2.5 text-xs sm:text-[13px] font-semibold leading-relaxed"
                 >${escapeHtml(state.originalDraft)}</textarea>
 
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -2308,18 +2308,28 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
             </div>
           </div>
 
-          <!-- Khung "Important message!" -->
+          <!-- Khung "Important message!" kèm ảnh talk.webp trong thư mục images/ -->
           <div class="flex flex-col sm:flex-row items-center gap-3 pt-1">
-            <div class="flex flex-col items-center shrink-0">
+            <div class="flex flex-col items-center shrink-0" title="Thay ảnh bằng tệp talk.webp trong thư mục images/">
               <span class="text-[10px] font-bold text-[#59738f] mb-1">integrity badge</span>
-              <div class="w-16 h-16 rounded-full bg-[#e6f1fc] border border-[#7c99b8] flex items-center justify-center overflow-hidden p-1">
+              <div class="w-20 h-20 bg-white border border-[#7c99b8] flex items-center justify-center overflow-hidden p-1 shadow-xs">
                 <img
-                  src="logo.jpg"
-                  alt="USSH"
-                  class="w-full h-full rounded-full object-cover"
-                  onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+                  src="images/talk.webp"
+                  alt="Integrity Mascot"
+                  class="w-full h-full object-cover"
+                  onerror="
+                    const step = Number(this.dataset.step || 0);
+                    const fallbacks = ['images/talk.png', 'images/talk.jpg', 'images/talk.gif'];
+                    if (step < fallbacks.length) {
+                      this.dataset.step = String(step + 1);
+                      this.src = fallbacks[step];
+                    } else {
+                      this.style.display='none';
+                      this.nextElementSibling.style.display='inline-flex';
+                    }
+                  "
                 />
-                <span class="hidden text-xs font-extrabold text-[#354b63]">USSH</span>
+                <span class="hidden text-xs font-extrabold text-[#354b63]">💬 talk</span>
               </div>
             </div>
 
