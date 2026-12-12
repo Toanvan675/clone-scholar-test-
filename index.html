@@ -997,7 +997,6 @@
     };
 
     // Danh sách nhạc cố định trong thư mục mp3/ do chủ trang quản lý
-    // Bạn chỉ cần đặt file vào folder mp3/ (ví dụ: mp3/1.mp3, mp3/2.mp3, hoặc chỉnh tên tại đây)
     const MP3_PLAYLIST = [
       { title: 'track 01.mp3', src: 'mp3/1.mp3' },
       { title: 'track 02.mp3', src: 'mp3/2.mp3' },
@@ -1059,17 +1058,28 @@
       mp3IsPlaying: false,
       mp3Progress: 0,
       mp3CurrentTime: '00:00',
-      mp3Duration: '00:00'
+      mp3Duration: '00:00',
+      mp3Volume: 80,
+      mp3IsMuted: false
     };
 
+    const resolvedAssetUrls = {
+      cat: 'images/cat.webp',
+      catFailed: false,
+      logo: 'images/logo.png',
+      logoFailed: false,
+      talk: 'images/talk.webp',
+      talkFailed: false
+    };
+
+    let shellInitialized = false;
     let toastTimer = null;
     let audioCtx = null;
-    let audioAnalyser = null;
-    let audioFreqData = null;
-    let eqRafId = null;
+    let analyserNode = null;
+    let eqAnimFrameId = null;
 
     // =========================================================================
-    // 3. CÁC HÀM TIỆN ÍCH XỬ LÝ CHUỖI & TRÌNH PHÁT NHẠC THƯ MỤC MP3/
+    // 3. CÁC HÀM TIỆN ÍCH CƠ BẢN (HELPERS)
     // =========================================================================
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
@@ -1082,7 +1092,7 @@
     }
 
     function escapeRegExp(str) {
-      return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
 
     function countWords(text) {
@@ -1090,56 +1100,181 @@
       return text.trim().split(/\s+/).length;
     }
 
-    function formatAudioTime(sec) {
-      if (!isFinite(sec) || sec < 0) return '00:00';
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    function formatTime(seconds) {
+      if (!Number.isFinite(seconds) || seconds < 0) return '00:00';
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
     }
 
+    function showToast(type, message) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      if (toastTimer) clearTimeout(toastTimer);
+
+      const palette =
+        type === 'error'
+          ? 'bg-[#fff1f2] border-[#e11d48] text-[#881337]'
+          : type === 'success'
+          ? 'bg-[#ecfdf5] border-[#059669] text-[#065f46]'
+          : 'bg-[#f0f7ff] border-[#547da6] text-[#124375]';
+
+      container.innerHTML = `
+        <div class="pointer-events-auto border-2 px-3 py-2 shadow-md text-xs font-extrabold animate-pop ${palette}">
+          ${escapeHtml(message)}
+        </div>
+      `;
+
+      toastTimer = setTimeout(() => {
+        if (container) container.innerHTML = '';
+      }, 3400);
+    }
+
+    function copyTextToClipboard(text, successMsg = 'Đã sao chép vào bộ nhớ tạm!') {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('success', successMsg);
+      } catch (err) {
+        showToast('error', 'Không thể tự động sao chép, vui lòng bôi đen và nhấn Ctrl+C.');
+      }
+    }
+
+    // Tự động nhận diện ảnh tĩnh từ thư mục images/ do bạn quản lý (không cho người dùng tự đổi)
+    function applyFolderStaticAssets() {
+      const bgCandidates = ['images/bg.jpg', 'images/bg.png', 'images/bg.webp'];
+      const tryBg = (idx) => {
+        if (idx >= bgCandidates.length) return;
+        const img = new Image();
+        img.onload = () => {
+          document.body.style.setProperty('--folder-body-bg', `url("${bgCandidates[idx]}")`);
+          document.body.classList.add('has-folder-bg');
+        };
+        img.onerror = () => tryBg(idx + 1);
+        img.src = bgCandidates[idx];
+      };
+      tryBg(0);
+
+      const navCandidates = ['images/nav-bg.jpg', 'images/nav-bg.png', 'images/nav-bg.webp'];
+      const tryNav = (idx) => {
+        if (idx >= navCandidates.length) return;
+        const img = new Image();
+        img.onload = () => {
+          document.documentElement.style.setProperty('--nav-header-custom-bg', `url("${navCandidates[idx]}")`);
+        };
+        img.onerror = () => tryNav(idx + 1);
+        img.src = navCandidates[idx];
+      };
+      tryNav(0);
+    }
+
+    // =========================================================================
+    // 4. TRÌNH PHÁT NHẠC MP3 CỐ ĐỊNH TRONG THƯ MỤC mp3/ + SÓNG EQUALIZER
+    // =========================================================================
     function getCurrentMp3Track() {
       if (!state.mp3Tracks || state.mp3Tracks.length === 0) {
-        return { title: 'chưa có file trong mp3/', src: '' };
+        return { title: 'folder mp3/ trống', src: '' };
       }
-      const safeIdx = ((state.mp3CurrentIndex % state.mp3Tracks.length) + state.mp3Tracks.length) % state.mp3Tracks.length;
-      return state.mp3Tracks[safeIdx];
+      const idx = state.mp3CurrentIndex % state.mp3Tracks.length;
+      return state.mp3Tracks[idx];
     }
 
-    function setupAudioVisualizer(audioEl) {
-      if (audioAnalyser) return;
+    function initHiddenAudioElement() {
+      let audio = document.getElementById('rice-audio-player');
+      if (!audio) {
+        audio = document.createElement('audio');
+        audio.id = 'rice-audio-player';
+        audio.preload = 'metadata';
+        audio.crossOrigin = 'anonymous';
+        document.body.appendChild(audio);
+      }
+
+      audio.volume = state.mp3IsMuted ? 0 : state.mp3Volume / 100;
+      audio.muted = state.mp3IsMuted;
+
+      audio.ontimeupdate = () => {
+        const cur = audio.currentTime || 0;
+        const dur = audio.duration || 0;
+        state.mp3CurrentTime = formatTime(cur);
+        state.mp3Duration = formatTime(dur);
+        state.mp3Progress = dur > 0 ? (cur / dur) * 100 : 0;
+
+        const seekEl = document.getElementById('rice-mp3-seek');
+        const curEl = document.getElementById('rice-mp3-cur');
+        const durEl = document.getElementById('rice-mp3-dur');
+        if (seekEl) seekEl.value = Math.round(state.mp3Progress);
+        if (curEl) curEl.textContent = state.mp3CurrentTime;
+        if (durEl) durEl.textContent = state.mp3Duration;
+      };
+
+      audio.onloadedmetadata = () => {
+        state.mp3Duration = formatTime(audio.duration || 0);
+        const durEl = document.getElementById('rice-mp3-dur');
+        if (durEl) durEl.textContent = state.mp3Duration;
+      };
+
+      audio.onended = () => {
+        skipToNextMp3Track(true);
+      };
+
+      audio.onpause = () => {
+        state.mp3IsPlaying = false;
+        updateMp3PlayerUI();
+      };
+
+      audio.onplay = () => {
+        state.mp3IsPlaying = true;
+        updateMp3PlayerUI();
+        startEqualizerLoop();
+      };
+    }
+
+    function setupAudioVisualizer(audio) {
+      if (analyserNode) return;
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return;
         audioCtx = new AudioContextClass();
-        const source = audioCtx.createMediaElementSource(audioEl);
-        audioAnalyser = audioCtx.createAnalyser();
-        audioAnalyser.fftSize = 64;
-        source.connect(audioAnalyser);
-        audioAnalyser.connect(audioCtx.destination);
-        audioFreqData = new Uint8Array(audioAnalyser.frequencyBinCount);
+        const source = audioCtx.createMediaElementSource(audio);
+        analyserNode = audioCtx.createAnalyser();
+        analyserNode.fftSize = 32;
+        source.connect(analyserNode);
+        analyserNode.connect(audioCtx.destination);
       } catch (e) {
-        audioAnalyser = null;
+        analyserNode = null;
       }
     }
 
     function startEqualizerLoop() {
-      if (eqRafId) cancelAnimationFrame(eqRafId);
-      function tick() {
-        const bars = document.querySelectorAll('.rice-eq-bar');
+      if (eqAnimFrameId) cancelAnimationFrame(eqAnimFrameId);
+      const dataArray = analyserNode ? new Uint8Array(analyserNode.frequencyBinCount) : null;
+
+      const tick = () => {
+        const eqContainer = document.getElementById('rice-mp3-eq');
+        if (!eqContainer) return;
+        const bars = eqContainer.querySelectorAll('.rice-eq-bar');
+
         if (!state.mp3IsPlaying) {
-          bars.forEach((b) => {
-            b.style.height = '20%';
+          bars.forEach((bar) => {
+            bar.classList.remove('fallback-anim');
+            bar.style.height = '20%';
           });
           return;
         }
 
-        if (audioAnalyser && audioFreqData) {
-          audioAnalyser.getByteFrequencyData(audioFreqData);
-          const hasSignal = audioFreqData.some((v) => v > 0);
+        if (analyserNode && dataArray) {
+          analyserNode.getByteFrequencyData(dataArray);
+          const hasSignal = dataArray.some((v) => v > 0);
           if (hasSignal) {
             bars.forEach((bar, i) => {
               bar.classList.remove('fallback-anim');
-              const val = audioFreqData[(i * 2) % audioFreqData.length] || 0;
+              const val = dataArray[i % dataArray.length] || 0;
               const pct = Math.max(18, Math.min(100, Math.round((val / 255) * 100)));
               bar.style.height = `${pct}%`;
             });
@@ -1156,22 +1291,22 @@
           });
         }
 
-        eqRafId = requestAnimationFrame(tick);
-      }
-      eqRafId = requestAnimationFrame(tick);
+        eqAnimFrameId = requestAnimationFrame(tick);
+      };
+
+      eqAnimFrameId = requestAnimationFrame(tick);
     }
 
     function playMp3TrackAtIndex(index) {
       const audio = document.getElementById('rice-audio-player');
       if (!audio || state.mp3Tracks.length === 0) return;
 
-      const total = state.mp3Tracks.length;
-      state.mp3CurrentIndex = ((index % total) + total) % total;
+      state.mp3CurrentIndex = (index + state.mp3Tracks.length) % state.mp3Tracks.length;
       const track = getCurrentMp3Track();
-
       state.mp3Progress = 0;
       state.mp3CurrentTime = '00:00';
       state.mp3Duration = '00:00';
+      updateMp3PlayerUI();
 
       setupAudioVisualizer(audio);
       if (audioCtx && audioCtx.state === 'suspended') {
@@ -1183,12 +1318,12 @@
         .play()
         .then(() => {
           state.mp3IsPlaying = true;
-          render();
+          updateMp3PlayerUI();
           startEqualizerLoop();
         })
         .catch(() => {
           state.mp3IsPlaying = false;
-          render();
+          updateMp3PlayerUI();
           showToast('info', `Chưa tìm thấy tệp "${track.src}" trong thư mục mp3/.`);
         });
     }
@@ -1218,7 +1353,7 @@
           .play()
           .then(() => {
             state.mp3IsPlaying = true;
-            render();
+            updateMp3PlayerUI();
             startEqualizerLoop();
           })
           .catch(() => {
@@ -1227,27 +1362,90 @@
       } else {
         audio.pause();
         state.mp3IsPlaying = false;
-        render();
+        updateMp3PlayerUI();
       }
     }
 
     function skipToNextMp3Track(isAutoNext = false) {
       if (state.mp3Tracks.length === 0) return;
-      const nextIdx = (state.mp3CurrentIndex + 1) % state.mp3Tracks.length;
-      playMp3TrackAtIndex(nextIdx);
-      if (!isAutoNext) {
-        const nextTrack = getCurrentMp3Track();
-        showToast('info', `Chuyển bài: ${nextTrack.title}`);
+      const nextIndex = (state.mp3CurrentIndex + 1) % state.mp3Tracks.length;
+      if (state.mp3IsPlaying || isAutoNext) {
+        playMp3TrackAtIndex(nextIndex);
+      } else {
+        state.mp3CurrentIndex = nextIndex;
+        state.mp3Progress = 0;
+        state.mp3CurrentTime = '00:00';
+        state.mp3Duration = '00:00';
+        const audio = document.getElementById('rice-audio-player');
+        if (audio) audio.src = getCurrentMp3Track().src;
+        updateMp3PlayerUI();
       }
     }
 
-    function seekMp3Playback(pctValue) {
+    function seekMp3Playback(val) {
       const audio = document.getElementById('rice-audio-player');
-      if (!audio || !isFinite(audio.duration) || audio.duration <= 0) return;
-      const pct = Number(pctValue) || 0;
-      audio.currentTime = (pct / 100) * audio.duration;
-      state.mp3Progress = pct;
-      state.mp3CurrentTime = formatAudioTime(audio.currentTime);
+      if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      audio.currentTime = (Number(val) / 100) * audio.duration;
+    }
+
+    function setMp3Volume(val) {
+      const audio = document.getElementById('rice-audio-player');
+      const num = Math.max(0, Math.min(100, Number(val)));
+      state.mp3Volume = num;
+      state.mp3IsMuted = num === 0;
+      if (audio) {
+        audio.muted = state.mp3IsMuted;
+        audio.volume = num / 100;
+      }
+      updateMp3PlayerUI();
+    }
+
+    function toggleMp3Mute() {
+      const audio = document.getElementById('rice-audio-player');
+      state.mp3IsMuted = !state.mp3IsMuted;
+      if (!state.mp3IsMuted && state.mp3Volume === 0) {
+        state.mp3Volume = 70;
+      }
+      if (audio) {
+        audio.muted = state.mp3IsMuted;
+        audio.volume = state.mp3IsMuted ? 0 : state.mp3Volume / 100;
+      }
+      updateMp3PlayerUI();
+    }
+
+    function updateMp3PlayerUI() {
+      const track = getCurrentMp3Track();
+      const indexEl = document.getElementById('rice-mp3-index');
+      const titleEl = document.getElementById('rice-mp3-title');
+      const eqEl = document.getElementById('rice-mp3-eq');
+      const playBtnEl = document.getElementById('rice-mp3-play-btn');
+      const muteBtnEl = document.getElementById('rice-mp3-mute-btn');
+      const volSliderEl = document.getElementById('rice-mp3-vol-slider');
+      const volLabelEl = document.getElementById('rice-mp3-vol-label');
+
+      if (indexEl) {
+        indexEl.textContent = state.mp3Tracks.length > 0 ? `${state.mp3CurrentIndex + 1}/${state.mp3Tracks.length}` : '0/0';
+      }
+      if (titleEl) {
+        titleEl.textContent = `${state.mp3IsPlaying ? '▶' : '♪'} ${track.title}`;
+        titleEl.title = track.title;
+      }
+      if (eqEl) {
+        eqEl.classList.toggle('rice-eq-playing', state.mp3IsPlaying);
+      }
+      if (playBtnEl) {
+        playBtnEl.textContent = state.mp3IsPlaying ? '❚❚ Pause' : '▶ Play';
+      }
+      const effectiveVol = state.mp3IsMuted ? 0 : state.mp3Volume;
+      if (muteBtnEl) {
+        muteBtnEl.textContent = effectiveVol === 0 ? '🔇' : effectiveVol < 50 ? '🔉' : '🔊';
+      }
+      if (volSliderEl) {
+        volSliderEl.value = effectiveVol;
+      }
+      if (volLabelEl) {
+        volLabelEl.textContent = `${effectiveVol}%`;
+      }
     }
 
     async function discoverFolderMp3Playlist() {
@@ -1267,7 +1465,7 @@
               };
             });
             state.mp3CurrentIndex = 0;
-            render();
+            updateMp3PlayerUI();
             return;
           }
         }
@@ -1286,355 +1484,246 @@
       if (available.length > 0) {
         state.mp3Tracks = available;
         state.mp3CurrentIndex = 0;
-        render();
+        updateMp3PlayerUI();
       }
     }
 
-    function stopMp3Playback() {
-      const audio = document.getElementById('rice-audio-player');
-      if (!audio) return;
-      audio.pause();
-      audio.currentTime = 0;
-      state.mp3IsPlaying = false;
-      state.mp3Progress = 0;
-      state.mp3CurrentTime = '00:00';
-      render();
-    }
+    // =========================================================================
+    // 5. WIDGET LỊCH NHỎ PHONG CÁCH RICE.PLACE
+    // =========================================================================
+    function renderMiniCalendarWidget() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const today = now.getDate();
+      const monthNames = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
 
-    function seekMp3Playback(pctValue) {
-      const audio = document.getElementById('rice-audio-player');
-      if (!audio || !isFinite(audio.duration) || audio.duration <= 0) return;
-      const pct = Number(pctValue) || 0;
-      audio.currentTime = (pct / 100) * audio.duration;
-      state.mp3Progress = pct;
-      state.mp3CurrentTime = formatAudioTime(audio.currentTime);
-    }
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-    function showToast(type, message) {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
+      let cells = '';
+      for (let i = 0; i < firstDay; i++) {
+        cells += `<span class="py-0.5 text-transparent">.</span>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const isToday = d === today;
+        cells += `
+          <span class="py-0.5 text-center ${
+            isToday
+              ? 'bg-[#7fa6cc] text-white font-extrabold rounded-xs'
+              : 'text-[#124375] font-semibold'
+          }">${d}</span>
+        `;
+      }
 
-      const styles = {
-        success: { bg: 'bg-[#e3f7ee] border-[#599c7f] text-[#1f4d3a]', icon: 'check-circle-2' },
-        error: { bg: 'bg-[#ffe4e6] border-[#e11d48] text-[#881337]', icon: 'alert-circle' },
-        info: { bg: 'bg-[#eef6fd] border-[#6e8baa] text-[#2c4157]', icon: 'sparkles' }
-      };
-
-      const cfg = styles[type] || styles.info;
-      container.innerHTML = `
-        <div class="border shadow-md rounded-md ${cfg.bg} px-3.5 py-2.5 flex items-start gap-2 animate-pop pointer-events-auto">
-          <i data-lucide="${cfg.icon}" class="w-4 h-4 shrink-0 mt-0.5"></i>
-          <div class="text-xs font-extrabold leading-snug">${escapeHtml(message)}</div>
+      return `
+        <div class="rice-box text-[10px]">
+          <div class="rice-box-header justify-center">
+            <span>${monthNames[month]} ${year}</span>
+          </div>
+          <div class="p-1.5 bg-white">
+            <div class="grid grid-cols-7 text-center font-extrabold text-[#4e7399] border-b border-[#dce8f5] pb-0.5 mb-0.5">
+              <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+            </div>
+            <div class="grid grid-cols-7 gap-y-0.5 font-mono text-[9.5px]">
+              ${cells}
+            </div>
+          </div>
         </div>
       `;
-      if (window.lucide) window.lucide.createIcons();
-
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        if (container) container.innerHTML = '';
-      }, 3800);
     }
 
-    function copyTextToClipboard(text, successMsg) {
-      try {
-        const temp = document.createElement('textarea');
-        temp.value = text;
-        temp.style.position = 'fixed';
-        temp.style.opacity = '0';
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand('copy');
-        document.body.removeChild(temp);
-        showToast('success', successMsg || 'Đã sao chép vào bộ nhớ tạm!');
-      } catch (e) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => {
-            showToast('success', successMsg || 'Đã sao chép vào bộ nhớ tạm!');
-          });
-        } else {
-          showToast('error', 'Trình duyệt không hỗ trợ sao chép tự động.');
-        }
-      }
-    }
-
+    // =========================================================================
+    // 6. THỐNG KÊ TIẾN ĐỘ & LƯU VẾT LỊCH SỬ CHỈNH SỬA
+    // =========================================================================
     function getProgressStats() {
-      if (!state.analysisResult) {
+      const res = state.analysisResult;
+      if (!res) {
         return {
           rubricDone: 0,
           rubricTotal: 0,
           flagsDone: 0,
           flagsTotal: 0,
           toneApplied: 0,
-          toneTotal: 0,
-          hasEdited: false
+          toneTotal: 0
         };
       }
-      const rubricTotal = (state.analysisResult.rubricBreakdown || []).length;
+      const rubricTotal = (res.rubricBreakdown || []).length;
       const rubricDone = Object.values(state.rubricChecks).filter(Boolean).length;
-      const flagsTotal = (state.analysisResult.verificationFlags || []).length;
-      const flagsDone = Object.values(state.verifiedFlags).filter((item) => item && item.verified).length;
-      const tones = state.analysisResult.toneRefinements || [];
-      const toneTotal = tones.length;
-      const toneApplied = tones.filter((t) => t.applied).length;
-      const hasEdited = state.editedDraft.trim() !== state.originalDraft.trim();
-      return { rubricDone, rubricTotal, flagsDone, flagsTotal, toneApplied, toneTotal, hasEdited };
+
+      const flagsTotal = (res.verificationFlags || []).length;
+      const flagsDone = Object.values(state.verifiedFlags).filter((v) => v && v.verified).length;
+
+      const toneTotal = (res.toneRefinements || []).length;
+      const toneApplied = (res.toneRefinements || []).filter((t) => t && t.applied).length;
+
+      return { rubricDone, rubricTotal, flagsDone, flagsTotal, toneApplied, toneTotal };
+    }
+
+    function addRevisionLog(action, detail = '', snapshotText = '') {
+      const now = new Date();
+      const timestamp = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+      state.revisionHistory.unshift({
+        id: `rev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        timestamp,
+        action,
+        detail,
+        snapshotText: snapshotText || state.editedDraft
+      });
+    }
+
+    function handleSaveRevisionSnapshot() {
+      addRevisionLog(
+        'Lưu mốc biên tập thủ công',
+        `Độ dài hiện tại: ${countWords(state.editedDraft)} từ`,
+        state.editedDraft
+      );
+      showToast('success', 'Đã lưu mốc lịch sử chỉnh sửa mới!');
+      render();
+    }
+
+    function handleRestoreHistorySnapshot(id) {
+      const found = state.revisionHistory.find((h) => h.id === id);
+      if (!found || !found.snapshotText) return;
+      state.editedDraft = found.snapshotText;
+      addRevisionLog(`Khôi phục bản thảo về mốc ${found.timestamp}`, found.action, state.editedDraft);
+      showToast('info', `Đã khôi phục nội dung về mốc ${found.timestamp}`);
+      render();
     }
 
     // =========================================================================
-    // 4. BỘ CHIA ĐOẠN BÀI LUẬN DÀI + KẾT NỐI CLOUDFLARE WORKER AI + BỘ DÒ SÂU JS
+    // 7. HỆ THỐNG DÒ LỖI TOÀN VĂN (CHIA ĐOẠN TỰ ĐỘNG + AI WORKER + TỪ ĐIỂN SÂU)
     // =========================================================================
-    function splitLongDraftIntoChunks(draftText, maxWordsPerChunk = 480) {
-      const paragraphs = draftText
-        .split(/\n+/)
-        .map((p) => p.trim())
-        .filter(Boolean);
-
-      if (paragraphs.length === 0) return [draftText];
-
+    function splitDraftIntoChunks(text, maxChars = 2200) {
+      const paragraphs = text.split(/\n+/);
       const chunks = [];
-      let currentChunk = [];
-      let currentWords = 0;
+      let current = '';
 
-      for (const para of paragraphs) {
-        const pWords = countWords(para);
-        if (currentWords > 0 && currentWords + pWords > maxWordsPerChunk) {
-          chunks.push(currentChunk.join('\n\n'));
-          currentChunk = [para];
-          currentWords = pWords;
+      for (const p of paragraphs) {
+        if ((current + '\n\n' + p).length > maxChars && current.trim()) {
+          chunks.push(current.trim());
+          current = p;
         } else {
-          currentChunk.push(para);
-          currentWords += pWords;
+          current = current ? `${current}\n\n${p}` : p;
         }
       }
-
-      if (currentChunk.length > 0) {
-        chunks.push(currentChunk.join('\n\n'));
-      }
-
-      return chunks.length > 0 ? chunks : [draftText];
+      if (current.trim()) chunks.push(current.trim());
+      return chunks.length > 0 ? chunks : [text];
     }
 
-    function parseJsonFromAIResponse(rawText) {
-      const cleaned = String(rawText || '')
-        .replace(/^```(?:json)?\s*/i, '')
-        .replace(/\s*```$/i, '')
-        .trim();
-
-      try {
-        return JSON.parse(cleaned);
-      } catch (e) {
-        const firstBrace = cleaned.indexOf('{');
-        const lastBrace = cleaned.lastIndexOf('}');
-        if (firstBrace !== -1 && lastBrace > firstBrace) {
-          return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
-        }
-        throw new Error('Phản hồi AI không đúng định dạng JSON.');
-      }
-    }
-
-    async function callCloudflareWorkerAI(systemPrompt, userPrompt, mode = 'json') {
-      const url = (AI_WORKER_URL || '').trim();
-      if (!url) throw new Error('NO_WORKER_CONFIGURED');
-
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 24000);
-
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ systemPrompt, userPrompt, mode }),
-          signal: controller.signal
-        });
-        clearTimeout(timeoutId);
-
-        if (!res.ok) throw new Error(`Worker HTTP ${res.status}`);
-        const data = await res.json();
-        if (data.error) throw new Error(data.error);
-        return data.text || '';
-      } catch (err) {
-        clearTimeout(timeoutId);
-        throw err;
-      }
-    }
-
-    function runComprehensiveLocalEngine(topic, rubricText, draftText) {
-      const draftLower = draftText.toLowerCase();
-      const sentences = draftText
+    function runLocalHeuristicAnalysis(topic, rubric, draft) {
+      const sentences = draft
         .split(/(?<=[.!?])\s+|\n+/)
         .map((s) => s.trim())
-        .filter((s) => s.length > 10);
-
-      const rawRubricLines = (rubricText || '')
-        .split('\n')
-        .map((l) => l.trim())
-        .filter(Boolean);
-
-      const criteriaSource =
-        rawRubricLines.length > 0
-          ? rawRubricLines
-          : [
-              '1. Bám sát đề bài & Phạm vi nghiên cứu',
-              '2. Cấu trúc & Lập luận logic',
-              '3. Bằng chứng & Trích dẫn khoa học',
-              '4. Văn phong & Thuật ngữ học thuật'
-            ];
+        .filter((s) => s.length > 8);
 
       const verificationFlags = [];
-      const seenExcerpts = new Set();
-      const statPattern = /(\d+(?:[.,]\d+)?\s*%|\bgấp\s+\d+\s+lần\b|\bnăm\s+20\d{2}\b|\b\d+\s+năm\s+tới\b|\bhàng\s+(?:triệu|nghìn|tỷ)\b)/i;
-      const orgPattern = /\b(Harvard|Oxford|Stanford|MIT|Bộ Giáo dục|UNESCO|World Bank|Ngân hàng Thế giới|McKinsey|VCCI|Tổng cục Thống kê|GSO|WHO|IMF|nghiên cứu gần đây|theo thống kê|các chuyên gia|khảo sát cho thấy)\b/i;
-      const absolutePattern = /\b(chắc chắn|hoàn toàn|tuyệt đối|tất cả mọi|100%|không bao giờ|luôn luôn)\b/i;
-      const hasProperCitation = /\([A-ZÀ-Ỹa-zà-ỹ\s&]+,\s*20\d{2}\)|\[\d+\]|doi\.org|http/i;
+      let flagIdx = 1;
 
-      sentences.forEach((sentence) => {
-        if (seenExcerpts.has(sentence)) return;
-        const hasStat = statPattern.test(sentence);
-        const hasOrg = orgPattern.test(sentence);
-        const hasAbs = absolutePattern.test(sentence);
-        const cited = hasProperCitation.test(sentence);
+      sentences.forEach((sent) => {
+        const hasNumber = /\d+(\.\d+)?%|\b(19|20)\d{2}\b|\b\d+\s*(lần|năm|người|sinh viên|trường)\b/i.test(sent);
+        const hasOrg = /(Harvard|Bộ Giáo dục|UNESCO|World Bank|nghiên cứu|thống kê|khảo sát|báo cáo)/i.test(sent);
+        const hasAbsolute = /(chắc chắn|hoàn toàn|tuyệt đối|tất cả mọi|100%)/i.test(sent);
 
-        if ((hasStat || hasOrg || hasAbs) && !cited) {
-          seenExcerpts.add(sentence);
-          const isHigh = hasStat || hasOrg;
-          let reason = '';
-          let guide = '';
-
-          if (hasStat && hasOrg) {
-            reason = 'Trích dẫn số liệu cụ thể gắn với tên tổ chức/nghiên cứu nhưng thiếu trích dẫn chuẩn (Tác giả, Năm), tên báo cáo gốc hoặc DOI/URL.';
-            guide = 'Tra cứu tên tổ chức + từ khóa số liệu trên Google Scholar; nếu không tìm thấy báo cáo gốc, hãy lược bỏ số liệu này để tránh lỗi bịa đặt nguồn.';
-          } else if (hasStat) {
-            reason = 'Đưa ra định lượng/tỷ lệ phần trăm hoặc dự báo thời gian nhưng chưa nêu nguồn khảo sát hoặc phương pháp đo lường.';
-            guide = 'Bổ sung nguồn dữ liệu thống kê chính thống (GSO, báo cáo ngành) hoặc chuyển sang diễn đạt định tính có cơ sở.';
-          } else if (hasOrg) {
-            reason = 'Nhắc đến tổ chức/nghiên cứu nhưng chưa ghi rõ tên công trình và năm công bố theo chuẩn APA/IEEE.';
-            guide = 'Kiểm tra lại văn bản gốc của tổ chức được nhắc tới và bổ sung trích dẫn đầy đủ vào danh mục tài liệu tham khảo.';
-          } else {
-            reason = 'Sử dụng từ ngữ khẳng định mang tính tuyệt đối (“chắc chắn”, “hoàn toàn”, “tuyệt đối”) thiếu luận cứ chứng minh.';
-            guide = 'Giảm nhẹ mức độ khẳng định (ví dụ: “có khả năng”, “tác động đáng kể đến một bộ phận...”) để đảm bảo tính khách quan khoa học.';
+        if (hasNumber || hasOrg || hasAbsolute) {
+          let riskLevel = hasNumber && hasOrg ? 'HIGH' : 'MEDIUM';
+          let flagReason = 'Chứa số liệu định lượng hoặc tên tổ chức nhưng chưa kèm trích dẫn chuẩn APA/IEEE.';
+          if (hasAbsolute && !hasNumber) {
+            flagReason = 'Khẳng định mang tính tuyệt đối hóa chưa có giới hạn phạm vi nghiên cứu.';
           }
-
           verificationFlags.push({
-            id: `flag-${verificationFlags.length + 1}`,
-            excerpt: sentence,
-            riskLevel: isHigh ? 'HIGH' : 'MEDIUM',
-            flagReason: reason,
-            verificationGuide: guide
+            id: `flag-${flagIdx++}`,
+            excerpt: sent,
+            riskLevel,
+            flagReason,
+            verificationGuide: 'Đối chiếu tài liệu gốc (Google Scholar / DOI / báo cáo chính thức) hoặc diễn đạt giảm nhẹ mức độ khẳng định.'
           });
         }
       });
 
       const toneRefinements = [];
-      const seenPhrases = new Set();
+      const lowerDraft = draft.toLowerCase();
 
       ACADEMIC_TONE_DICTIONARY.forEach((entry) => {
-        const regex = new RegExp(escapeRegExp(entry.phrase), 'gi');
-        let match;
-        while ((match = regex.exec(draftText)) !== null) {
-          const exactMatch = match[0];
-          const key = exactMatch.toLowerCase();
-          if (!seenPhrases.has(key)) {
-            seenPhrases.add(key);
-            const surroundingSentence =
-              sentences.find((s) => s.toLowerCase().includes(key)) || exactMatch;
-
-            toneRefinements.push({
-              id: `tone-${toneRefinements.length + 1}`,
-              originalPhrase: exactMatch,
-              academicAlternative: entry.replacement,
-              category: entry.category || 'Văn phong học thuật',
-              explanation: entry.explanation,
-              contextSentence: surroundingSentence,
-              applied: false
-            });
-          }
+        const idx = lowerDraft.indexOf(entry.phrase.toLowerCase());
+        if (idx !== -1) {
+          const exactMatch = draft.slice(idx, idx + entry.phrase.length);
+          toneRefinements.push({
+            originalPhrase: exactMatch,
+            academicAlternative: entry.replacement,
+            category: entry.category,
+            explanation: entry.explanation,
+            applied: false
+          });
         }
       });
 
-      const topicKeywords = topic
-        .toLowerCase()
-        .replace(/[^\p{L}\p{N}\s]/gu, ' ')
-        .split(/\s+/)
-        .filter((w) => w.length >= 4);
-      const uniqueTopicKeywords = [...new Set(topicKeywords)];
-      const matchedTopicCount = uniqueTopicKeywords.filter((kw) => draftLower.includes(kw)).length;
-      const topicCoverage = uniqueTopicKeywords.length > 0 ? matchedTopicCount / uniqueTopicKeywords.length : 0.6;
+      const rubricLines = rubric
+        .split(/\n+/)
+        .map((l) => l.trim())
+        .filter(Boolean);
 
-      const rubricBreakdown = criteriaSource.map((line) => {
-        const lineLower = line.toLowerCase();
-        const title = line.split(':')[0].trim();
-
-        if (lineLower.includes('bằng chứng') || lineLower.includes('trích dẫn') || lineLower.includes('nguồn')) {
-          const hasFlags = verificationFlags.length > 0;
-          return {
-            criterion: title,
-            status: hasFlags ? 'LECH_MUC_TIEU' : 'DAT',
-            feedback: hasFlags
-              ? `Phát hiện ${verificationFlags.length} câu chứa số liệu/tuyên bố chưa có trích dẫn chuẩn học thuật (APA/IEEE).`
-              : 'Các luận điểm đã có sự thận trọng nhất định về mặt trích dẫn.',
-            actionPrompt: 'Chuyển sang Bước 2 để rà soát từng thẻ cờ, bổ sung nguồn thật (DOI/URL) hoặc lược bỏ số liệu không xác thực.'
-          };
-        }
-
-        if (lineLower.includes('văn phong') || lineLower.includes('thuật ngữ') || lineLower.includes('diễn đạt')) {
-          const hasToneIssues = toneRefinements.length > 0;
-          return {
-            criterion: title,
-            status: hasToneIssues ? 'CAN_BO_SUNG' : 'DAT',
-            feedback: hasToneIssues
-              ? `Phát hiện ${toneRefinements.length} cụm từ mang sắc thái văn nói, cảm tính hoặc thiếu tính khách quan khoa học.`
-              : 'Văn phong tương đối mạch lạc và giữ được sắc thái học thuật.',
-            actionPrompt: 'Sử dụng bảng gợi ý ở Bước 3 hoặc bấm trực tiếp vào vùng highlight vàng để nâng cấp thuật ngữ.'
-          };
-        }
-
-        if (lineLower.includes('bám sát') || lineLower.includes('phạm vi') || lineLower.includes('đề bài')) {
-          const goodCoverage = topicCoverage >= 0.45 && countWords(draftText) >= 120;
-          return {
-            criterion: title,
-            status: goodCoverage ? 'CAN_BO_SUNG' : 'LECH_MUC_TIEU',
-            feedback: goodCoverage
-              ? 'Bài viết đã đề cập đúng chủ đề chính nhưng một số đoạn còn mở rộng sang nhận định chung chung, chưa đào sâu đúng phạm vi.'
-              : 'Độ phủ từ khóa trọng tâm của đề bài còn mỏng, cần bám sát đối tượng và bối cảnh thời gian đã nêu.',
-            actionPrompt: 'Đối chiếu lại từng câu chủ đề của mỗi đoạn văn xem đã trả lời trực tiếp câu hỏi của đề bài chưa.'
-          };
-        }
+      const rubricBreakdown = (rubricLines.length > 0
+        ? rubricLines
+        : [
+            '1. Bám sát đề bài & Phạm vi nghiên cứu',
+            '2. Cấu trúc & Lập luận phản biện',
+            '3. Bằng chứng & Trích dẫn khoa học',
+            '4. Văn phong & Thuật ngữ học thuật'
+          ]
+      ).map((line, i) => {
+        const isEvidence = /bằng chứng|trích dẫn|số liệu/i.test(line);
+        const isTone = /văn phong|thuật ngữ/i.test(line);
+        const status =
+          isEvidence && verificationFlags.length > 0
+            ? 'LECH_MUC_TIEU'
+            : isTone && toneRefinements.length > 0
+            ? 'CAN_BO_SUNG'
+            : i === 0
+            ? 'DAT'
+            : 'CAN_BO_SUNG';
 
         return {
-          criterion: title,
-          status: 'CAN_BO_SUNG',
-          feedback: 'Đã có bố cục mở - thân - kết cơ bản nhưng lập luận chuyển ý giữa mặt tích cực và tiêu cực còn mang tính liệt kê.',
-          actionPrompt: 'Bổ sung câu chuyển ý logic và giải thích cơ chế tác động thay vì chỉ nêu hiện tượng.'
+          criterion: line,
+          status,
+          feedback:
+            status === 'LECH_MUC_TIEU'
+              ? `Phát hiện ${verificationFlags.length} câu chứa số liệu/nguồn chưa được trích dẫn minh bạch.`
+              : status === 'CAN_BO_SUNG'
+              ? `Cần rà soát lại ${toneRefinements.length} cụm từ khẩu ngữ và bổ sung luận cứ đối chứng.`
+              : 'Nội dung mở đầu bám sát đối tượng và phạm vi đề bài đặt ra.',
+          actionPrompt: 'Bổ sung nguồn trích dẫn học thuật uy tín và chuẩn hóa các cụm từ cảm tính ở Bước 2 & Bước 3.'
         };
       });
 
       const structureIssues = [
         {
           aspect: 'Khái quát hóa vội vàng (Hasty Generalization)',
-          issue: 'Một số nhận định đưa ra kết luận bao trùm toàn bộ nhóm đối tượng hoặc dự báo tương lai tuyệt đối từ những quan sát rời rạc.',
-          criticalQuestion: 'Bằng chứng thực nghiệm nào chứng minh tác động này diễn ra đồng đều ở mọi phân nhóm sinh viên thay vì chỉ một bộ phận?'
+          issue: 'Một số nhận định đưa ra kết luận mang tính tuyệt đối về xu hướng thay thế lao động hoặc tỷ lệ lạm dụng AI.',
+          criticalQuestion: 'Có ngoại lệ nào theo từng nhóm ngành hẹp hoặc quy mô doanh nghiệp mà lập luận hiện tại chưa xét tới?'
         },
         {
-          aspect: 'Độ tin cậy & Tính minh bạch của Luận cứ',
-          issue:
-            verificationFlags.length > 0
-              ? `Có ${verificationFlags.length} luận cứ định lượng/tổ chức chưa kèm trích dẫn nguồn gốc rõ ràng, dễ gây rủi ro ảo giác số liệu.`
-              : 'Cần bổ sung thêm các nghiên cứu đối chứng để tăng sức thuyết phục cho lập luận chính.',
-          criticalQuestion: 'Nếu giảng viên yêu cầu kiểm tra tài liệu gốc của các số liệu trong bài, bạn có thể cung cấp tên báo cáo và năm xuất bản chính xác không?'
+          aspect: 'Thiếu trích dẫn kiểm chứng (Unverified Citations)',
+          issue: `Hệ thống phát hiện ${verificationFlags.length} câu dẫn số liệu/tổ chức nhưng thiếu thông tin năm xuất bản, tác giả hoặc DOI.`,
+          criticalQuestion: 'Nếu giảng viên yêu cầu mở tài liệu gốc cho từng con số trong bài, bạn có thể cung cấp ngay không?'
         },
         {
-          aspect: 'Chiều sâu giải pháp & Kiến nghị',
-          issue: 'Phần kết luận thường dừng lại ở lời khuyên chung chung (“cần học cách dùng”, “trau dồi kỹ năng”) mà chưa gắn với cơ chế thực thi cụ thể.',
-          criticalQuestion: 'Sinh viên và nhà trường cần thay đổi tiêu chí đánh giá hoặc phương pháp học tập cụ thể nào để giải quyết vấn đề vừa phân tích?'
+          aspect: 'Tính khách quan học thuật (Academic Objectivity)',
+          issue: `Phát hiện ${toneRefinements.length} vị trí sử dụng từ ngữ khẩu ngữ, cảm tính hoặc đại từ nhân xưng chủ quan.`,
+          criticalQuestion: 'Làm thế nào để chuyển các nhận xét cảm tính thành mô tả hiện tượng khách quan, trung tính?'
         }
       ];
 
+      const wordCount = countWords(draft);
       const penalty = Math.min(3.5, verificationFlags.length * 0.35 + toneRefinements.length * 0.15);
-      const estimatedScore = Math.max(4.5, Math.min(8.8, Number((8.6 - penalty).toFixed(1))));
+      const estimatedScore = Math.max(5.0, Math.min(9.2, 8.8 - penalty));
 
       return {
         estimatedScore,
-        goalDeviationSummary: `Đã quét toàn văn (${countWords(draftText)} từ): phát hiện ${verificationFlags.length} câu cần kiểm chứng nguồn dữ liệu và ${toneRefinements.length} cụm từ chưa chuẩn văn phong học thuật.`,
+        goalDeviationSummary: `Đã rà soát toàn văn (${wordCount} từ): phát hiện ${verificationFlags.length} câu chứa số liệu/khẳng định cần kiểm chứng nguồn và ${toneRefinements.length} cụm từ chưa chuẩn văn phong học thuật cần sinh viên tự xem xét biên tập.`,
         rubricBreakdown,
         structureIssues,
         verificationFlags,
@@ -1642,655 +1731,412 @@
       };
     }
 
-    function mergeChunkResultsAndLocalAudit(aiChunkResults, localBaseline, draftText) {
-      const mergedFlags = [];
-      const seenFlagExcerpts = new Set();
+    async function callWorkerAnalysis(topic, rubric, draft, mode) {
+      const localBase = runLocalHeuristicAnalysis(topic, rubric, draft);
+      if (mode === 'local') {
+        state.usedEngineLabel = 'Bộ lọc Học thuật Sâu (Local)';
+        return localBase;
+      }
 
-      const mergedTones = [];
-      const seenTonePhrases = new Set();
+      const chunks = splitDraftIntoChunks(draft, 2400);
+      const mergedFlags = [...localBase.verificationFlags];
+      const mergedTones = [...localBase.toneRefinements];
+      let remoteSummary = '';
+      let remoteRubric = null;
+      let remoteIssues = null;
+      let remoteScore = null;
+      let workerSucceeded = false;
 
-      const mergedStructure = [];
-      const seenAspects = new Set();
+      for (let i = 0; i < chunks.length; i++) {
+        state.magicStageText = `Đang quét AI đoạn ${i + 1}/${chunks.length} toàn văn...`;
+        state.magicProgress = Math.min(90, 25 + Math.round(((i + 1) / chunks.length) * 60));
+        const progBar = document.getElementById('scan-progress-bar');
+        const progTxt = document.getElementById('scan-stage-text');
+        if (progBar) progBar.style.width = `${state.magicProgress}%`;
+        if (progTxt) progTxt.textContent = state.magicStageText;
 
-      const sentences = draftText
-        .split(/(?<=[.!?])\s+|\n+/)
-        .map((s) => s.trim())
-        .filter((s) => s.length > 8);
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 14000);
+          const response = await fetch(AI_WORKER_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              action: 'audit',
+              topic,
+              rubric,
+              draft: chunks[i],
+              chunkIndex: i + 1,
+              totalChunks: chunks.length
+            })
+          });
+          clearTimeout(timer);
 
-      aiChunkResults.forEach((res) => {
-        if (!res) return;
-
-        (res.verificationFlags || []).forEach((f) => {
-          const excerpt = (f.excerpt || '').trim();
-          const key = excerpt.toLowerCase();
-          if (excerpt && !seenFlagExcerpts.has(key)) {
-            seenFlagExcerpts.add(key);
-            mergedFlags.push({
-              id: `flag-${mergedFlags.length + 1}`,
-              excerpt,
-              riskLevel: f.riskLevel === 'HIGH' ? 'HIGH' : 'MEDIUM',
-              flagReason: f.flagReason || 'Số liệu/khẳng định chưa có trích dẫn nguồn học thuật.',
-              verificationGuide: f.verificationGuide || 'Đối chiếu tài liệu gốc hoặc Google Scholar.'
-            });
+          if (response.ok) {
+            const data = await response.json();
+            const parsed = data.result || data;
+            if (parsed && typeof parsed === 'object') {
+              workerSucceeded = true;
+              if (parsed.goalDeviationSummary && !remoteSummary) remoteSummary = parsed.goalDeviationSummary;
+              if (Array.isArray(parsed.rubricBreakdown) && parsed.rubricBreakdown.length > 0 && !remoteRubric) {
+                remoteRubric = parsed.rubricBreakdown;
+              }
+              if (Array.isArray(parsed.structureIssues) && parsed.structureIssues.length > 0 && !remoteIssues) {
+                remoteIssues = parsed.structureIssues;
+              }
+              if (typeof parsed.estimatedScore === 'number' && remoteScore === null) {
+                remoteScore = parsed.estimatedScore;
+              }
+              if (Array.isArray(parsed.verificationFlags)) {
+                parsed.verificationFlags.forEach((f) => {
+                  if (f && f.excerpt && !mergedFlags.some((m) => m.excerpt === f.excerpt)) {
+                    mergedFlags.push({
+                      id: `flag-${mergedFlags.length + 1}`,
+                      excerpt: f.excerpt,
+                      riskLevel: f.riskLevel || 'MEDIUM',
+                      flagReason: f.flagReason || 'Cần đối chiếu tài liệu gốc.',
+                      verificationGuide: f.verificationGuide || 'Kiểm tra nguồn trích dẫn học thuật.'
+                    });
+                  }
+                });
+              }
+              if (Array.isArray(parsed.toneRefinements)) {
+                parsed.toneRefinements.forEach((t) => {
+                  if (
+                    t &&
+                    t.originalPhrase &&
+                    t.academicAlternative &&
+                    draft.includes(t.originalPhrase) &&
+                    !mergedTones.some((m) => m.originalPhrase.toLowerCase() === t.originalPhrase.toLowerCase())
+                  ) {
+                    mergedTones.push({
+                      originalPhrase: t.originalPhrase,
+                      academicAlternative: t.academicAlternative,
+                      category: t.category || 'Gợi ý từ Worker AI',
+                      explanation: t.explanation || 'Nâng chuẩn văn phong khoa học.',
+                      applied: false
+                    });
+                  }
+                });
+              }
+            }
           }
-        });
-
-        (res.toneRefinements || []).forEach((t) => {
-          const orig = (t.originalPhrase || '').trim();
-          const alt = (t.academicAlternative || '').trim();
-          const key = orig.toLowerCase();
-          if (orig && alt && orig !== alt && draftText.includes(orig) && !seenTonePhrases.has(key)) {
-            seenTonePhrases.add(key);
-            const surroundingSentence = sentences.find((s) => s.includes(orig)) || orig;
-            mergedTones.push({
-              id: `tone-${mergedTones.length + 1}`,
-              originalPhrase: orig,
-              academicAlternative: alt,
-              category: t.category || 'Đề xuất AI',
-              explanation: t.explanation || 'Nâng cấp diễn đạt sang văn phong học thuật chuẩn xác.',
-              contextSentence: surroundingSentence,
-              applied: false
-            });
-          }
-        });
-
-        (res.structureIssues || []).forEach((iss) => {
-          const asp = (iss.aspect || '').trim();
-          if (asp && !seenAspects.has(asp.toLowerCase())) {
-            seenAspects.add(asp.toLowerCase());
-            mergedStructure.push(iss);
-          }
-        });
-      });
-
-      (localBaseline.verificationFlags || []).forEach((lf) => {
-        const key = lf.excerpt.toLowerCase();
-        if (!seenFlagExcerpts.has(key)) {
-          seenFlagExcerpts.add(key);
-          mergedFlags.push({ ...lf, id: `flag-${mergedFlags.length + 1}` });
+        } catch (err) {
+          // Tự động dự phòng sang bộ phân tích cục bộ nếu Worker bận hoặc mất kết nối
         }
-      });
+      }
 
-      (localBaseline.toneRefinements || []).forEach((lt) => {
-        const key = lt.originalPhrase.toLowerCase();
-        if (!seenTonePhrases.has(key) && draftText.includes(lt.originalPhrase)) {
-          seenTonePhrases.add(key);
-          mergedTones.push({ ...lt, id: `tone-${mergedTones.length + 1}`, applied: false });
-        }
-      });
-
-      const firstAi = aiChunkResults.find((r) => r && r.rubricBreakdown && r.rubricBreakdown.length > 0);
-      const finalRubric = firstAi ? firstAi.rubricBreakdown : localBaseline.rubricBreakdown;
-      const finalStructure = mergedStructure.length > 0 ? mergedStructure : localBaseline.structureIssues;
-
-      const avgScore =
-        aiChunkResults.length > 0
-          ? aiChunkResults.reduce((acc, r) => acc + (Number(r?.estimatedScore) || localBaseline.estimatedScore), 0) /
-            aiChunkResults.length
-          : localBaseline.estimatedScore;
+      state.usedEngineLabel = workerSucceeded
+        ? `Hybrid AI (Worker + Từ điển Học thuật • ${chunks.length} đoạn)`
+        : 'Bộ lọc Học thuật Sâu (Dự phòng ổn định)';
 
       return {
-        estimatedScore: Number(avgScore.toFixed(1)),
-        goalDeviationSummary:
-          firstAi?.goalDeviationSummary ||
-          `Đã rà soát toàn văn (${countWords(draftText)} từ): phát hiện ${mergedFlags.length} điểm cần kiểm chứng nguồn tin và ${mergedTones.length} câu từ chưa chuẩn học thuật.`,
-        rubricBreakdown: finalRubric,
-        structureIssues: finalStructure,
+        estimatedScore: remoteScore !== null ? remoteScore : localBase.estimatedScore,
+        goalDeviationSummary: remoteSummary || localBase.goalDeviationSummary,
+        rubricBreakdown: remoteRubric || localBase.rubricBreakdown,
+        structureIssues: remoteIssues || localBase.structureIssues,
         verificationFlags: mergedFlags,
         toneRefinements: mergedTones
       };
     }
 
-    // =========================================================================
-    // 5. NGHIỆP VỤ: SOẠN THẢO, CHẨN ĐOÁN TOÀN VĂN, HIGHLIGHT & LỊCH SỬ TỨC THÌ
-    // =========================================================================
-    function handleLoadSample() {
-      state.topic = SAMPLE_DATA.topic;
-      state.rubric = SAMPLE_DATA.rubric;
-      state.originalDraft = SAMPLE_DATA.draft;
-      state.editedDraft = SAMPLE_DATA.draft;
-      state.analysisResult = null;
-      state.currentStep = 0;
-      render();
-      showToast('info', 'Đã nạp đề bài & bản nháp mẫu (có chứa số liệu nghi vấn & lỗi văn nói).');
-    }
-
-    function updateMagicProgressDOM(pct, stageText) {
-      state.magicProgress = pct;
-      if (stageText) state.magicStageText = stageText;
-
-      const pctEl = document.getElementById('magic-progress-pct');
-      const barEl = document.getElementById('magic-progress-bar');
-      const stageEl = document.getElementById('magic-stage-text');
-
-      if (pctEl) pctEl.textContent = `${Math.round(pct)}%`;
-      if (barEl) barEl.style.width = `${Math.round(pct)}%`;
-      if (stageEl && stageText) stageEl.textContent = stageText;
-    }
-
-    async function runAcademicDiagnosis() {
-      if (!state.topic.trim() || !state.originalDraft.trim()) {
-        showToast('error', 'Bạn hãy nhập đầy đủ Đề bài và Nội dung bản nháp trước nhé!');
+    async function handleRunFullAudit() {
+      if (state.isAnalyzing) return;
+      if (!state.editedDraft || state.editedDraft.trim().length < 20) {
+        showToast('error', 'Vui lòng nhập nội dung bản nháp bài viết (tối thiểu 20 ký tự) trước khi dò lỗi!');
         return;
       }
 
-      const chunks = splitLongDraftIntoChunks(state.originalDraft, 480);
       state.isAnalyzing = true;
-      state.magicProgress = 6;
-      state.magicStageText =
-        chunks.length > 1
-          ? `Bài luận dài (${countWords(state.originalDraft)} từ) — chia thành ${chunks.length} phần để dò không sót chữ nào...`
-          : 'Đang đọc đề bài & quét toàn văn bản nháp...';
+      state.magicProgress = 18;
+      state.magicStageText = 'Đang khởi tạo bộ quét toàn văn...';
       render();
 
       try {
-        const localBaseline = runComprehensiveLocalEngine(state.topic, state.rubric, state.originalDraft);
-        let finalResult = localBaseline;
+        const result = await callWorkerAnalysis(
+          state.topic,
+          state.rubric,
+          state.editedDraft,
+          state.engineMode
+        );
 
-        if (state.engineMode === 'hybrid' && (AI_WORKER_URL || '').trim()) {
-          const systemInstruction = `Bạn là Hệ thống Trợ lý Phản hồi & Kiểm chứng Học thuật (ScholarVerify AI) dành cho sinh viên đại học Việt Nam.
-Nhiệm vụ của bạn là RÀ SOÁT KỸ TỪNG CÂU, TỪNG TỪ trong đoạn văn bản được cung cấp để:
-1. KHÔNG viết lại toàn bộ bài thay cho sinh viên. Chỉ phản biện, chỉ ra độ lệch mục tiêu và đặt câu hỏi gợi mở.
-2. Quét TẤT CẢ số liệu thống kê, tên nghiên cứu/tổ chức, hoặc khẳng định tuyệt đối thiếu nguồn để gắn cờ kiểm chứng.
-3. Tìm BẰNG ĐƯỢC MỌI cụm từ khẩu ngữ, văn nói, cảm tính, ngôi xưng chủ quan ("chúng ta", "mình", "bạn") hoặc diễn đạt chưa chuẩn học thuật. Chú ý: "originalPhrase" BẮT BUỘC phải khớp CHÍNH XÁC NGUYÊN VĂN với cụm từ có trong đoạn văn của sinh viên.
+        state.magicProgress = 100;
+        state.magicStageText = 'Hoàn tất phân tích toàn văn!';
+        state.analysisResult = result;
+        state.rubricChecks = {};
+        state.verifiedFlags = {};
+        state.originalDraft = state.editedDraft;
+        state.revisionHistory = [];
 
-BẮT BUỘC trả về DUY NHẤT một đối tượng JSON hợp lệ:
-{
-  "estimatedScore": 6.5,
-  "goalDeviationSummary": "Nhận xét ngắn gọn mức độ bám sát đề bài",
-  "rubricBreakdown": [
-    {
-      "criterion": "Tên tiêu chí Rubric",
-      "status": "DAT | CAN_BO_SUNG | LECH_MUC_TIEU",
-      "feedback": "Nhận xét cụ thể",
-      "actionPrompt": "Hành động cụ thể sinh viên cần tự làm"
-    }
-  ],
-  "structureIssues": [
-    {
-      "aspect": "Khía cạnh lập luận",
-      "issue": "Mô tả lỗi logic",
-      "criticalQuestion": "Câu hỏi phản biện"
-    }
-  ],
-  "verificationFlags": [
-    {
-      "excerpt": "Trích đoạn nguyên văn chứa số liệu hoặc tuyên bố nghi vấn",
-      "riskLevel": "HIGH | MEDIUM",
-      "flagReason": "Lý do gắn cờ",
-      "verificationGuide": "Hướng dẫn tự kiểm tra nguồn"
-    }
-  ],
-  "toneRefinements": [
-    {
-      "originalPhrase": "Cụm từ nguyên văn chưa chuẩn trong bài",
-      "academicAlternative": "Thuật ngữ học thuật thay thế chuẩn xác",
-      "category": "Khẩu ngữ | Cảm tính | Tuyệt đối hóa | Ngôi xưng",
-      "explanation": "Lý do nâng cấp"
-    }
-  ]
-}`;
-
-          const aiChunkResults = [];
-          let successCount = 0;
-
-          for (let i = 0; i < chunks.length; i++) {
-            const pct = 12 + Math.round(((i + 0.5) / chunks.length) * 78);
-            updateMagicProgressDOM(
-              pct,
-              chunks.length > 1
-                ? `Đang quét sâu Phần ${i + 1}/${chunks.length} qua Cloudflare Worker AI...`
-                : 'Đang quét sâu từng câu từ qua Cloudflare Worker AI...'
-            );
-
-            const userPrompt = `ĐỀ BÀI / MỤC TIÊU:
-${state.topic}
-
-TIÊU CHÍ RUBRIC:
-${state.rubric || 'Đánh giá theo chuẩn tiểu luận đại học: Bám sát đề bài, Lập luận logic, Bằng chứng tin cậy, Văn phong học thuật.'}
-
-NỘI DUNG BẢN NHÁP (${chunks.length > 1 ? `Phần ${i + 1}/${chunks.length}` : 'Toàn văn'}):
-${chunks[i]}`;
-
-            try {
-              const rawText = await callCloudflareWorkerAI(systemInstruction, userPrompt, 'json');
-              const parsedChunk = parseJsonFromAIResponse(rawText);
-              aiChunkResults.push(parsedChunk);
-              successCount++;
-            } catch (err) {}
-          }
-
-          if (successCount > 0) {
-            finalResult = mergeChunkResultsAndLocalAudit(aiChunkResults, localBaseline, state.originalDraft);
-            state.usedEngineLabel =
-              chunks.length > 1 ? `Worker AI (${chunks.length} phần toàn văn)` : 'Cloudflare Worker AI';
-          } else {
-            finalResult = localBaseline;
-            state.usedEngineLabel = 'Bộ phân tích Học thuật JS';
-          }
-        } else {
-          updateMagicProgressDOM(65, 'Đang quét toàn văn bằng Bộ phân tích Học thuật JS...');
-          await new Promise((r) => setTimeout(r, 500));
-          finalResult = localBaseline;
-          state.usedEngineLabel = 'Bộ phân tích Học thuật JS';
-        }
-
-        updateMagicProgressDOM(100, 'Hoàn tất 100%! Đang dựng bản đồ highlight...');
-        await new Promise((r) => setTimeout(r, 250));
-
-        state.analysisResult = finalResult;
-
-        const checks = {};
-        (finalResult.rubricBreakdown || []).forEach((_, idx) => {
-          checks[idx] = false;
-        });
-        state.rubricChecks = checks;
-
-        const flags = {};
-        (finalResult.verificationFlags || []).forEach((f, idx) => {
-          const key = f.id || `flag-${idx + 1}`;
-          flags[key] = { verified: false, sourceNote: '', searchHint: '' };
-        });
-        state.verifiedFlags = flags;
-
-        state.editedDraft = state.originalDraft;
-        state.editorViewMode = 'highlight';
-        state.toneFilter = 'all';
-        state.revisionHistory = [
-          {
-            id: `rev-${Date.now()}`,
-            timestamp: new Date().toLocaleTimeString('vi-VN'),
-            type: 'init',
-            action: `Khởi tạo & quét toàn văn (${state.usedEngineLabel})`,
-            detail: `Tìm thấy ${finalResult.verificationFlags.length} cờ nguồn tin & ${finalResult.toneRefinements.length} câu từ cần nâng cấp`,
-            wordCount: countWords(state.originalDraft),
-            snapshotText: state.originalDraft
-          }
-        ];
+        addRevisionLog(
+          'Khởi tạo bản quét toàn văn',
+          `${countWords(state.editedDraft)} từ • ${result.verificationFlags.length} cờ kiểm chứng • ${result.toneRefinements.length} gợi ý sửa từ`,
+          state.editedDraft
+        );
 
         state.isAnalyzing = false;
         state.currentStep = 1;
+        showToast('success', 'Đã quét xong toàn văn bài viết!');
         render();
-        showToast(
-          'success',
-          `Đã quét xong! Phát hiện ${finalResult.toneRefinements.length} cụm từ cần chỉnh & ${finalResult.verificationFlags.length} cờ nguồn.`
-        );
       } catch (err) {
         state.isAnalyzing = false;
-        state.magicProgress = 0;
+        showToast('error', 'Có sự cố khi phân tích, vui lòng thử lại!');
         render();
-        showToast('error', `Có lỗi xảy ra: ${err.message || 'Vui lòng thử lại.'}`);
       }
     }
 
     async function handleSearchGroundingByIndex(idx) {
-      if (!state.analysisResult || !state.analysisResult.verificationFlags) return;
-      const flag = state.analysisResult.verificationFlags[idx];
-      if (!flag) return;
+      const res = state.analysisResult;
+      if (!res || !res.verificationFlags || !res.verificationFlags[idx]) return;
+      const flag = res.verificationFlags[idx];
+      const key = flag.id || `flag-${idx + 1}`;
 
-      const flagKey = flag.id || `flag-${idx + 1}`;
-      state.searchingFlagId = flagKey;
+      state.searchingFlagId = key;
       render();
 
+      let hintText = '';
       try {
-        let hintText = '';
-
-        if (state.engineMode === 'hybrid' && (AI_WORKER_URL || '').trim()) {
-          const prompt = `Hãy kiểm chứng tính xác thực của tuyên bố/số liệu học thuật sau trong bối cảnh Việt Nam hoặc quốc tế. Trả lời ngắn gọn trong 3 gạch đầu dòng:
-1. Tuyên bố/số liệu này có dấu hiệu sai lệch hay bịa đặt không?
-2. Báo cáo, tổ chức hoặc nguồn dữ liệu uy tín thực tế nào liên quan đến chủ đề này?
-3. Từ khóa gợi ý để sinh viên tự tra cứu trên Google Scholar.
-
-Trích đoạn cần kiểm chứng: "${flag.excerpt}"`;
-
-          try {
-            hintText = await callCloudflareWorkerAI(
-              'Bạn là chuyên gia thẩm định trích dẫn học thuật.',
-              prompt,
-              'text'
-            );
-          } catch (e) {
-            hintText = '';
-          }
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 9000);
+        const response = await fetch(AI_WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            action: 'grounding',
+            excerpt: flag.excerpt,
+            topic: state.topic
+          })
+        });
+        clearTimeout(timer);
+        if (response.ok) {
+          const data = await response.json();
+          hintText = data.hint || data.result || '';
         }
+      } catch (e) {}
 
-        if (!hintText.trim()) {
-          const keywords = flag.excerpt
-            .replace(/[^\p{L}\p{N}\s%]/gu, ' ')
-            .split(/\s+/)
-            .filter((w) => w.length >= 3)
-            .slice(0, 8)
-            .join(' ');
-          const scholarUrl = `https://scholar.google.com/scholar?q=${encodeURIComponent(keywords)}`;
-
-          hintText = `• Cảnh báo kiểm chứng: Câu này chứa thông tin định lượng/tổ chức nhưng chưa có trích dẫn nguồn gốc chuẩn (Tác giả, Năm) hoặc DOI.\n• Hành động khuyến nghị: Đối chiếu trực tiếp trên cơ sở dữ liệu học thuật; nếu không tìm thấy báo cáo gốc trùng khớp số liệu, hãy lược bỏ con số này.\n• Từ khóa gợi ý tra cứu Google Scholar: "${keywords}"\n• Link tra cứu nhanh: ${scholarUrl}`;
-        }
-
-        if (!state.verifiedFlags[flagKey]) {
-          state.verifiedFlags[flagKey] = { verified: false, sourceNote: '', searchHint: '' };
-        }
-        state.verifiedFlags[flagKey].searchHint = hintText.trim();
-        showToast('info', 'Đã tạo gợi ý đối chiếu nguồn cho thẻ #' + (idx + 1));
-      } catch (err) {
-        showToast('error', 'Không thể tra cứu tự động lúc này.');
-      } finally {
-        state.searchingFlagId = null;
-        render();
+      if (!hintText) {
+        const keywords = flag.excerpt
+          .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+          .split(/\s+/)
+          .filter((w) => w.length > 3)
+          .slice(0, 6)
+          .join(' ');
+        hintText = `• Từ khóa tra cứu Google Scholar / Scopus: "${keywords}"\n• Lưu ý kiểm chứng: Đối chiếu năm công bố, tên tác giả và mẫu khảo sát thực tế. Nếu không tìm thấy nguồn gốc chính xác, hãy lược bỏ số liệu cụ thể và diễn đạt định tính.`;
       }
+
+      const cur = state.verifiedFlags[key] || { verified: false, sourceNote: '', searchHint: '' };
+      cur.searchHint = hintText;
+      state.verifiedFlags[key] = cur;
+      state.searchingFlagId = null;
+      render();
     }
 
     function handleApplyToneSuggestion(idx) {
-      if (!state.analysisResult || !state.analysisResult.toneRefinements) return;
-      const item = state.analysisResult.toneRefinements[idx];
-      if (!item) return;
+      const res = state.analysisResult;
+      if (!res || !res.toneRefinements || !res.toneRefinements[idx]) return;
+      const item = res.toneRefinements[idx];
 
-      const orig = item.originalPhrase || '';
-      const alt = item.academicAlternative || '';
+      if (item.applied) {
+        showToast('info', 'Cụm từ này đã được áp dụng và lưu vào lịch sử.');
+        return;
+      }
 
-      if (orig && state.editedDraft.includes(orig)) {
-        const regex = new RegExp(escapeRegExp(orig), 'g');
-        state.editedDraft = state.editedDraft.replace(regex, alt);
+      const regex = new RegExp(escapeRegExp(item.originalPhrase), 'i');
+      if (regex.test(state.editedDraft)) {
+        state.editedDraft = state.editedDraft.replace(regex, item.academicAlternative);
         item.applied = true;
-
-        state.revisionHistory.unshift({
-          id: `rev-${Date.now()}-${idx}`,
-          timestamp: new Date().toLocaleTimeString('vi-VN'),
-          type: 'apply',
-          action: `Áp dụng sửa thuật ngữ #${idx + 1}`,
-          detail: `“${orig}” → “${alt}”`,
-          wordCount: countWords(state.editedDraft),
-          snapshotText: state.editedDraft
-        });
-
+        addRevisionLog(
+          `Sửa thuật ngữ #${idx + 1}`,
+          `“${item.originalPhrase}” → “${item.academicAlternative}”`,
+          state.editedDraft
+        );
+        showToast('success', 'Đã áp dụng gợi ý và ghi vào lịch sử chỉnh sửa!');
         render();
-        showToast('success', `Đã áp dụng & lưu lịch sử: “${orig}” → “${alt}”`);
-      } else if (item.applied) {
-        showToast('info', 'Gợi ý này đã được áp dụng và tô xanh trên đoạn văn rồi!');
       } else {
-        copyTextToClipboard(alt, 'Không tìm thấy nguyên văn cụm từ (có thể bạn đã tự sửa) — đã chép gợi ý!');
+        item.applied = true;
+        showToast('info', 'Cụm từ gốc đã được chỉnh sửa trước đó trong bản thảo.');
+        render();
       }
     }
 
     function handleApplyAllToneSuggestions() {
-      if (!state.analysisResult || !state.analysisResult.toneRefinements) return;
-      const pendingItems = state.analysisResult.toneRefinements.filter(
-        (t) => !t.applied && state.editedDraft.includes(t.originalPhrase)
-      );
+      const res = state.analysisResult;
+      if (!res || !res.toneRefinements) return;
 
-      if (pendingItems.length === 0) {
-        showToast('info', 'Tất cả gợi ý thuật ngữ đều đã được áp dụng!');
-        return;
-      }
-
-      let countApplied = 0;
-      pendingItems.forEach((item) => {
-        if (state.editedDraft.includes(item.originalPhrase)) {
-          const regex = new RegExp(escapeRegExp(item.originalPhrase), 'g');
-          state.editedDraft = state.editedDraft.replace(regex, item.academicAlternative);
+      let count = 0;
+      res.toneRefinements.forEach((item) => {
+        if (!item.applied) {
+          const regex = new RegExp(escapeRegExp(item.originalPhrase), 'i');
+          if (regex.test(state.editedDraft)) {
+            state.editedDraft = state.editedDraft.replace(regex, item.academicAlternative);
+            count++;
+          }
           item.applied = true;
-          countApplied++;
         }
       });
 
-      if (countApplied > 0) {
-        state.revisionHistory.unshift({
-          id: `rev-${Date.now()}-all`,
-          timestamp: new Date().toLocaleTimeString('vi-VN'),
-          type: 'apply-all',
-          action: `Áp dụng hàng loạt ${countApplied} gợi ý học thuật`,
-          detail: pendingItems.map((p) => `“${p.originalPhrase}” → “${p.academicAlternative}”`).join(' | '),
-          wordCount: countWords(state.editedDraft),
-          snapshotText: state.editedDraft
-        });
-        render();
-        showToast('success', `Đã áp dụng ${countApplied} gợi ý, tô xanh vùng đã sửa và lưu vào lịch sử!`);
+      if (count > 0) {
+        addRevisionLog(
+          `Áp dụng hàng loạt ${count} gợi ý học thuật`,
+          'Nâng chuẩn văn phong khoa học toàn bài',
+          state.editedDraft
+        );
+        showToast('success', `Đã áp dụng ${count} gợi ý và cập nhật lịch sử!`);
+      } else {
+        showToast('info', 'Tất cả gợi ý đều đã được áp dụng.');
       }
-    }
-
-    function handleRestoreHistorySnapshot(revId) {
-      const target = state.revisionHistory.find((r) => r.id === revId);
-      if (!target || typeof target.snapshotText !== 'string') return;
-
-      state.editedDraft = target.snapshotText;
-
-      if (state.analysisResult && state.analysisResult.toneRefinements) {
-        state.analysisResult.toneRefinements.forEach((t) => {
-          t.applied =
-            !state.editedDraft.includes(t.originalPhrase) &&
-            state.editedDraft.includes(t.academicAlternative);
-        });
-      }
-
-      state.revisionHistory.unshift({
-        id: `rev-${Date.now()}-restore`,
-        timestamp: new Date().toLocaleTimeString('vi-VN'),
-        type: 'restore',
-        action: `Khôi phục phiên bản lúc ${target.timestamp}`,
-        detail: target.action,
-        wordCount: countWords(state.editedDraft),
-        snapshotText: state.editedDraft
-      });
-
       render();
-      showToast('info', `Đã khôi phục nội dung về mốc ${target.timestamp}!`);
-    }
-
-    function handleSaveRevisionSnapshot() {
-      const words = countWords(state.editedDraft);
-      state.revisionHistory.unshift({
-        id: `rev-${Date.now()}-manual`,
-        timestamp: new Date().toLocaleTimeString('vi-VN'),
-        type: 'manual',
-        action: `Sinh viên tự biên tập & lưu mốc (${words} từ)`,
-        detail: 'Chỉnh sửa thủ công trực tiếp trên trình soạn thảo',
-        wordCount: words,
-        snapshotText: state.editedDraft
-      });
-      render();
-      showToast('success', 'Đã lưu vết phiên bản chỉnh sửa vào Lịch sử Liêm chính!');
     }
 
     function buildHighlightedDraftHtml() {
       const text = state.editedDraft || '';
-      if (!text.trim()) {
-        return '<span class="text-slate-400 italic">Chưa có nội dung văn bản...</span>';
+      const res = state.analysisResult;
+      if (!res) {
+        return escapeHtml(text).replace(/\n/g, '<br/>');
       }
 
-      const tokens = [];
-      const res = state.analysisResult;
+      const spans = [];
 
-      if (res) {
-        (res.toneRefinements || []).forEach((t, idx) => {
-          if (t.applied && t.academicAlternative) {
-            tokens.push({
-              phrase: t.academicAlternative,
-              type: 'applied',
-              idx,
-              title: `Đã sửa từ: “${t.originalPhrase}”`
-            });
-          }
-          if (!t.applied && t.originalPhrase) {
-            tokens.push({
-              phrase: t.originalPhrase,
+      // 1. Các cụm từ gợi ý chưa sửa (vàng) & đã sửa (xanh ngọc)
+      (res.toneRefinements || []).forEach((item, idx) => {
+        if (!item.applied && item.originalPhrase) {
+          const pos = text.toLowerCase().indexOf(item.originalPhrase.toLowerCase());
+          if (pos !== -1) {
+            spans.push({
+              start: pos,
+              end: pos + item.originalPhrase.length,
               type: 'suggest',
               idx,
-              title: `Gợi ý sửa: → “${t.academicAlternative}” (Bấm để áp dụng ngay)`
+              tooltip: `Bấm để sửa thành: "${item.academicAlternative}"`
             });
           }
-        });
-
-        (res.verificationFlags || []).forEach((f, idx) => {
-          const key = f.id || `flag-${idx + 1}`;
-          const verified = !!(state.verifiedFlags[key] && state.verifiedFlags[key].verified);
-          if (f.excerpt) {
-            tokens.push({
-              phrase: f.excerpt,
-              type: verified ? 'flag-verified' : 'flag',
+        } else if (item.applied && item.academicAlternative) {
+          const pos = text.indexOf(item.academicAlternative);
+          if (pos !== -1) {
+            spans.push({
+              start: pos,
+              end: pos + item.academicAlternative.length,
+              type: 'applied',
               idx,
-              title: verified ? `Đã xác minh nguồn (Cờ #${idx + 1})` : `Cờ #${idx + 1}: ${f.flagReason}`
+              tooltip: `Đã sửa từ: "${item.originalPhrase}"`
             });
           }
-        });
-      }
+        }
+      });
 
-      tokens.sort((a, b) => b.phrase.length - a.phrase.length);
+      // 2. Các câu chứa số liệu/nguồn cần kiểm chứng (hồng)
+      (res.verificationFlags || []).forEach((flag, fIdx) => {
+        if (!flag.excerpt) return;
+        const pos = text.indexOf(flag.excerpt);
+        if (pos !== -1) {
+          const key = flag.id || `flag-${fIdx + 1}`;
+          const isVer = !!(state.verifiedFlags[key] && state.verifiedFlags[key].verified);
+          spans.push({
+            start: pos,
+            end: pos + flag.excerpt.length,
+            type: isVer ? 'flag-verified' : 'flag',
+            idx: fIdx,
+            tooltip: isVer
+              ? `Đã xác minh nguồn: ${state.verifiedFlags[key].sourceNote}`
+              : `Cờ #${fIdx + 1}: ${flag.flagReason}`
+          });
+        }
+      });
 
-      const ranges = [];
-      for (const tok of tokens) {
-        if (!tok.phrase || tok.phrase.length < 2) continue;
-        let searchFrom = 0;
-        while (searchFrom < text.length) {
-          const foundIdx = text.indexOf(tok.phrase, searchFrom);
-          if (foundIdx === -1) break;
-          const endIdx = foundIdx + tok.phrase.length;
-
-          const overlaps = ranges.some((r) => !(endIdx <= r.start || foundIdx >= r.end));
-          if (!overlaps) {
-            ranges.push({ start: foundIdx, end: endIdx, ...tok });
-          }
-          searchFrom = endIdx;
+      // Sắp xếp theo vị trí và loại bỏ chồng lấn ưu tiên highlight sửa từ
+      spans.sort((a, b) => a.start - b.start || (a.type === 'suggest' ? -1 : 1));
+      const cleanSpans = [];
+      let cursor = 0;
+      for (const sp of spans) {
+        if (sp.start >= cursor) {
+          cleanSpans.push(sp);
+          cursor = sp.end;
         }
       }
-
-      ranges.sort((a, b) => a.start - b.start);
 
       let html = '';
-      let cursor = 0;
-
-      for (const r of ranges) {
-        if (r.start > cursor) {
-          html += escapeHtml(text.slice(cursor, r.start));
+      let lastIdx = 0;
+      for (const sp of cleanSpans) {
+        if (sp.start > lastIdx) {
+          html += escapeHtml(text.slice(lastIdx, sp.start)).replace(/\n/g, '<br/>');
         }
-
-        const chunkText = escapeHtml(text.slice(r.start, r.end));
-        if (r.type === 'applied') {
-          html += `<mark class="hl-applied" title="${escapeHtml(r.title)}">✓ ${chunkText}</mark>`;
-        } else if (r.type === 'suggest') {
-          html += `<mark class="hl-suggest" onclick="handleApplyToneSuggestion(${r.idx})" title="${escapeHtml(r.title)}">${chunkText}</mark>`;
-        } else if (r.type === 'flag-verified') {
-          html += `<mark class="hl-flag-verified" title="${escapeHtml(r.title)}">${chunkText}</mark>`;
+        const segment = escapeHtml(text.slice(sp.start, sp.end)).replace(/\n/g, '<br/>');
+        if (sp.type === 'suggest') {
+          html += `<span onclick="handleApplyToneSuggestion(${sp.idx})" class="hl-suggest" title="${escapeHtml(sp.tooltip)}">${segment}</span>`;
+        } else if (sp.type === 'applied') {
+          html += `<span class="hl-applied" title="${escapeHtml(sp.tooltip)}">✓ ${segment}</span>`;
+        } else if (sp.type === 'flag-verified') {
+          html += `<span class="hl-flag-verified" title="${escapeHtml(sp.tooltip)}">${segment}</span>`;
         } else {
-          html += `<mark class="hl-flag" title="${escapeHtml(r.title)}">${chunkText}</mark>`;
+          html += `<span class="hl-flag" title="${escapeHtml(sp.tooltip)}">${segment}</span>`;
         }
-
-        cursor = r.end;
+        lastIdx = sp.end;
       }
 
-      if (cursor < text.length) {
-        html += escapeHtml(text.slice(cursor));
+      if (lastIdx < text.length) {
+        html += escapeHtml(text.slice(lastIdx)).replace(/\n/g, '<br/>');
       }
 
-      return html.replace(/\n/g, '<br/>');
+      return html;
     }
 
     function generateIntegrityReport() {
-      if (!state.analysisResult) return '';
       const stats = getProgressStats();
-      const dateStr = new Date().toLocaleDateString('vi-VN');
-
-      const flagLines = (state.analysisResult.verificationFlags || [])
-        .map((f, idx) => {
-          const key = f.id || `flag-${idx + 1}`;
-          const st = state.verifiedFlags[key] || {};
-          return `  ${idx + 1}. Trích đoạn: "${f.excerpt}"
-     - Trạng thái: ${st.verified ? '[ĐÃ XÁC MINH NGUỒN]' : '[CHƯA XÁC MINH]'}
-     - Nguồn đối chiếu sinh viên cung cấp: ${st.sourceNote || 'Chưa nhập nguồn'}`;
+      const flags = (state.analysisResult && state.analysisResult.verificationFlags) || [];
+      const flagLines = flags
+        .map((f, i) => {
+          const key = f.id || `flag-${i + 1}`;
+          const st = state.verifiedFlags[key];
+          return `  - Cờ #${i + 1}: "${f.excerpt}"\n    Trạng thái: ${st && st.verified ? `Đã xác minh (${st.sourceNote})` : 'Chưa bổ sung nguồn'}`;
         })
         .join('\n');
 
-      const logLines = [...state.revisionHistory]
+      const logLines = state.revisionHistory
+        .slice()
         .reverse()
-        .map((item) => `  - [${item.timestamp}] ${item.action}: ${item.detail || ''} (${item.wordCount} từ)`)
+        .map((h, i) => `  ${i + 1}. [${h.timestamp}] ${h.action}${h.detail ? ` — ${h.detail}` : ''}`)
         .join('\n');
 
-      return `====================================================================
-PHỤ LỤC MINH BẠCH SỬ DỤNG AI & KIỂM CHỨNG LIÊM CHÍNH HỌC THUẬT
-(Hệ thống ScholarVerify AI — Sản phẩm của nhóm 27 - USSH)
-====================================================================
-Sinh viên thực hiện: ${state.studentName} | MSSV: ${state.studentId}
-Ngày xuất báo cáo: ${dateStr}
-Đề bài: ${state.topic}
-
-1. TỔNG HỢP QUY TRÌNH KIỂM CHỨNG CHÉO 3 BƯỚC:
-- Bước 1 (Đối chiếu Rubric): Đã rà soát ${stats.rubricDone}/${stats.rubricTotal} tiêu chí đánh giá.
-- Bước 2 (Xác minh Bảng Cờ): Đã kiểm chứng nguồn cho ${stats.flagsDone}/${stats.flagsTotal} số liệu/luận cứ được gắn cờ.
-- Bước 3 (Nâng cấp Thuật ngữ & Biên tập): Đã áp dụng ${stats.toneApplied}/${stats.toneTotal} gợi ý chuẩn hóa văn phong.
-
-2. CHI TIẾT BẢNG CỜ XÁC MINH NGUỒN GỐC (BƯỚC 2):
-${flagLines || '  Không có cờ cảnh báo.'}
-
-3. NHẬT KÝ LƯU VẾT CHỈNH SỬA (AUDIT TRAIL):
-${logLines}
-
-4. BẢN THẢO HOÀN THIỆN CỦA SINH VIÊN:
---------------------------------------------------------------------
-${state.editedDraft}
---------------------------------------------------------------------
-Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác của số liệu, trích dẫn và nội dung học thuật cuối cùng.`;
+      return [
+        '====================================================================',
+        'PHỤ LỤC MINH BẠCH SỬ DỤNG AI & NHẬT KÝ TỰ BIÊN TẬP HỌC THUẬT',
+        'Hệ thống hỗ trợ: ScholarVerify.ai (Nhóm 27 - USSH)',
+        '====================================================================',
+        `Họ và tên sinh viên: ${state.studentName || 'Chưa nhập'}`,
+        `Mã số sinh viên (MSSV): ${state.studentId || 'Chưa nhập'}`,
+        `Đề bài tiểu luận: ${state.topic}`,
+        `Thống kê rà soát: Rubric (${stats.rubricDone}/${stats.rubricTotal}) | Nguồn kiểm chứng (${stats.flagsDone}/${stats.flagsTotal}) | Thuật ngữ đã tự sửa (${stats.toneApplied}/${stats.toneTotal})`,
+        '',
+        '--- 1. BẢN THẢO BÀI VIẾT SAU KHI SINH VIÊN TỰ BIÊN TẬP ---',
+        state.editedDraft,
+        '',
+        '--- 2. BẢNG ĐỐI SOÁT CÁC CỜ KIỂM CHỨNG NGUỒN GỐC ---',
+        flagLines || '  (Không có cờ kiểm chứng)',
+        '',
+        '--- 3. LỊCH SỬ LƯU VẾT CHỈNH SỬA THEO THỜI GIAN THỰC ---',
+        logLines || '  (Chưa có mốc lịch sử)'
+      ].join('\n');
     }
 
     function downloadIntegrityReportTxt() {
       const content = generateIntegrityReport();
-      if (!content) return;
       const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `PhuLuc_MinhBach_AI_${(state.studentId || 'SinhVien').replace(/\s+/g, '_')}.txt`;
+      a.download = `ScholarVerify_PhuLuc_${(state.studentId || 'USSH').replace(/\s+/g, '_')}.txt`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('success', 'Đã tải xuống tệp Phụ lục Minh bạch AI (.txt)!');
+      showToast('success', 'Đã tải xuống tệp Phụ lục Minh bạch (.TXT)!');
     }
 
     // =========================================================================
-    // 6. CÁC HÀM RENDER GIAO DIỆN KIỂU RICE.PLACE (SIDEBAR TRÁI + CỘT CHÍNH PHẢI)
+    // 8. CÁC HÀM HIỂN THỊ GIAO DIỆN (UI RENDERERS)
     // =========================================================================
-    function renderMiniCalendarWidget() {
-      const now = new Date();
-      const monthNames = [
-        'January', 'February', 'March', 'April', 'May', 'June',
-        'July', 'August', 'September', 'October', 'November', 'December'
-      ];
-      const year = now.getFullYear();
-      const month = now.getMonth();
-      const today = now.getDate();
-      const firstDay = new Date(year, month, 1).getDay();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-      let cellsHtml = '';
-      for (let i = 0; i < firstDay; i++) {
-        cellsHtml += `<span class="text-center py-0.5 text-transparent">.</span>`;
-      }
-      for (let d = 1; d <= daysInMonth; d++) {
-        const isToday = d === today;
-        cellsHtml += `
-          <span class="text-center py-0.5 rounded-xs text-[10px] font-extrabold ${
-            isToday
-              ? 'bg-[#7fa6cc] text-white border border-[#4a6b8c]'
-              : 'bg-white/85 text-[#466280] border border-[#dce8f5]'
-          }">${d}</span>
-        `;
-      }
-
-      return `
-        <div class="rice-box shrink-0 w-full sm:w-[215px]">
-          <div class="rice-box-header justify-center text-[11px]">
-            <span>${monthNames[month]} ${year}</span>
-          </div>
-          <div class="p-1.5 bg-[#f2f7fd]">
-            <div class="grid grid-cols-7 gap-0.5 text-center text-[9.5px] font-extrabold text-[#59738f] mb-1">
-              <span>S</span><span>M</span><span>T</span><span>W</span><span>Th</span><span>F</span><span>S</span>
-            </div>
-            <div class="grid grid-cols-7 gap-0.5">
-              ${cellsHtml}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
     function renderLeftNavigationSidebar() {
       const stats = getProgressStats();
       const hasResult = !!state.analysisResult;
@@ -2302,6 +2148,7 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
             <div class="rice-nav-group-title mb-1">Tool</div>
             <div>
               <button
+                id="nav-btn-step-0"
                 type="button"
                 onclick="state.activeTab = 'workspace'; state.currentStep = 0; render();"
                 class="rice-nav-item cursor-pointer ${state.activeTab === 'workspace' && state.currentStep === 0 ? 'active' : ''}"
@@ -2309,28 +2156,31 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                 <span>0. nhập bài & đề bài</span>
               </button>
               <button
+                id="nav-btn-step-1"
                 type="button"
                 ${!hasResult ? 'disabled' : ''}
                 onclick="state.activeTab = 'workspace'; state.currentStep = 1; render();"
                 class="rice-nav-item ${hasResult ? 'cursor-pointer' : ''} ${state.activeTab === 'workspace' && state.currentStep === 1 ? 'active' : ''}"
               >
-                <span class="truncate">1. soi rubric (${stats.rubricDone}/${stats.rubricTotal})</span>
+                <span id="nav-label-step-1" class="truncate">1. soi rubric (${stats.rubricDone}/${stats.rubricTotal})</span>
               </button>
               <button
+                id="nav-btn-step-2"
                 type="button"
                 ${!hasResult ? 'disabled' : ''}
                 onclick="state.activeTab = 'workspace'; state.currentStep = 2; render();"
                 class="rice-nav-item ${hasResult ? 'cursor-pointer' : ''} ${state.activeTab === 'workspace' && state.currentStep === 2 ? 'active' : ''}"
               >
-                <span class="truncate">2. bảng cờ (${stats.flagsDone}/${stats.flagsTotal})</span>
+                <span id="nav-label-step-2" class="truncate">2. bảng cờ (${stats.flagsDone}/${stats.flagsTotal})</span>
               </button>
               <button
+                id="nav-btn-step-3"
                 type="button"
                 ${!hasResult ? 'disabled' : ''}
                 onclick="state.activeTab = 'workspace'; state.currentStep = 3; render();"
                 class="rice-nav-item ${hasResult ? 'cursor-pointer' : ''} ${state.activeTab === 'workspace' && state.currentStep === 3 ? 'active' : ''}"
               >
-                <span class="truncate">3. highlight & sửa (${stats.toneApplied}/${stats.toneTotal})</span>
+                <span id="nav-label-step-3" class="truncate">3. highlight & sửa (${stats.toneApplied}/${stats.toneTotal})</span>
               </button>
             </div>
           </div>
@@ -2340,6 +2190,7 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
             <div class="rice-nav-group-title mb-1">on-site</div>
             <div>
               <button
+                id="nav-btn-prompts"
                 type="button"
                 onclick="state.activeTab = 'prompts'; render();"
                 class="rice-nav-item cursor-pointer ${state.activeTab === 'prompts' ? 'active' : ''}"
@@ -2347,6 +2198,7 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                 <span>bộ prompt chuẩn</span>
               </button>
               <button
+                id="nav-btn-info"
                 type="button"
                 onclick="state.activeTab = 'info'; render();"
                 class="rice-nav-item cursor-pointer ${state.activeTab === 'info' ? 'active' : ''}"
@@ -2382,19 +2234,18 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
           <div class="rice-box text-[11px]">
             <div class="rice-box-header justify-between">
               <span>♪ mp3 player ♪</span>
-              <span class="font-mono text-[9.5px] text-[#3b6998]">
+              <span id="rice-mp3-index" class="font-mono text-[9.5px] text-[#3b6998]">
                 ${state.mp3Tracks.length > 0 ? `${state.mp3CurrentIndex + 1}/${state.mp3Tracks.length}` : '0/0'}
               </span>
             </div>
             <div class="p-2 space-y-1.5 bg-[#f7fbff]">
-              <!-- Tên bài hát + Cột sóng âm thanh rung rinh -->
               <div class="px-1.5 py-1 bg-white border border-[#9cb5cf] flex items-center justify-between gap-1.5">
-                <div class="text-[10.5px] font-mono font-bold text-[#124375] truncate flex-1" title="${escapeHtml(getCurrentMp3Track().title)}">
+                <div id="rice-mp3-title" class="text-[10.5px] font-mono font-bold text-[#124375] truncate flex-1" title="${escapeHtml(getCurrentMp3Track().title)}">
                   ${state.mp3IsPlaying ? '▶' : '♪'} ${escapeHtml(getCurrentMp3Track().title)}
                 </div>
 
-                <!-- 10 cột sóng Equalizer -->
                 <div
+                  id="rice-mp3-eq"
                   class="flex items-end gap-[2px] h-4 shrink-0 px-0.5 ${state.mp3IsPlaying ? 'rice-eq-playing' : ''}"
                   aria-label="Audio visualizer"
                 >
@@ -2411,7 +2262,6 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                 </div>
               </div>
 
-              <!-- Thanh tiến trình thời gian -->
               <div class="space-y-0.5">
                 <input
                   id="rice-mp3-seek"
@@ -2428,9 +2278,9 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                 </div>
               </div>
 
-              <!-- Chỉ giữ 2 nút điều khiển: Pause/Play và Skip bài hát -->
               <div class="grid grid-cols-2 gap-1.5">
                 <button
+                  id="rice-mp3-play-btn"
                   type="button"
                   onclick="toggleMp3PlayPause()"
                   class="rice-btn rice-btn-primary py-1 text-[10.5px] cursor-pointer"
@@ -2446,207 +2296,279 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                   ⏭ Skip
                 </button>
               </div>
-            </div>
-          </div>
 
-          <!-- Thẻ Status kiểu rice.place -->
-          <div class="pt-0.5">
-            <div class="rice-box text-[11px]">
-              <div class="rice-box-header justify-center">
-                <span>☆ currently ☆</span>
-              </div>
-              <div class="p-2 space-y-1 text-[#466280] font-semibold">
-                <div><strong>status:</strong> <span class="text-emerald-700 font-extrabold">online 🟢</span></div>
-                <div><strong>engine:</strong> <span class="text-[#2c4157]">${escapeHtml(state.usedEngineLabel)}</span></div>
-                <div><strong>words:</strong> <span class="text-[#2c4157]">${countWords(state.editedDraft)} từ</span></div>
-              </div>
-            </div>
-          </div>
-        </aside>
-      `;
-    }
-
-    function renderWelcomeTopBanner() {
-      const stats = getProgressStats();
-      return `
-        <div class="flex flex-col sm:flex-row items-start justify-between gap-3 pb-3 border-b border-[#c5d8ec]">
-          <div class="flex items-start gap-3 flex-1 min-w-0">
-            <div class="flex flex-col items-center gap-1.5 shrink-0">
-              <div class="w-16 h-16 sm:w-20 sm:h-20 bg-white border border-[#7c99b8] p-1 shadow-xs">
-                <img
-                  src="images/cat.webp"
-                  alt="ScholarVerify Mascot"
-                  class="w-full h-full object-cover"
-                  onerror="if(!this.dataset.fallbackTried){ this.dataset.fallbackTried='1'; this.src='owl.jpg'; } else { this.style.display='none'; this.nextElementSibling.style.display='flex'; }"
+              <div class="flex items-center gap-1.5 px-1.5 py-1 bg-white border border-[#9cb5cf]">
+                <button
+                  id="rice-mp3-mute-btn"
+                  type="button"
+                  onclick="toggleMp3Mute()"
+                  class="text-[11px] leading-none cursor-pointer select-none"
+                  title="Bật / Tắt tiếng"
+                >
+                  ${state.mp3IsMuted || state.mp3Volume === 0 ? '🔇' : state.mp3Volume < 50 ? '🔉' : '🔊'}
+                </button>
+                <input
+                  id="rice-mp3-vol-slider"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="${state.mp3IsMuted ? 0 : state.mp3Volume}"
+                  oninput="setMp3Volume(this.value)"
+                  class="w-full h-1.5 accent-[#547da6] cursor-pointer"
+                  aria-label="Âm lượng MP3"
                 />
-                <div class="hidden w-full h-full bg-[#dceaf7] items-center justify-center text-2xl">
-                  🐱
-                </div>
-              </div>
-
-              <!-- Logo bo tròn nằm ngay dưới con mèo (thay ảnh bằng images/logo.png, logo.webp hoặc logo.jpg) -->
-              <div
-                class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-[#7c99b8] p-1 shadow-xs overflow-hidden flex items-center justify-center"
-                title="Đặt tệp logo.png / logo.webp / logo.jpg trong thư mục images/ để thay thế"
-              >
-                <img
-                  src="images/logo.png"
-                  alt="Logo Nhóm 27 USSH"
-                  class="w-full h-full rounded-full object-cover"
-                  onerror="
-                    const step = Number(this.dataset.step || 0);
-                    const fallbacks = ['images/logo.webp', 'images/logo.jpg', 'logo.jpg'];
-                    if (step < fallbacks.length) {
-                      this.dataset.step = String(step + 1);
-                      this.src = fallbacks[step];
-                    } else {
-                      this.style.display = 'none';
-                      this.nextElementSibling.style.display = 'flex';
-                    }
-                  "
-                />
-                <span class="hidden w-full h-full rounded-full bg-[#e6f1fc] items-center justify-center text-[10px] font-extrabold text-[#2c4157]">
-                  USSH
-                </span>
-              </div>
-            </div>
-
-            <div class="text-xs sm:text-[13px] leading-relaxed text-[#3d556e] space-y-1">
-              <p>
-                Chào mừng bạn đến với <strong class="text-[#24384d]">ScholarVerify.ai</strong> — góc bàn học phản biện & kiểm chứng học thuật của <strong class="text-[#24384d]">Nhóm 27 - USSH</strong>!
-              </p>
-              <p>
-                Hệ thống tự động chia đoạn để <strong>dò trọn vẹn mọi câu từ không chuẩn</strong> dù bài luận dài đến đâu, <strong class="text-[#24384d]">highlight trực quan</strong> chỗ có thể sửa / đã sửa và <strong class="text-[#24384d]">lưu ngay vào lịch sử</strong> mỗi khi bạn bấm áp dụng.
-              </p>
-              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
-                <span class="px-2 py-0.5 bg-[#e6f1fc] border border-[#9cb5cf] text-[11px] font-extrabold text-[#2c4157]">
-                  Rubric: ${stats.rubricDone}/${stats.rubricTotal}
-                </span>
-                <span class="px-2 py-0.5 bg-[#ffe4e6] border border-[#e11d48]/40 text-[11px] font-extrabold text-[#881337]">
-                  Cờ nguồn: ${stats.flagsDone}/${stats.flagsTotal}
-                </span>
-                <span class="px-2 py-0.5 bg-[#d1fae5] border border-[#059669]/40 text-[11px] font-extrabold text-[#065f46]">
-                  Đã sửa từ: ${stats.toneApplied}/${stats.toneTotal}
+                <span id="rice-mp3-vol-label" class="font-mono text-[9.5px] font-bold text-[#124375] w-7 text-right shrink-0">
+                  ${state.mp3IsMuted ? 0 : state.mp3Volume}%
                 </span>
               </div>
             </div>
           </div>
 
           ${renderMiniCalendarWidget()}
-        </div>
+        </aside>
+      `;
+    }
+
+    function updateSidebarAndWelcomeUI() {
+      const stats = getProgressStats();
+      const hasResult = !!state.analysisResult;
+      const wordCount = countWords(state.editedDraft);
+
+      const stepBtns = [
+        { id: 'nav-btn-step-0', active: state.activeTab === 'workspace' && state.currentStep === 0, enabled: true },
+        { id: 'nav-btn-step-1', active: state.activeTab === 'workspace' && state.currentStep === 1, enabled: hasResult },
+        { id: 'nav-btn-step-2', active: state.activeTab === 'workspace' && state.currentStep === 2, enabled: hasResult },
+        { id: 'nav-btn-step-3', active: state.activeTab === 'workspace' && state.currentStep === 3, enabled: hasResult },
+        { id: 'nav-btn-prompts', active: state.activeTab === 'prompts', enabled: true },
+        { id: 'nav-btn-info', active: state.activeTab === 'info', enabled: true }
+      ];
+
+      stepBtns.forEach((cfg) => {
+        const el = document.getElementById(cfg.id);
+        if (!el) return;
+        el.classList.toggle('active', cfg.active);
+        el.disabled = !cfg.enabled;
+        el.classList.toggle('cursor-pointer', cfg.enabled);
+      });
+
+      const lbl1 = document.getElementById('nav-label-step-1');
+      const lbl2 = document.getElementById('nav-label-step-2');
+      const lbl3 = document.getElementById('nav-label-step-3');
+      if (lbl1) lbl1.textContent = `1. soi rubric (${stats.rubricDone}/${stats.rubricTotal})`;
+      if (lbl2) lbl2.textContent = `2. bảng cờ (${stats.flagsDone}/${stats.flagsTotal})`;
+      if (lbl3) lbl3.textContent = `3. highlight & sửa (${stats.toneApplied}/${stats.toneTotal})`;
+
+      const wWords = document.getElementById('welcome-stat-words');
+      const wEdited = document.getElementById('welcome-stat-edited');
+      const wHistory = document.getElementById('welcome-stat-history');
+      if (wWords) wWords.textContent = `${wordCount} từ`;
+      if (wEdited) wEdited.textContent = `${stats.toneApplied}/${stats.toneTotal} từ`;
+      if (wHistory) wHistory.textContent = `${state.revisionHistory.length} mốc`;
+    }
+
+    function renderWelcomeTopBanner() {
+      const stats = getProgressStats();
+      const wordCount = countWords(state.editedDraft);
+
+      return `
+        <section class="flex flex-col sm:flex-row gap-3 items-stretch">
+          <!-- Khung lời chào đầu trang + ảnh cat.webp + logo bo tròn bên dưới -->
+          <div class="rice-box flex-1 p-3 flex gap-3 items-start">
+            <div class="flex flex-col items-center gap-2 shrink-0">
+              <div
+                class="w-16 h-16 sm:w-20 sm:h-20 bg-white border border-[#7c99b8] flex items-center justify-center overflow-hidden p-0.5 shadow-xs"
+                title="Đặt tệp cat.webp vào thư mục images/ để thay thế"
+              >
+                <img
+                  src="${escapeHtml(resolvedAssetUrls.cat)}"
+                  alt="Cat Mascot"
+                  class="w-full h-full object-cover ${resolvedAssetUrls.catFailed ? 'hidden' : ''}"
+                  onload="resolvedAssetUrls.cat = this.currentSrc || this.src; resolvedAssetUrls.catFailed = false;"
+                  onerror="
+                    const step = Number(this.dataset.step || 0);
+                    const fallbacks = ['images/cat.png', 'images/cat.jpg', 'owl.jpg'];
+                    if (step < fallbacks.length) {
+                      this.dataset.step = String(step + 1);
+                      this.src = fallbacks[step];
+                    } else {
+                      resolvedAssetUrls.catFailed = true;
+                      this.style.display='none';
+                      this.nextElementSibling.style.display='inline-flex';
+                    }
+                  "
+                />
+                <span class="${resolvedAssetUrls.catFailed ? 'inline-flex' : 'hidden'} text-2xl">🐱</span>
+              </div>
+
+              <div
+                class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-[#7c99b8] flex items-center justify-center overflow-hidden p-0.5 shadow-xs"
+                title="Đặt tệp logo.png / logo.webp / logo.jpg vào thư mục images/ để thay thế"
+              >
+                <img
+                  src="${escapeHtml(resolvedAssetUrls.logo)}"
+                  alt="USSH Logo"
+                  class="w-full h-full object-cover rounded-full ${resolvedAssetUrls.logoFailed ? 'hidden' : ''}"
+                  onload="resolvedAssetUrls.logo = this.currentSrc || this.src; resolvedAssetUrls.logoFailed = false;"
+                  onerror="
+                    const step = Number(this.dataset.step || 0);
+                    const fallbacks = ['images/logo.webp', 'images/logo.jpg', 'images/logo.gif'];
+                    if (step < fallbacks.length) {
+                      this.dataset.step = String(step + 1);
+                      this.src = fallbacks[step];
+                    } else {
+                      resolvedAssetUrls.logoFailed = true;
+                      this.style.display='none';
+                      this.nextElementSibling.style.display='inline-flex';
+                    }
+                  "
+                />
+                <span class="${resolvedAssetUrls.logoFailed ? 'inline-flex' : 'hidden'} text-[10px] font-extrabold text-[#124375] text-center leading-tight px-1">
+                  USSH<br/>N27
+                </span>
+              </div>
+            </div>
+
+            <div class="text-xs leading-relaxed text-[#124375] space-y-1.5 flex-1">
+              <p>
+                hello and welcome to <u><strong>ScholarVerify.ai</strong></u>! Đây là không gian phản biện &amp; kiểm chứng liêm chính học thuật được phát triển bởi <strong>Nhóm 27 — USSH</strong> (lớp <em>HK261 INF1150 10 Ứng dụng AI</em>, GVHD: TS. Đào Minh Quân).
+              </p>
+              <p>
+                Hệ thống hỗ trợ rà soát <b>toàn văn bài luận dài</b>, đối chiếu tiêu chí <u>Rubric</u>, gắn cờ số liệu nghi vấn thiếu trích dẫn và <i>tô sáng trực quan (highlight)</i> từng cụm từ cần nâng cấp sang văn phong khoa học chuẩn mực.
+              </p>
+              <div class="pt-1 flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-bold text-[#4e7399]">
+                  ✦ tự biên tập &amp; lưu vết minh bạch theo thời gian thực ✦
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hộp trạng thái ☆ currently ☆ bên phải banner -->
+          <div class="rice-box w-full sm:w-[225px] shrink-0 flex flex-col justify-between">
+            <div class="rice-box-header justify-center">
+              <span>☆ currently ☆</span>
+            </div>
+            <div class="p-2.5 text-[11px] space-y-1.5 text-[#124375] flex-1">
+              <div class="flex items-center justify-between border-b border-dashed border-[#c5daee] pb-1">
+                <span class="font-extrabold bg-[#dce8f5] px-1">status:</span>
+                <span class="font-bold inline-flex items-center gap-1">
+                  <span>online</span>
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                </span>
+              </div>
+              <div class="flex items-center justify-between border-b border-dashed border-[#c5daee] pb-1">
+                <span class="font-extrabold bg-[#dce8f5] px-1">words:</span>
+                <span id="welcome-stat-words" class="font-mono font-bold">${wordCount} từ</span>
+              </div>
+              <div class="flex items-center justify-between border-b border-dashed border-[#c5daee] pb-1">
+                <span class="font-extrabold bg-[#dce8f5] px-1">edited:</span>
+                <span id="welcome-stat-edited" class="font-mono font-bold">${stats.toneApplied}/${stats.toneTotal} từ</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold bg-[#dce8f5] px-1">history:</span>
+                <span id="welcome-stat-history" class="font-mono font-bold">${state.revisionHistory.length} mốc</span>
+              </div>
+            </div>
+          </div>
+        </section>
       `;
     }
 
     function renderStep0() {
-      const words = countWords(state.originalDraft);
-      const chunksCount = splitLongDraftIntoChunks(state.originalDraft, 480).length;
+      const wordCount = countWords(state.editedDraft);
+      const chunkCount = splitDraftIntoChunks(state.editedDraft, 2400).length;
 
       return `
         <div class="space-y-3">
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
-            <!-- Hộp Đề bài & Rubric (mở rộng bằng 1/2 chiều ngang, bằng đúng hộp Bản nháp) -->
-            <div class="md:col-span-6 rice-box flex flex-col justify-between">
+            <!-- CỘT 1 (50%): ĐỀ BÀI & RUBRIC CHẤM ĐIỂM -->
+            <div class="md:col-span-6 rice-box flex flex-col">
               <div class="rice-box-header">
-                <span>1. Đề bài & Tiêu chí Rubric</span>
-                <button
-                  type="button"
-                  onclick="handleLoadSample()"
-                  class="rice-btn px-2 py-0.5 text-[11px] cursor-pointer"
-                >
-                  Nạp bài mẫu
-                </button>
+                <span>1. Đề bài &amp; Tiêu chí Rubric</span>
+                <span class="text-[10px] font-bold text-[#4e7399]">đối chiếu phạm vi</span>
               </div>
-              <div class="p-3 space-y-2.5 flex-1 flex flex-col">
+              <div class="p-3 flex-1 flex flex-col gap-2.5">
                 <div class="flex-1 flex flex-col">
-                  <label class="block text-[11px] font-extrabold text-[#466280] mb-1">
+                  <label class="block text-[11px] font-extrabold text-[#124375] mb-1">
                     Đề bài / Mục tiêu tiểu luận:
                   </label>
                   <textarea
-                    rows="4"
                     oninput="state.topic = this.value"
-                    placeholder="Nhập đề bài tiểu luận hoặc mục tiêu báo cáo..."
-                    class="rice-input w-full flex-1 min-h-[95px] p-2.5 text-xs sm:text-[13px] font-semibold leading-relaxed"
+                    placeholder="Nhập đề bài hoặc câu hỏi nghiên cứu của bạn..."
+                    class="rice-input w-full flex-1 min-h-[95px] p-2 text-xs font-semibold leading-relaxed"
                   >${escapeHtml(state.topic)}</textarea>
                 </div>
 
                 <div class="flex-[2] flex flex-col">
-                  <label class="block text-[11px] font-extrabold text-[#466280] mb-1">
-                    Rubric chấm điểm (nếu có):
+                  <label class="block text-[11px] font-extrabold text-[#124375] mb-1">
+                    Rubric chấm điểm (tiêu chí &amp; trọng số):
                   </label>
                   <textarea
-                    rows="8"
                     oninput="state.rubric = this.value"
-                    placeholder="Dán các tiêu chí Rubric của giảng viên..."
-                    class="rice-input w-full flex-1 min-h-[175px] p-2.5 text-xs sm:text-[13px] font-semibold leading-relaxed"
+                    placeholder="Dán các tiêu chí chấm điểm của giảng viên vào đây..."
+                    class="rice-input w-full flex-1 min-h-[175px] p-2 text-xs font-semibold leading-relaxed"
                   >${escapeHtml(state.rubric)}</textarea>
                 </div>
               </div>
             </div>
 
-            <!-- Hộp Bản nháp bài luận dài (bằng 1/2 chiều ngang, cân đối với hộp 1) -->
+            <!-- CỘT 2 (50%): BẢN NHÁP BÀI VIẾT CỦA SINH VIÊN -->
             <div class="md:col-span-6 rice-box flex flex-col relative overflow-hidden">
-              ${state.isAnalyzing ? `<div class="sky-scan-beam"></div>` : ''}
-
+              ${state.isAnalyzing ? '<div class="sky-scan-beam"></div>' : ''}
               <div class="rice-box-header">
                 <span>2. Bản nháp bài viết của sinh viên</span>
-                <span id="draft-word-count" class="px-2 py-0.5 bg-white border border-[#9cb5cf] text-[11px] font-extrabold">
-                  ${words} từ (${chunksCount} phần)
+                <span id="step0-word-badge" class="font-mono text-[10.5px]">
+                  ${wordCount} từ • ${chunkCount} đoạn quét
                 </span>
               </div>
 
-              <div class="p-3 flex-1 flex flex-col space-y-2.5">
+              <div class="p-3 flex-1 flex flex-col gap-2.5">
+                <textarea
+                  oninput="
+                    state.editedDraft = this.value;
+                    const wb = document.getElementById('step0-word-badge');
+                    if (wb) wb.textContent = countWords(this.value) + ' từ • ' + splitDraftIntoChunks(this.value, 2400).length + ' đoạn quét';
+                    const ww = document.getElementById('welcome-stat-words');
+                    if (ww) ww.textContent = countWords(this.value) + ' từ';
+                  "
+                  placeholder="Dán toàn bộ bản nháp bài luận của bạn vào đây (hỗ trợ bài dài nhiều trang)..."
+                  class="rice-input w-full flex-1 min-h-[260px] p-2.5 text-xs font-semibold leading-relaxed"
+                >${escapeHtml(state.editedDraft)}</textarea>
+
                 ${
                   state.isAnalyzing
                     ? `
-                    <div class="p-2.5 bg-[#e6f1fc] border border-[#6e8baa] space-y-1">
-                      <div class="flex items-center justify-between text-[11px] font-extrabold text-[#24384d]">
-                        <span id="magic-stage-text">${escapeHtml(state.magicStageText)}</span>
-                        <span id="magic-progress-pct">${Math.round(state.magicProgress)}%</span>
+                    <div class="p-2 bg-[#eef6fd] border border-[#9cb5cf] space-y-1">
+                      <div class="flex items-center justify-between text-[11px] font-extrabold text-[#124375]">
+                        <span id="scan-stage-text">${escapeHtml(state.magicStageText)}</span>
+                        <span>${state.magicProgress}%</span>
                       </div>
-                      <div class="w-full h-2.5 bg-white border border-[#6e8baa] overflow-hidden">
-                        <div
-                          id="magic-progress-bar"
-                          class="h-full bg-[#547da6] transition-all duration-200"
-                          style="width: ${Math.round(state.magicProgress)}%;"
-                        ></div>
+                      <div class="w-full h-2 bg-white border border-[#9cb5cf] overflow-hidden">
+                        <div id="scan-progress-bar" class="h-full bg-[#547da6] transition-all duration-300" style="width: ${state.magicProgress}%"></div>
                       </div>
                     </div>
                   `
                     : ''
                 }
 
-                <textarea
-                  ${state.isAnalyzing ? 'readonly' : ''}
-                  oninput="
-                    state.originalDraft = this.value;
-                    const wc = document.getElementById('draft-word-count');
-                    if(wc) {
-                      const w = countWords(this.value);
-                      const c = splitLongDraftIntoChunks(this.value, 480).length;
-                      wc.textContent = w + ' từ (' + c + ' phần)';
-                    }
-                  "
-                  placeholder="Dán nội dung bản nháp tiểu luận hoặc báo cáo của bạn vào đây (dù dài hàng nghìn chữ hệ thống vẫn chia phần dò trọn vẹn)..."
-                  class="rice-input w-full flex-1 min-h-[275px] p-2.5 text-xs sm:text-[13px] font-semibold leading-relaxed"
-                >${escapeHtml(state.originalDraft)}</textarea>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                <!-- Hàng điều khiển 2 cột bằng nhau (mỗi nút chiếm đúng 1/2 chiều ngang ô 2) -->
+                <div class="grid grid-cols-2 gap-2 pt-0.5">
                   <select
                     onchange="state.engineMode = this.value"
-                    class="rice-input w-full px-2 py-1.5 text-xs font-bold cursor-pointer truncate"
+                    aria-label="Chọn chế độ Worker AI"
+                    class="rice-input w-full px-2 py-2 text-xs font-extrabold text-[#124375] cursor-pointer"
                   >
-                    <option value="hybrid" ${state.engineMode === 'hybrid' ? 'selected' : ''}>Quét sâu Toàn văn (Worker AI + Từ điển)</option>
-                    <option value="offline" ${state.engineMode === 'offline' ? 'selected' : ''}>Nhanh tức thì (Từ điển Học thuật JS)</option>
+                    <option value="hybrid" ${state.engineMode === 'hybrid' ? 'selected' : ''}>WorkerAI + Từ điển (Khuyên dùng)</option>
+                    <option value="local" ${state.engineMode === 'local' ? 'selected' : ''}>Bộ lọc Học thuật Sâu (Nhanh)</option>
                   </select>
 
                   <button
                     type="button"
                     ${state.isAnalyzing ? 'disabled' : ''}
-                    onclick="runAcademicDiagnosis()"
-                    class="rice-btn rice-btn-primary w-full px-2.5 py-1.5 text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                    onclick="handleRunFullAudit()"
+                    class="rice-btn rice-btn-primary w-full py-2 px-2.5 text-xs cursor-pointer"
                   >
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
-                    <span class="truncate">${state.isAnalyzing ? 'Đang dò từng câu từ...' : 'Dò Lỗi Toàn Văn & Highlight'}</span>
+                    ${state.isAnalyzing ? '⏳ Đang quét toàn văn...' : '🔍 Dò Lỗi Toàn Văn'}
                   </button>
                 </div>
               </div>
@@ -2659,9 +2581,10 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
               <span class="text-[10px] font-bold text-[#59738f] mb-1">integrity badge</span>
               <div class="w-20 h-20 bg-white border border-[#7c99b8] flex items-center justify-center overflow-hidden p-1 shadow-xs">
                 <img
-                  src="images/talk.webp"
+                  src="${escapeHtml(resolvedAssetUrls.talk)}"
                   alt="Integrity Mascot"
-                  class="w-full h-full object-cover"
+                  class="w-full h-full object-cover ${resolvedAssetUrls.talkFailed ? 'hidden' : ''}"
+                  onload="resolvedAssetUrls.talk = this.currentSrc || this.src; resolvedAssetUrls.talkFailed = false;"
                   onerror="
                     const step = Number(this.dataset.step || 0);
                     const fallbacks = ['images/talk.png', 'images/talk.jpg', 'images/talk.gif'];
@@ -2669,12 +2592,13 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                       this.dataset.step = String(step + 1);
                       this.src = fallbacks[step];
                     } else {
+                      resolvedAssetUrls.talkFailed = true;
                       this.style.display='none';
                       this.nextElementSibling.style.display='inline-flex';
                     }
                   "
                 />
-                <span class="hidden text-xs font-extrabold text-[#354b63]">💬 talk</span>
+                <span class="${resolvedAssetUrls.talkFailed ? 'inline-flex' : 'hidden'} text-xs font-extrabold text-[#354b63]">💬 talk</span>
               </div>
             </div>
 
@@ -2962,7 +2886,6 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
       return `
         <div class="space-y-3">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-            <!-- CỘT TRÁI: DANH SÁCH CÂU TỪ SAI LỆCH + LỊCH SỬ LƯU VẾT TỨC THÌ -->
             <div class="lg:col-span-5 space-y-3">
               <div class="rice-box">
                 <div class="rice-box-header">
@@ -3054,7 +2977,7 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                                   </button>
                                   <button
                                     type="button"
-                                    onclick="copyTextToClipboard(${JSON.stringify(item.academicAlternative)}, 'Đã chép cụm từ thay thế!')"
+                                    onclick='copyTextToClipboard(${JSON.stringify(item.academicAlternative)}, "Đã chép cụm từ thay thế!")'
                                     class="rice-btn px-2 py-1 text-[10px] cursor-pointer"
                                   >
                                     Chép
@@ -3069,7 +2992,6 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                 </div>
               </div>
 
-              <!-- HỘP LỊCH SỬ LƯU VẾT TỨC THÌ -->
               <div class="rice-box">
                 <div class="rice-box-header">
                   <span>updates / lịch sử sửa (${state.revisionHistory.length})</span>
@@ -3108,7 +3030,6 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
               </div>
             </div>
 
-            <!-- CỘT PHẢI: KHUNG ĐOẠN VĂN HIGHLIGHT TRỰC QUAN + TRÌNH SOẠN THẢO -->
             <div class="lg:col-span-7 space-y-3">
               <div class="rice-box">
                 <div class="rice-box-header">
@@ -3149,7 +3070,6 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                     </button>
                   </div>
 
-                  <!-- Chú thích màu sắc Highlight -->
                   <div class="flex flex-wrap items-center gap-1.5 text-[10.5px] font-extrabold">
                     <span class="px-2 py-0.5 bg-[#fef3c7] border-b-2 border-[#d97706] text-[#78350f]">
                       Vàng: Có thể sửa (Bấm để áp dụng)
@@ -3180,7 +3100,6 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
                 </div>
               </div>
 
-              <!-- XUẤT PHỤ LỤC MINH BẠCH -->
               <div class="rice-box">
                 <div class="rice-box-header">
                   <span>Xuất Phụ lục Minh bạch Sử dụng AI & Lịch sử Chỉnh sửa</span>
@@ -3411,6 +3330,47 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
       const container = document.getElementById('rice-app-container');
       if (!container) return;
 
+      if (!shellInitialized) {
+        const marqueeBadges = [
+          '☁️ scholarverify.ai',
+          '🎓 nhóm 27 - ussh',
+          '🔍 quét toàn văn không giới hạn',
+          '🖊️ highlight trực quan',
+          '📜 nhật ký liêm chính',
+          '🛡️ chống ảo giác số liệu',
+          '💙 human-in-the-loop',
+          '🐱 inf1150 10'
+        ];
+        const marqueeHtml = [...marqueeBadges, ...marqueeBadges]
+          .map((b) => `<span class="rice-blinkie shrink-0">${b}</span>`)
+          .join('');
+
+        container.innerHTML = `
+          <div class="rice-pinstripe-bar w-full"></div>
+
+          <div class="flex flex-col lg:flex-row">
+            ${renderLeftNavigationSidebar()}
+
+            <main class="flex-1 p-3 sm:p-4 space-y-3 bg-white min-w-0">
+              <div id="rice-welcome-mount">${renderWelcomeTopBanner()}</div>
+              <div id="rice-workspace-mount"></div>
+            </main>
+          </div>
+
+          <div class="rice-pinstripe-bar w-full"></div>
+
+          <div class="rice-marquee-wrap">
+            <div class="rice-marquee-track">
+              ${marqueeHtml}
+            </div>
+          </div>
+        `;
+        shellInitialized = true;
+      }
+
+      updateSidebarAndWelcomeUI();
+      updateMp3PlayerUI();
+
       let rightBodyHtml = '';
       if (state.activeTab === 'workspace') {
         if (state.currentStep === 0) rightBodyHtml = renderStep0();
@@ -3423,108 +3383,20 @@ Cam kết: Sinh viên chịu trách nhiệm hoàn toàn về tính chính xác c
         rightBodyHtml = renderInfoTab();
       }
 
-      const marqueeBadges = [
-        '☁️ scholarverify.ai',
-        '🎓 nhóm 27 - ussh',
-        '🔍 quét toàn văn không giới hạn',
-        '🖊️ highlight trực quan',
-        '📜 nhật ký liêm chính',
-        '🛡️ chống ảo giác số liệu',
-        '💙 human-in-the-loop',
-        '🐱 inf1150 10'
-      ];
-      const marqueeHtml = [...marqueeBadges, ...marqueeBadges]
-        .map((b) => `<span class="rice-blinkie shrink-0">${b}</span>`)
-        .join('');
-
-      container.innerHTML = `
-        <div class="rice-pinstripe-bar w-full"></div>
-
-        <div class="flex flex-col lg:flex-row">
-          ${renderLeftNavigationSidebar()}
-
-          <main class="flex-1 p-3 sm:p-4 space-y-3 bg-white min-w-0">
-            ${renderWelcomeTopBanner()}
-            ${rightBodyHtml}
-          </main>
-        </div>
-
-        <div class="rice-pinstripe-bar w-full"></div>
-
-        <!-- Dải chạy ngang (.mutuals / .marquee) giống hệt r i c e.html -->
-        <div class="rice-marquee-wrap">
-          <div class="rice-marquee-track">
-            ${marqueeHtml}
-          </div>
-        </div>
-      `;
+      const workspaceMount = document.getElementById('rice-workspace-mount');
+      if (workspaceMount) {
+        workspaceMount.innerHTML = rightBodyHtml;
+      }
 
       if (window.lucide) window.lucide.createIcons();
     }
 
     // =========================================================================
-    // 7. KHỞI TẠO ỨNG DỤNG & TỰ ĐỘNG NẠP ẢNH TĨNH TỪ THƯ MỤC IMAGES/
+    // 9. KHỞI TẠO HỆ THỐNG KHI TẢI TRANG
     // =========================================================================
-    function probeFirstAvailableImage(candidates, onSuccess) {
-      let idx = 0;
-      function tryNext() {
-        if (idx >= candidates.length) return;
-        const path = candidates[idx++];
-        const img = new Image();
-        img.onload = function () {
-          onSuccess(path);
-        };
-        img.onerror = tryNext;
-        img.src = path;
-      }
-      tryNext();
-    }
-
-    function applyFolderImagesIfAvailable() {
-      probeFirstAvailableImage(
-        ['images/bg.jpg', 'images/bg.png', 'images/bg.webp', 'images/bg.gif'],
-        (foundPath) => {
-          document.documentElement.style.setProperty('--folder-body-bg', `url("${foundPath}")`);
-          document.body.classList.add('has-folder-bg');
-        }
-      );
-
-      probeFirstAvailableImage(
-        ['images/nav-bg.jpg', 'images/nav-bg.png', 'images/nav-bg.webp', 'images/nav-bg.gif'],
-        (foundPath) => {
-          document.documentElement.style.setProperty('--nav-header-custom-bg', `url("${foundPath}")`);
-        }
-      );
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      const audioEl = document.createElement('audio');
-      audioEl.id = 'rice-audio-player';
-      audioEl.preload = 'metadata';
-
-      audioEl.addEventListener('loadedmetadata', () => {
-        state.mp3Duration = formatAudioTime(audioEl.duration);
-        const durEl = document.getElementById('rice-mp3-dur');
-        if (durEl) durEl.textContent = state.mp3Duration;
-      });
-
-      audioEl.addEventListener('timeupdate', () => {
-        if (!isFinite(audioEl.duration) || audioEl.duration <= 0) return;
-        state.mp3Progress = (audioEl.currentTime / audioEl.duration) * 100;
-        state.mp3CurrentTime = formatAudioTime(audioEl.currentTime);
-        const seekEl = document.getElementById('rice-mp3-seek');
-        const curEl = document.getElementById('rice-mp3-cur');
-        if (seekEl) seekEl.value = Math.round(state.mp3Progress);
-        if (curEl) curEl.textContent = state.mp3CurrentTime;
-      });
-
-      audioEl.addEventListener('ended', () => {
-        skipToNextMp3Track(true);
-      });
-
-      document.body.appendChild(audioEl);
-
-      applyFolderImagesIfAvailable();
+    window.addEventListener('DOMContentLoaded', () => {
+      applyFolderStaticAssets();
+      initHiddenAudioElement();
       discoverFolderMp3Playlist();
       render();
     });
