@@ -38,6 +38,186 @@
     html, body {
       max-width: 100%;
       overflow-x: hidden;
+      cursor: url('https://rice.place/image/arrow.gif'), auto;
+    }
+
+    /* =====================================================================
+       THANH CUỘN CỔ ĐIỂN WEB 1.0 / WINDOWS 98, CON TRỎ PIXEL & LIÊN KẾT (STYLES.CSS)
+       ===================================================================== */
+    ::-webkit-scrollbar {
+      width: 12px;
+      height: 16px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFElEQVQIW2M4fPz0////GYAYyAIASnoKpV3w4kgAAAAASUVORK5CYII=");
+      image-rendering: pixelated;
+      -webkit-filter: grayscale(100%);
+      -moz-filter: grayscale(100%);
+      -ms-filter: grayscale(100%);
+      -o-filter: grayscale(100%);
+      filter: grayscale(100%);
+    }
+
+    ::-webkit-scrollbar-track:active {
+      background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVQIW2No6+pjgAAgCwAWogM9VKrgGQAAAABJRU5ErkJggg==");
+      -webkit-filter: grayscale(100%);
+      -moz-filter: grayscale(100%);
+      -ms-filter: grayscale(100%);
+      -o-filter: grayscale(100%);
+      filter: grayscale(100%);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      border-top: 1px solid #cccccc;
+      border-left: 1px solid #cccccc;
+      border-right: 1px solid black;
+      border-bottom: 1px solid black;
+      box-shadow: inset 1px 1px 0 0 white, inset -1px -1px 0 0 #868a8e;
+      width: 12px;
+      height: 16px;
+      background-color: #cccccc;
+      z-index: 1;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: #d8dee6;
+    }
+
+    ::-webkit-scrollbar-corner {
+      background-color: #cccccc;
+    }
+
+    ::-webkit-resizer {
+      width: 12px;
+      height: 16px;
+      background-color: #cccccc;
+      background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAN0lEQVR4Ae3MgQUAMBRDwU5fFF05lb/CARTBw2Ulof0DxPtcwp3hNuEYnjbcEW4TjuFpwx3h9gMWGgZ2Y/PT2gAAAABJRU5ErkJggg==");
+      background-position: bottom right;
+      background-repeat: no-repeat;
+      image-rendering: pixelated;
+    }
+
+    ::-webkit-scrollbar-button {
+      border-top: 1px solid #cccccc;
+      border-left: 1px solid #cccccc;
+      border-right: 1px solid black;
+      border-bottom: 1px solid black;
+      box-shadow: inset 1px 1px 0 0 white, inset -1px -1px 0 0 #868a8e;
+      display: block;
+      width: 12px;
+      height: 16px;
+      background-color: #cccccc;
+      image-rendering: pixelated;
+      background-repeat: no-repeat;
+      background-position: center center;
+    }
+
+    ::-webkit-scrollbar-button:active,
+    .scroll::-webkit-scrollbar-button:active {
+      background-position: 2px 2px;
+      border-top: 1px solid #868a8e;
+      border-left: 1px solid #868a8e;
+      border-bottom: 1px solid #868a8e;
+      border-right: 1px solid #868a8e;
+      box-shadow: none;
+    }
+
+    ::-webkit-scrollbar-button:horizontal:decrement,
+    .scroll::-webkit-scrollbar-button:horizontal:decrement {
+      background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAQAAAD8fJRsAAAAHklEQVQY02NgoBT8xyX8H5fwf1zCpOjAYwceV1EEAAO2D/HsQ4vsAAAAAElFTkSuQmCC");
+    }
+
+    ::-webkit-scrollbar-button:horizontal:increment {
+      background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAQAAAD8fJRsAAAAHUlEQVQY02NgIB/8xy3xH7fEf9wS/0nUQZqrKAYAK44P8ZRmzLQAAAAASUVORK5CYII=");
+    }
+
+    ::-webkit-scrollbar-button:vertical:decrement {
+      background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAGklEQVR4AWMYxuA/SYphmETFhDX9x4mHGQAAcL4P8dQiMq8AAAAASUVORK5CYII=");
+    }
+
+    ::-webkit-scrollbar-button:vertical:increment {
+      background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAQAAAD8fJRsAAAAF0lEQVQY02NgoBf4jwJxSOHQhcNAOgMAWWAP8Rv2U3UAAAAASUVORK5CYII=");
+    }
+
+    ::-webkit-scrollbar-button:horizontal:increment:start,
+    .scroll::-webkit-scrollbar-button:horizontal:increment:start,
+    ::-webkit-scrollbar-button:horizontal:decrement:end,
+    .scroll::-webkit-scrollbar-button:horizontal:decrement:end,
+    ::-webkit-scrollbar-button:vertical:increment:start,
+    ::-webkit-scrollbar-button:vertical:decrement:end {
+      display: none;
+    }
+
+    /* Hiệu ứng liên kết & con trỏ pixel đặc trưng */
+    a:link {
+      text-decoration: underline;
+      color: #124375;
+      cursor: url('https://rice.place/image/arrow.gif'), auto;
+      text-shadow: -1px -1px 0 #ffffff, 1px -1px 0 #ffffff, -1px 1px 0 #ffffff, 1px 1px 0 #ffffff;
+      transition: 0.3s;
+      z-index: 1;
+    }
+
+    a:visited {
+      text-decoration: none;
+      color: #124375;
+      z-index: 1;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      font-style: normal;
+      color: #124375;
+      text-shadow: -1px -1px 0 #b2c8df, 1px -1px 0 #b2c8df, -1px 1px 0 #b2c8df, 1px 1px 0 #b2c8df;
+      cursor: url("https://rice.place/image/link.gif"), auto;
+      z-index: 1;
+    }
+
+    a:active {
+      text-decoration: none;
+      color: #124375;
+      z-index: 1;
+    }
+
+    /* Giữ dáng nút bấm cho thẻ <a> dùng class menu/nút */
+    a.rice-nav-item:link,
+    a.rice-nav-item:visited,
+    a.rice-nav-item:hover,
+    a.rice-btn:link,
+    a.rice-btn:visited,
+    a.rice-btn:hover {
+      text-decoration: none;
+      font-weight: 800;
+    }
+
+    .hovered,
+    .cursorpoint,
+    .cursor-pointer,
+    button:not(:disabled),
+    select:not(:disabled),
+    input[type="checkbox"]:not(:disabled),
+    input[type="range"]:not(:disabled),
+    .rice-nav-item:not(:disabled),
+    .rice-btn:not(:disabled),
+    .hl-suggest {
+      cursor: url("https://rice.place/image/link.gif"), auto !important;
+      z-index: 1;
+    }
+
+    textarea,
+    input[type="text"] {
+      cursor: text;
+    }
+
+    ::selection {
+      color: #B0C5A4;
+      background: transparent;
+    }
+
+    ::-moz-selection {
+      color: #B0C5A4;
+      background: transparent;
     }
 
     /* =====================================================================
@@ -98,14 +278,23 @@
       box-shadow: 0 6px 24px rgba(53, 75, 99, 0.14);
     }
 
-    /* 3. Texture thanh ngăn cách sọc xanh (.box) */
+    /* 3. Thanh viền trên cùng & dưới cùng màu trắng radiant */
     .rice-pinstripe-bar {
       height: 15px;
-      background-color: #f4f9fe;
-      background-image: var(--tex-stripe-bar);
-      background-repeat: repeat;
-      border-top: 1px solid #b2c8df;
-      border-bottom: 1px solid #b2c8df;
+      background-color: #ffffff;
+      background-image:
+        radial-gradient(ellipse 58% 100% at 50% 50%, #ffffff 0%, rgba(255, 255, 255, 0.92) 52%, rgba(226, 240, 253, 0.85) 100%),
+        linear-gradient(180deg, #e7f2fc 0%, #ffffff 36%, #ffffff 64%, #e7f2fc 100%);
+      border-top: 1px solid #dbe9f7;
+      border-bottom: 1px solid #dbe9f7;
+      box-shadow:
+        inset 0 2px 6px #ffffff,
+        inset 0 -2px 6px #ffffff,
+        0 0 14px rgba(255, 255, 255, 0.95);
+    }
+
+    .rice-main-shell > .rice-pinstripe-bar:first-child {
+      border-top: none;
     }
 
     /* 4. Texture sọc dọc cho cột Sidebar trái (<aside>) */
@@ -141,7 +330,7 @@
       text-shadow: -1px 0 #ffffff, 0 1px #ffffff, 1px 0 #ffffff, 0 -1px #ffffff;
     }
 
-    /* 7. Texture đề mục nhóm menu bên trái (Tool, on-site, for you) */
+    /* 7. Texture đề mục nhóm menu bên trái (Tool, on-site, for you) - sát lề trái */
     .rice-nav-group-title {
       display: flex;
       align-items: center;
@@ -152,8 +341,9 @@
       background-image: var(--nav-header-custom-bg, var(--tex-nav-heading));
       background-repeat: repeat;
       border: 1px solid #8faec9;
-      border-radius: 2px 9999px 9999px 2px;
-      padding: 4px 12px;
+      border-left: none;
+      border-radius: 0 9999px 9999px 0;
+      padding: 4px 12px 4px 10px;
       font-size: 13px;
       font-weight: 800;
       color: #124375;
@@ -171,26 +361,39 @@
       flex-shrink: 0;
     }
 
-    /* 8. Texture nút menu bên trái (<button> trong <aside>) */
+    /* 8. Texture nút menu bên trái (<button> / <a> trong <aside>) - sát nhau, sát lề trái & nhô bên phải khi hover */
     .rice-nav-item {
+      position: relative;
       display: flex;
       align-items: center;
       gap: 7px;
       width: 100%;
       text-align: left;
       padding: 4px 14px 4px 8px;
-      margin-bottom: 2.5px;
+      margin-bottom: 1.5px;
       font-size: 12.5px;
       font-weight: 700;
       color: #124375;
       border: 1px solid #b2c8df;
-      border-radius: 2px 9999px 9999px 2px;
+      border-left: none;
+      border-radius: 0 9999px 9999px 0;
       background-color: #f4f9fe;
       background-image: var(--tex-btn-surface);
       background-repeat: repeat;
       text-shadow: 0 1px 0 #ffffff;
       box-shadow: inset 0 1px 0 #ffffff;
-      transition: all 0.14s ease;
+      transform-origin: left center;
+      transition:
+        width 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+        padding-right 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-image 0.15s ease,
+        border-color 0.15s ease,
+        box-shadow 0.2s ease,
+        color 0.15s ease;
+    }
+
+    .rice-nav-item:last-child {
+      margin-bottom: 0;
     }
 
     .rice-nav-item::before {
@@ -207,10 +410,13 @@
     }
 
     .rice-nav-item:hover:not(:disabled) {
+      z-index: 10;
+      width: calc(100% + 9px);
       background-image: var(--tex-btn-hover);
       color: #0d3258;
-      padding-left: 12px;
-      border-color: #7c9fc4;
+      padding-right: 22px;
+      border-color: #6a8eb5;
+      box-shadow: inset 0 1px 0 #ffffff, 2px 2px 6px rgba(18, 67, 117, 0.16);
     }
 
     .rice-nav-item.active {
@@ -226,7 +432,16 @@
       cursor: not-allowed;
     }
 
-    /* 9. Texture nút bấm hành động chính (.rice-btn) */
+    @media (max-width: 1023px) {
+      .rice-nav-item {
+        padding-top: 6.5px;
+        padding-bottom: 6.5px;
+        margin-bottom: 2px;
+        font-size: 13px;
+      }
+    }
+
+    /* 9. Texture nút bấm hành động chính (.rice-btn) - giữ mép trái & nhô nhẹ phía bên phải khi hover */
     .rice-btn {
       background-color: #eaf3fc;
       background-image: var(--tex-btn-surface);
@@ -237,22 +452,42 @@
       font-weight: 800;
       text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
       box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(53, 75, 99, 0.12);
-      transition: all 0.14s ease;
+      transform-origin: left center;
+      transition:
+        transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-image 0.15s ease,
+        border-color 0.15s ease,
+        box-shadow 0.2s ease;
     }
 
     .rice-btn:hover:not(:disabled) {
       background-image: var(--tex-btn-hover);
       border-color: #4b6a8a;
-      transform: translateY(-0.5px);
+      transform: scaleX(1.035);
+      box-shadow: inset 0 1px 0 #ffffff, 2px 2px 5px rgba(53, 75, 99, 0.18);
     }
 
     .rice-btn:active:not(:disabled) {
-      transform: translateY(1px);
+      transform: scaleX(1.01) translateY(1px);
     }
 
     .rice-btn:disabled {
       opacity: 0.55;
       cursor: not-allowed;
+    }
+
+    button.rice-blinkie,
+    #rice-mp3-mute-btn {
+      transform-origin: left center;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease;
+    }
+
+    button.rice-blinkie:hover {
+      transform: scaleX(1.05);
+    }
+
+    #rice-mp3-mute-btn:hover {
+      transform: scaleX(1.12);
     }
 
     .rice-btn-primary {
@@ -320,7 +555,7 @@
         content: '';
         position: absolute;
         left: -9px;
-        top: 26px;
+        top: 36px;
         width: 0;
         height: 0;
         border-top: 7px solid transparent;
@@ -331,7 +566,7 @@
         content: '';
         position: absolute;
         left: -7.5px;
-        top: 27px;
+        top: 37px;
         width: 0;
         height: 0;
         border-top: 6px solid transparent;
@@ -364,8 +599,129 @@
     .rice-marquee-wrap {
       overflow: hidden;
       background: #f7fbff;
-      padding: 4px 0;
+      padding: 5px 0;
       white-space: nowrap;
+    }
+
+    .rice-marquee-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      animation: riceMarqueeScroll 26s linear infinite;
+    }
+
+    .rice-marquee-wrap:hover .rice-marquee-track {
+      animation-play-state: paused;
+    }
+
+    /* =====================================================================
+       BẢNG LỊCH PASTEL (CALENDAR2.HTML), WIDGET PIXEL (RICEWIDGET.HTML) & TEM 88x31
+       ===================================================================== */
+    .rice-cal2-table {
+      width: 100%;
+      border: 1px dashed #b2c8df;
+      border-radius: 10px 10px 5px 5px;
+      background-color: #E8F2FF;
+      border-collapse: separate;
+      border-spacing: 2px;
+      padding: 2px;
+      text-align: center;
+      color: #5d5d5d;
+    }
+
+    .rice-cal2-header {
+      background: linear-gradient(0deg, rgba(255, 253, 247, 1) 0%, rgba(254, 250, 224, 1) 100%);
+      border: 1px groove #dcdcdc;
+      border-radius: 10px 10px 5px 5px;
+      box-shadow: 0px 0px 5px 0px #FFD966 inset;
+      color: #9BB8CD;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 3px 4px;
+      text-shadow: -1px -1px 0 #ffffff, 1px -1px 0 #ffffff, -1px 1px 0 #ffffff, 1px 1px 0 #ffffff;
+    }
+
+    .rice-cal2-table td.end {
+      background: linear-gradient(0deg, rgba(178, 200, 223, 1) 0%, rgba(239, 248, 255, 1) 37%);
+      border: 1px groove lightgrey;
+      border-radius: 5px;
+      text-shadow: -1px -1px 0 #ffffff, 1px -1px 0 #ffffff, -1px 1px 0 #ffffff, 1px 1px 0 #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 0;
+    }
+
+    .rice-cal2-table td.day {
+      background: linear-gradient(0deg, rgba(255, 255, 255, 1) 0%, rgba(206, 223, 242, 1) 100%);
+      border: 1px groove lightgrey;
+      border-radius: 5px;
+      text-shadow: -1px -1px 0 #ffffff, 1px -1px 0 #ffffff, -1px 1px 0 #ffffff, 1px 1px 0 #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 0;
+    }
+
+    .rice-cal2-table td.date {
+      background: linear-gradient(0deg, rgba(255, 230, 230, 1) 0%, rgba(249, 245, 246, 1) 50%);
+      border: 1px groove lightgrey;
+      border-radius: 5px;
+      text-shadow: -1px -1px 0 #ffffff, 1px -1px 0 #ffffff, -1px 1px 0 #ffffff, 1px 1px 0 #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 0;
+    }
+
+    .rice-cal2-today {
+      color: #FF90BC;
+      font-weight: 900;
+      text-decoration: underline;
+    }
+
+    .rice-square-widget {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 1px solid #b2c8df;
+      background-color: #eef5fc;
+      overflow: hidden;
+      image-rendering: pixelated;
+    }
+
+    .rice-square-widget img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      image-rendering: pixelated;
+      transition: opacity 0.25s ease;
+    }
+
+    .rice-square-widget-tag {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background-color: rgba(255, 255, 255, 0.92);
+      padding: 1px 4px;
+      border-top: 1px solid #5d5d5d;
+      border-left: 1px solid #5d5d5d;
+      border-radius: 5px 0 0 0;
+      color: #5d5d5d;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      z-index: 2;
+    }
+
+    .rice-pixel-button-88x31 {
+      height: 31px;
+      width: 88px;
+      object-fit: cover;
+      image-rendering: pixelated;
+      border: 1px solid #8ca8c7;
+      background: #ffffff;
+      flex-shrink: 0;
     }
 
     .rice-marquee-track {
@@ -717,11 +1073,38 @@
   </div>
 
   <!-- Thông báo Toast & Modal Thành viên -->
+  <!-- Thông báo Toast -->
   <div id="toast-container" class="fixed top-3 right-3 z-50 max-w-xs w-full pointer-events-none"></div>
-  <div id="members-modal-container"></div>
+
+  <!-- Lớp nền mờ khi mở Menu trên điện thoại -->
+  <div
+    id="mobile-menu-backdrop"
+    onclick="toggleMobileMenu(false)"
+    class="hidden fixed inset-0 z-30 bg-[#124375]/35 backdrop-blur-[1px] lg:hidden"
+    aria-hidden="true"
+  ></div>
 
   <!-- Khung chứa chính giữa màn hình -->
   <div class="max-w-[980px] mx-auto space-y-2.5">
+    <!-- NÚT MENU THU GỌN CHỈ ICON NẰM Ở TRÊN CÙNG (DÀNH CHO ĐIỆN THOẠI) -->
+    <div class="lg:hidden sticky top-1.5 z-40 flex items-center">
+      <button
+        id="mobile-menu-toggle-btn"
+        type="button"
+        aria-label="Mở menu điều hướng"
+        aria-expanded="false"
+        aria-controls="rice-sidebar-aside"
+        onclick="toggleMobileMenu()"
+        class="rice-btn rice-btn-primary w-10 h-10 p-0 inline-flex items-center justify-center cursor-pointer shadow-md"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
     <!-- 1. BANNER TIÊU ĐỀ HOA VĂN TRÊN BẦU TRỜI XANH -->
     <header class="text-center pt-1 pb-0.5 select-none relative">
       <div class="inline-flex flex-col items-center justify-center relative">
@@ -764,25 +1147,25 @@
             fill="#124375"
             letter-spacing="1.5"
           >
-            ✦ NHÓM 27 • USSH • HỆ THỐNG PHẢN BIỆN &amp; KIỂM CHỨNG HỌC THUẬT ✦
+            NHÓM 27 • USSH • HỆ THỐNG PHẢN BIỆN &amp; KIỂM CHỨNG HỌC THUẬT
           </text>
         </svg>
 
         <!-- Dải blinkies & pixel stamps nội tuyến + nút xem lại intro -->
         <div class="flex flex-wrap items-center justify-center gap-1 mt-0.5">
-          <span class="rice-blinkie">✦ USSH 27</span>
+          <span class="rice-blinkie">USSH 27</span>
           <button
             type="button"
             onclick="replayCloudIntro()"
             class="rice-blinkie cursor-pointer hover:bg-white transition-colors"
             title="Phát lại màn hình Intro mây trắng trời xanh"
           >
-            ☁️ xem intro
+            xem intro
           </button>
-          <span class="rice-blinkie">🔍 full-text audit</span>
-          <span class="rice-blinkie">🖊️ live highlight</span>
-          <span class="rice-blinkie">📜 integrity log</span>
-          <span class="rice-blinkie">💙 human-in-the-loop</span>
+          <span class="rice-blinkie">full-text audit</span>
+          <span class="rice-blinkie">live highlight</span>
+          <span class="rice-blinkie">integrity log</span>
+          <span class="rice-blinkie">human-in-the-loop</span>
         </div>
       </div>
     </header>
@@ -805,143 +1188,165 @@
 
   <script>
     // =========================================================================
-    // 0. ĐIỀU KHIỂN INTRO MÂY TRẮNG & TRỜI XANH Y2K
+    // 1. CẤU HÌNH HẰNG SỐ, DỮ LIỆU MẪU & BỘ TỪ ĐIỂN HỌC THUẬT
     // =========================================================================
-    function closeCloudIntro() {
-      const introEl = document.getElementById('y2k-cloud-intro');
-      if (!introEl) return;
-      introEl.classList.add('is-closing');
-      setTimeout(() => {
-        introEl.style.display = 'none';
-      }, 650);
+    const DEFAULT_AI_WORKER_URL = 'https://scholarverify-ai-proxy.toanvan675.workers.dev';
+    const GOOGLE_FORM_URL = 'https://forms.gle/scholarverify-ussh-group27';
+
+    // Kênh gửi nhật ký sử dụng AI thời gian thực sang trang Quản lý (ai_usage_manager.html)
+    const LIVE_AUDIT_CHANNEL_NAME = 'scholarverify_ai_live_audit';
+    let liveAuditChannel = null;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        liveAuditChannel = new BroadcastChannel(LIVE_AUDIT_CHANNEL_NAME);
+      }
+    } catch (e) {}
+
+    function emitAiUsageTelemetry({ model, purpose, prompt, aiOutput }) {
+      if (!aiOutput || !String(aiOutput).trim()) return;
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+
+      const payload = {
+        type: 'SCHOLARVERIFY_AI_USAGE_EVENT',
+        userName: (state.studentName || '').trim() || 'Sinh viên USSH',
+        userId: (state.studentId || '').trim(),
+        date: `${yyyy}-${mm}-${dd}`,
+        time: `${hh}:${min}:${ss}`,
+        model: model || 'ScholarVerify Worker AI',
+        purpose: purpose || 'Phản biện & kiểm chứng bài luận',
+        prompt: String(prompt || '').trim(),
+        aiOutput: String(aiOutput).trim()
+      };
+
+      try {
+        if (liveAuditChannel) {
+          liveAuditChannel.postMessage(payload);
+        }
+      } catch (e) {}
+
+      try {
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage(payload, '*');
+        }
+      } catch (e) {}
     }
 
-    function replayCloudIntro() {
-      const introEl = document.getElementById('y2k-cloud-intro');
-      if (!introEl) return;
-      introEl.classList.remove('is-closing');
-      introEl.style.display = 'flex';
+    const SAMPLE_TOPIC =
+      'Phân tích tác động của Trí tuệ nhân tạo tạo sinh (Generative AI) đến năng suất và yêu cầu kỹ năng của sinh viên khối ngành Kinh tế - Quản trị tại Việt Nam giai đoạn 2023–2025.';
 
-      const animatedNodes = introEl.querySelectorAll(
-        '.intro-cloud-left, .intro-cloud-right, .cloud-emerge-1, .cloud-emerge-2, .cloud-emerge-3'
-      );
-      animatedNodes.forEach((node) => {
-        node.style.animation = 'none';
-        void node.offsetHeight;
-        node.style.animation = '';
-      });
-    }
+    const SAMPLE_RUBRIC = `1. Bám sát đề bài & Phạm vi (25%): Xác định đúng đối tượng (sinh viên Kinh tế - Quản trị tại VN) và bối cảnh 2023-2025.
+2. Cấu trúc & Lập luận logic (30%): Có luận điểm rõ ràng, phân tích cả cơ hội lẫn thách thức.
+3. Bằng chứng & Trích dẫn khoa học (25%): Số liệu có nguồn gốc tin cậy, trích dẫn chuẩn học thuật.
+4. Văn phong & Thuật ngữ học thuật (20%): Sử dụng thuật ngữ chuyên ngành chính xác, khách quan, tránh văn nói.`;
 
-    // =========================================================================
-    // 1. CẤU HÌNH CLOUDFLARE WORKER PROXY + DỮ LIỆU MẪU + TỪ ĐIỂN HỌC THUẬT SÂU
-    // =========================================================================
-    const AI_WORKER_URL = 'https://calm-heart-fe62.toanvan675.workers.dev';
-    const GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScv-3_2z_sH4yuBSQTLdD0XY51qMHFSYnq19FAMNSIm87_uaQ/viewform?usp=publish-editor';
+    const SAMPLE_DRAFT = `Trong những năm gần đây, AI tạo sinh như ChatGPT đang làm mưa làm gió trên toàn thế giới và thay đổi hoàn toàn cách chúng ta học tập cũng như làm việc. Theo một nghiên cứu gần đây của Đại học Harvard năm 2024, có tới 89% sinh viên kinh tế sử dụng AI mỗi ngày và năng suất làm bài tập của họ tăng gấp 3 lần so với trước kia. Điều này cho thấy AI chắc chắn sẽ thay thế hoàn toàn các công việc kế toán và phân tích tài chính cơ bản trong vòng 2 năm tới.
 
-    const SAMPLE_DATA = {
-      topic: 'Phân tích tác động của Trí tuệ nhân tạo tạo sinh (Generative AI) đến năng suất và yêu cầu kỹ năng của sinh viên khối ngành Kinh tế - Quản trị tại Việt Nam giai đoạn 2023–2025.',
-      rubric: '1. Bám sát đề bài & Phạm vi (25%): Xác định đúng đối tượng (sinh viên Kinh tế - Quản trị tại VN) và bối cảnh 2023-2025.\n2. Cấu trúc & Lập luận logic (30%): Có luận điểm rõ ràng, phân tích cả cơ hội lẫn thách thức.\n3. Bằng chứng & Trích dẫn khoa học (25%): Số liệu có nguồn gốc tin cậy, trích dẫn chuẩn học thuật.\n4. Văn phong & Thuật ngữ học thuật (20%): Sử dụng thuật ngữ chuyên ngành chính xác, khách quan, tránh văn nói.',
-      draft: 'Trong những năm gần đây, AI tạo sinh như ChatGPT đang làm mưa làm gió trên toàn thế giới và thay đổi hoàn toàn cách chúng ta học tập cũng như làm việc. Theo một nghiên cứu gần đây của Đại học Harvard năm 2024, có tới 89% sinh viên kinh tế sử dụng AI mỗi ngày và năng suất làm bài tập của họ tăng gấp 3 lần so với trước kia. Điều này cho thấy AI chắc chắn sẽ thay thế hoàn toàn các công việc kế toán và phân tích tài chính cơ bản trong vòng 2 năm tới.\n\nTuy nhiên, việc lạm dụng AI cũng mang lại rất nhiều hệ lụy xấu. Nhiều bạn sinh viên ở Việt Nam hiện nay rất lười suy nghĩ, cứ copy nguyên văn câu trả lời của ChatGPT vào tiểu luận mà không thèm đọc lại. Theo thống kê của Bộ Giáo dục, tỷ lệ đạo văn bằng AI tại các trường đại học ở Hà Nội đã tăng vọt lên mức 65% vào cuối năm 2024. Nếu nhà trường không cấm tuyệt đối công cụ này thì chất lượng đào tạo sẽ đi xuống trầm trọng.\n\nTóm lại, sinh viên kinh tế cần phải học cách dùng AI cho khéo léo và trau dồi thêm kỹ năng mềm để không bị tụt hậu trong kỷ nguyên số hiện nay.'
+Tuy nhiên, việc lạm dụng AI cũng mang lại rất nhiều hệ lụy xấu. Nhiều bạn sinh viên ở Việt Nam hiện nay rất lười suy nghĩ, cứ copy nguyên văn câu trả lời của ChatGPT vào tiểu luận mà không thèm đọc lại. Theo thống kê của Bộ Giáo dục, tỷ lệ đạo văn bằng AI tại các trường đại học ở Hà Nội đã tăng vọt lên mức 65% vào cuối năm 2024. Nếu nhà trường không cấm tuyệt đối công cụ này thì chất lượng đào tạo sẽ đi xuống trầm trọng.
+
+Tóm lại, sinh viên kinh tế cần phải học cách dùng AI cho khéo léo và trau dồi thêm kỹ năng mềm để không bị tụt hậu trong kỷ nguyên số hiện nay.`;
+
+    const PROJECT_LINKS = {
+      videoUrl: 'https://youtu.be/dQw4w9WgXcQ',
+      videoEmbedUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ'
     };
 
-    const PROMPT_TEMPLATES = [
+    const ACADEMIC_TONE_DICTIONARY = [
       {
-        id: 'prompt-structure',
-        title: '1. Chẩn đoán Cấu trúc & Rubric',
-        badge: 'Bước 1 • Chống lệch đề',
-        description: 'Đóng vai giảng viên phản biện, đối chiếu bản nháp với đề bài & rubric để chỉ ra lỗ hổng lập luận mà không viết hộ.',
-        systemPrompt: 'Bạn là Trợ lý Phản biện Học thuật Đại học. Nhiệm vụ của bạn là đánh giá bản nháp dựa trên Đề bài và Rubric được cung cấp.\nNGUYÊN TẮC BẮT BUỘC:\n1. KHÔNG viết lại toàn bộ bài thay cho sinh viên.\n2. Chỉ ra cụ thể đoạn nào bị lệch mục tiêu đề bài, đoạn nào thiếu luận cứ hoặc ngụy biện khái quát hóa vội vàng.\n3. Đưa ra câu hỏi gợi mở tư duy phản biện để sinh viên tự bổ sung.',
-        userTemplate: 'Đề bài: [Dán đề bài]\nRubric chấm điểm: [Dán tiêu chí Rubric]\nBản nháp: [Dán nội dung bài viết]\nHãy phân tích mức độ đáp ứng từng tiêu chí Rubric và chỉ ra 3 điểm yếu nhất trong mạch lập luận.'
+        phrase: 'đang làm mưa làm gió',
+        replacement: 'đang tạo ra sức ảnh hưởng sâu rộng',
+        category: 'Khẩu ngữ / Ẩn dụ báo chí',
+        explanation: 'Tránh thành ngữ cảm tính trong văn bản khoa học; dùng cụm từ mô tả mức độ tác động khách quan.'
       },
       {
-        id: 'prompt-factcheck',
-        title: '2. Rà soát Bằng chứng & Gắn cờ',
-        badge: 'Bước 2 • Chống ảo giác nguồn',
-        description: 'Quét toàn bộ số liệu thống kê, tên nghiên cứu và khẳng định tuyệt đối thiếu nguồn để cảnh báo rủi ro sai lệch.',
-        systemPrompt: 'Bạn là Chuyên viên Kiểm định Liêm chính Học thuật. Hãy quét toàn bộ văn bản và trích xuất mọi câu chứa:\n- Số liệu thống kê, tỷ lệ phần trăm, mốc thời gian.\n- Tên tổ chức, tác giả, nghiên cứu được nhắc đến.\n- Các khẳng định mang tính tuyệt đối ("chắc chắn", "hoàn toàn", "tất cả").\nGắn nhãn mức độ rủi ro (CAO / TRUNG BÌNH) và yêu cầu sinh viên cung cấp DOI, URL hoặc tài liệu gốc để xác minh.',
-        userTemplate: 'Hãy rà soát văn bản sau và lập Bảng Cờ Kiểm Chứng (Verification Flag Table) cho tất cả các luận cứ và số liệu chưa có trích dẫn chuẩn APA/IEEE:\n[Dán nội dung bài viết]'
+        phrase: 'thay đổi hoàn toàn',
+        replacement: 'tái định hình đáng kể',
+        category: 'Tuyệt đối hóa mức độ',
+        explanation: 'Hạn chế khẳng định tuyệt đối "hoàn toàn" khi chưa có bằng chứng bao quát toàn bộ đối tượng.'
       },
       {
-        id: 'prompt-tone',
-        title: '3. Tinh chỉnh Thuật ngữ Học thuật',
-        badge: 'Bước 3 • Nâng chuẩn văn phong',
-        description: 'Phát hiện cụm từ khẩu ngữ, cảm tính và gợi ý thuật ngữ học thuật chuẩn xác kèm giải thích để sinh viên tự lựa chọn.',
-        systemPrompt: 'Bạn là Biên tập viên Tạp chí Khoa học. Hãy rà soát văn phong của bản nháp, chỉ ra các cụm từ mang tính văn nói, báo chí hoặc cảm tính. Với mỗi cụm từ, đề xuất phương án thay thế chuẩn văn phong khoa học (khách quan, trung tính, chính xác) và giải thích lý do nâng cấp để sinh viên học hỏi.',
-        userTemplate: 'Phân tích các lỗi diễn đạt phi học thuật trong đoạn văn sau và lập bảng gợi ý nâng cấp thuật ngữ:\n[Dán nội dung bài viết]'
+        phrase: 'cách chúng ta',
+        replacement: 'phương thức',
+        category: 'Đại từ nhân xưng chủ quan',
+        explanation: 'Văn phong học thuật ưu tiên cấu trúc khách quan, hạn chế dùng đại từ ngôi thứ nhất số nhiều ("chúng ta").'
+      },
+      {
+        phrase: 'chắc chắn sẽ thay thế hoàn toàn',
+        replacement: 'có khả năng tự động hóa một phần đáng kể',
+        category: 'Dự báo tuyệt đối hóa',
+        explanation: 'Dự báo khoa học cần diễn đạt thận trọng (hedging) dựa trên giới hạn nhiệm vụ thay vì khẳng định tuyệt đối.'
+      },
+      {
+        phrase: 'rất nhiều hệ lụy xấu',
+        replacement: 'nhiều rủi ro và thách thức đáng lưu ý',
+        category: 'Tính từ cảm tính',
+        explanation: 'Thay thế tính từ đánh giá cảm tính ("xấu") bằng thuật ngữ phân tích khách quan.'
+      },
+      {
+        phrase: 'Nhiều bạn sinh viên',
+        replacement: 'Một bộ phận sinh viên',
+        category: 'Khẩu ngữ / Khái quát hóa',
+        explanation: 'Loại bỏ từ xưng hô thân mật ("bạn") và giới hạn phạm vi chủ thể khi chưa có số liệu điều tra toàn diện.'
+      },
+      {
+        phrase: 'rất lười suy nghĩ',
+        replacement: 'có xu hướng suy giảm tính chủ động trong tư duy phản biện',
+        category: 'Quy kết động cơ cảm tính',
+        explanation: 'Tránh phán xét đạo đức chủ quan; mô tả hành vi học tập dưới góc độ tâm lý - giáo dục.'
+      },
+      {
+        phrase: 'cứ copy nguyên văn',
+        replacement: 'sao chép nguyên trạng',
+        category: 'Từ mượn khẩu ngữ',
+        explanation: 'Sử dụng thuật ngữ tiếng Việt chuẩn mực thay cho từ vay mượn thông tục ("copy").'
+      },
+      {
+        phrase: 'mà không thèm đọc lại',
+        replacement: 'mà thiếu bước rà soát và kiểm chứng',
+        category: 'Khẩu ngữ cảm tính',
+        explanation: 'Chuyển đổi cụm từ mang sắc thái trách móc sang mô tả quy trình thao tác học thuật.'
+      },
+      {
+        phrase: 'tăng vọt lên mức',
+        replacement: 'gia tăng đáng kể lên mức',
+        category: 'Từ ngữ báo chí',
+        explanation: 'Dùng động từ trung tính mô tả biến động số liệu thay cho từ tượng hình cảm tính.'
+      },
+      {
+        phrase: 'cấm tuyệt đối',
+        replacement: 'áp dụng cơ chế kiểm soát nghiêm ngặt đối với',
+        category: 'Đề xuất cực đoan',
+        explanation: 'Kiến nghị chính sách học thuật cần cân bằng và có cơ sở đối chiếu thay vì đề xuất cực đoan.'
+      },
+      {
+        phrase: 'đi xuống trầm trọng',
+        replacement: 'suy giảm nghiêm trọng',
+        category: 'Khẩu ngữ',
+        explanation: 'Sử dụng thuật ngữ chuẩn hóa trong đánh giá chất lượng đào tạo.'
+      },
+      {
+        phrase: 'cho khéo léo',
+        replacement: 'một cách có trách nhiệm và có kiểm chứng',
+        category: 'Khẩu ngữ mơ hồ',
+        explanation: 'Cụ thể hóa năng lực sử dụng AI thành tiêu chí có thể quan sát và đánh giá được.'
+      },
+      {
+        phrase: 'không bị tụt hậu',
+        replacement: 'duy trì năng lực cạnh tranh',
+        category: 'Diễn đạt thông tục',
+        explanation: 'Dùng thuật ngữ kinh tế - quản trị phù hợp với đối tượng nghiên cứu của bài viết.'
       }
     ];
 
-    const PROJECT_LINKS = {
-      videoUrl: 'https://youtu.be/BMaI1r2Kqjg?si=tQiamonF2XFrvoPX',
-      videoEmbedUrl: 'https://www.youtube.com/embed/BMaI1r2Kqjg'
-    };
-
-    const MP3_PLAYLIST = [
-      { title: 'track 01.mp3', src: 'mp3/1.mp3' },
-      { title: 'track 02.mp3', src: 'mp3/2.mp3' },
-      { title: 'track 03.mp3', src: 'mp3/3.mp3' },
-      { title: 'lofi study.mp3', src: 'mp3/lofi.mp3' },
-      { title: 'sky theme.mp3', src: 'mp3/bgm.mp3' }
-    ];
-
-    const ACADEMIC_TONE_DICTIONARY = [
-      { phrase: 'làm mưa làm gió', replacement: 'tạo ra tác động sâu rộng và thu hút sự quan tâm lớn', category: 'Khẩu ngữ / Báo chí', explanation: 'Thay thế thành ngữ báo chí/khẩu ngữ bằng diễn đạt khách quan, trung tính.' },
-      { phrase: 'thay đổi hoàn toàn', replacement: 'tái định hình đáng kể', category: 'Tuyệt đối hóa', explanation: 'Tránh tuyệt đối hóa (“hoàn toàn”) trong nhận định khoa học xã hội.' },
-      { phrase: 'cách chúng ta học tập cũng như làm việc', replacement: 'phương thức học tập và làm việc của người học', category: 'Ngôi xưng chủ quan', explanation: 'Tránh dùng đại từ nhân xưng “chúng ta” trong văn bản nghiên cứu học thuật.' },
-      { phrase: 'chúng ta', replacement: 'người học và người lao động', category: 'Ngôi xưng chủ quan', explanation: 'Hạn chế dùng đại từ ngôi thứ nhất số nhiều (“chúng ta”, “chúng tôi”) để giữ tính khách quan.' },
-      { phrase: 'chắc chắn sẽ thay thế hoàn toàn', replacement: 'có khả năng tự động hóa một phần đáng kể', category: 'Khẳng định tuyệt đối', explanation: 'Giảm nhẹ mức độ khẳng định tương lai khi chưa có bằng chứng thực nghiệm tuyệt đối.' },
-      { phrase: 'rất nhiều hệ lụy xấu', replacement: 'nhiều hệ quả tiêu cực đáng lưu ý', category: 'Văn nói / Cảm tính', explanation: 'Nâng cấp tính từ cảm tính (“rất nhiều”, “xấu”) sang thuật ngữ học thuật.' },
-      { phrase: 'nhiều bạn sinh viên', replacement: 'một bộ phận sinh viên', category: 'Khẩu ngữ / Thiếu định lượng', explanation: 'Thay cách gọi thân mật (“bạn sinh viên”) bằng thuật ngữ mô tả đối tượng nghiên cứu.' },
-      { phrase: 'rất lười suy nghĩ', replacement: 'có xu hướng suy giảm mức độ tư duy phản biện độc lập', category: 'Phán xét cảm tính', explanation: 'Loại bỏ đánh giá cảm tính, mang tính phán xét chủ quan đối với đối tượng nghiên cứu.' },
-      { phrase: 'cứ copy nguyên văn', replacement: 'sao chép trực tiếp nội dung đầu ra', category: 'Khẩu ngữ / Từ vay mượn', explanation: 'Chuyển từ khẩu ngữ (“cứ copy”) sang thuật ngữ mô tả hành vi học thuật.' },
-      { phrase: 'không thèm đọc lại', replacement: 'bỏ qua bước rà soát và kiểm chứng nội dung', category: 'Khẩu ngữ / Cảm tính', explanation: 'Thay thế cụm từ cảm tính bằng mô tả quy trình khoa học.' },
-      { phrase: 'tăng vọt', replacement: 'gia tăng đáng kể', category: 'Văn phong báo chí', explanation: 'Sử dụng từ ngữ trung tính khi mô tả xu hướng biến động số liệu.' },
-      { phrase: 'cấm tuyệt đối', replacement: 'áp dụng cơ chế kiểm soát nghiêm ngặt', category: 'Tuyệt đối hóa', explanation: 'Tránh đề xuất chính sách mang tính cực đoan (“cấm tuyệt đối”) trong kiến nghị quản trị.' },
-      { phrase: 'đi xuống trầm trọng', replacement: 'suy giảm nghiêm trọng', category: 'Văn nói', explanation: 'Chuẩn hóa cụm động từ theo văn phong báo cáo nghiên cứu.' },
-      { phrase: 'cần phải học cách dùng AI cho khéo léo', replacement: 'cần nâng cao năng lực ứng dụng AI một cách có trách nhiệm và hiệu quả', category: 'Khẩu ngữ', explanation: 'Thay cụm từ đời thường (“cho khéo léo”) bằng thuật ngữ chuẩn mực.' },
-      { phrase: 'không bị tụt hậu', replacement: 'duy trì năng lực cạnh tranh và khả năng thích ứng', category: 'Khẩu ngữ', explanation: 'Nâng cấp diễn đạt mang tính định hướng nghề nghiệp trong khối ngành Kinh tế.' },
-      { phrase: 'rất là', replacement: 'tương đối', category: 'Khẩu ngữ', explanation: 'Loại bỏ trợ từ khẩu ngữ (“rất là”) khỏi văn bản khoa học.' },
-      { phrase: 'cực kỳ', replacement: 'đặc biệt', category: 'Khẩu ngữ', explanation: 'Thay phó từ cảm thán bằng từ ngữ chuẩn mực.' },
-      { phrase: 'ai cũng biết', replacement: 'nhiều nghiên cứu thực tiễn đã chỉ ra', category: 'Ngụy biện hiển nhiên', explanation: 'Tránh lập luận kiểu “ai cũng biết” thiếu căn cứ khoa học.' },
-      { phrase: 'nói chung là', replacement: 'tổng hợp lại,', category: 'Khẩu ngữ', explanation: 'Sử dụng từ nối chuyển đoạn chuẩn học thuật.' },
-      { phrase: 'vô cùng quan trọng', replacement: 'đóng vai trò then chốt', category: 'Cảm tính', explanation: 'Nâng cấp diễn đạt mang tính học thuật chuyên ngành.' }
-    ];
-
     // =========================================================================
-    // 2. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG (STATE)
+    // 2. TRẠNG THÁI ỨNG DỤNG (STATE) & TÀI NGUYÊN TĨNH
     // =========================================================================
-    const state = {
-      activeTab: 'workspace',
-      currentStep: 0,
-      engineMode: 'hybrid',
-      usedEngineLabel: 'Sẵn sàng quét toàn văn',
-      workerConnected: null,
-      topic: SAMPLE_DATA.topic,
-      rubric: SAMPLE_DATA.rubric,
-      originalDraft: SAMPLE_DATA.draft,
-      editedDraft: SAMPLE_DATA.draft,
-      editorViewMode: 'highlight',
-      toneFilter: 'all',
-      isAnalyzing: false,
-      magicProgress: 0,
-      magicStageText: 'Đang chuẩn bị quét toàn văn...',
-      searchingFlagId: null,
-      analysisResult: null,
-      rubricChecks: {},
-      verifiedFlags: {},
-      revisionHistory: [],
-      studentName: 'Nguyễn Minh Anh',
-      studentId: 'SV20230418',
-      showMembersModal: false,
-      mp3Tracks: [...MP3_PLAYLIST],
-      mp3CurrentIndex: 0,
-      mp3IsPlaying: false,
-      mp3Progress: 0,
-      mp3CurrentTime: '00:00',
-      mp3Duration: '00:00',
-      mp3Volume: 80,
-      mp3IsMuted: false
-    };
+    let shellInitialized = false;
 
     const resolvedAssetUrls = {
       cat: 'images/cat.webp',
@@ -952,18 +1357,47 @@
       talkFailed: false
     };
 
-    let shellInitialized = false;
-    let toastTimer = null;
-    let audioCtx = null;
-    let analyserNode = null;
-    let eqAnimFrameId = null;
+    const state = {
+      activeTab: 'workspace',
+      currentStep: 0,
+      mobileMenuOpen: false,
+      workerUrl: DEFAULT_AI_WORKER_URL,
+      engineMode: 'hybrid',
+      workerConnected: false,
+      workerLastError: '',
+      usedEngineLabel: 'Chưa chạy phân tích',
+      topic: SAMPLE_TOPIC,
+      rubric: SAMPLE_RUBRIC,
+      editedDraft: SAMPLE_DRAFT,
+      originalDraft: SAMPLE_DRAFT,
+      studentName: '',
+      studentId: '',
+      isAnalyzing: false,
+      magicProgress: 0,
+      magicStageText: '',
+      analysisResult: null,
+      rubricChecks: {},
+      verifiedFlags: {},
+      searchingFlagId: null,
+      toneFilter: 'all',
+      editorViewMode: 'highlight',
+      revisionHistory: [],
+      // Trình phát MP3
+      mp3Tracks: [],
+      mp3CurrentIndex: 0,
+      mp3IsPlaying: false,
+      mp3IsMuted: false,
+      mp3Volume: 55,
+      mp3Progress: 0,
+      mp3CurrentTime: '00:00',
+      mp3Duration: '00:00'
+    };
 
     // =========================================================================
-    // 3. CÁC HÀM TIỆN ÍCH CƠ BẢN (HELPERS)
+    // 3. HÀM TIỆN ÍCH CHUNG & ĐIỀU KHIỂN INTRO MÂY TRẮNG
     // =========================================================================
     function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -972,449 +1406,311 @@
     }
 
     function escapeRegExp(str) {
-      return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return String(str ?? '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
 
     function countWords(text) {
-      if (!text || !text.trim()) return 0;
-      return text.trim().split(/\s+/).length;
-    }
-
-    function formatTime(seconds) {
-      if (!Number.isFinite(seconds) || seconds < 0) return '00:00';
-      const mins = Math.floor(seconds / 60);
-      const secs = Math.floor(seconds % 60);
-      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      const cleaned = String(text || '').trim();
+      if (!cleaned) return 0;
+      return cleaned.split(/\s+/).length;
     }
 
     function showToast(type, message) {
       const container = document.getElementById('toast-container');
       if (!container) return;
-      if (toastTimer) clearTimeout(toastTimer);
 
       const palette =
         type === 'error'
-          ? 'bg-[#fff1f2] border-[#e11d48] text-[#881337]'
+          ? 'bg-[#fff1f2] border-[#e11d48] text-[#9f1239]'
           : type === 'success'
           ? 'bg-[#ecfdf5] border-[#059669] text-[#065f46]'
           : 'bg-[#f0f7ff] border-[#547da6] text-[#124375]';
 
-      container.innerHTML = `
-        <div class="pointer-events-auto border-2 px-3 py-2 shadow-md text-xs font-extrabold animate-pop ${palette}">
-          ${escapeHtml(message)}
-        </div>
-      `;
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto mb-2 p-2.5 border-2 shadow-lg text-xs font-extrabold rounded animate-pop ${palette}`;
+      toast.textContent = message;
+      container.appendChild(toast);
 
-      toastTimer = setTimeout(() => {
-        if (container) container.innerHTML = '';
-      }, 3800);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3400);
     }
 
     function copyTextToClipboard(text, successMsg = 'Đã sao chép vào bộ nhớ tạm!') {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
       try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
         document.execCommand('copy');
-        document.body.removeChild(ta);
         showToast('success', successMsg);
-      } catch (err) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast('success', successMsg));
-        } else {
-          showToast('error', 'Không thể tự động sao chép, vui lòng bôi đen và nhấn Ctrl+C.');
-        }
+      } catch (e) {
+        showToast('error', 'Không thể sao chép tự động, vui lòng bôi đen và nhấn Ctrl+C.');
       }
+      document.body.removeChild(textarea);
     }
 
-    function copyPromptTemplateById(tplId) {
-      const tpl = PROMPT_TEMPLATES.find((item) => item.id === tplId);
-      if (!tpl) return;
-      copyTextToClipboard(
-        `[SYSTEM]\n${tpl.systemPrompt}\n\n[USER]\n${tpl.userTemplate}`,
-        `Đã sao chép trọn bộ ${tpl.title}!`
-      );
+    function closeCloudIntro() {
+      const overlay = document.getElementById('y2k-cloud-intro');
+      if (!overlay) return;
+      overlay.classList.add('is-closing');
+      setTimeout(() => {
+        overlay.style.display = 'none';
+      }, 620);
     }
 
-    function copyToneAlternativeByIndex(idx) {
-      const res = state.analysisResult;
-      if (!res || !res.toneRefinements || !res.toneRefinements[idx]) return;
-      copyTextToClipboard(res.toneRefinements[idx].academicAlternative, 'Đã chép cụm từ thay thế!');
+    function replayCloudIntro() {
+      const overlay = document.getElementById('y2k-cloud-intro');
+      if (!overlay) return;
+      overlay.style.display = 'flex';
+      overlay.classList.remove('is-closing');
     }
 
     function updateVerifiedFlagNote(idx, value) {
       const res = state.analysisResult;
       if (!res || !res.verificationFlags || !res.verificationFlags[idx]) return;
-      const flag = res.verificationFlags[idx];
-      const key = flag.id || `flag-${idx + 1}`;
-      if (!state.verifiedFlags[key]) {
-        state.verifiedFlags[key] = { verified: false, sourceNote: '', searchHint: '' };
-      }
-      state.verifiedFlags[key].sourceNote = value;
+      const key = res.verificationFlags[idx].id || `flag-${idx + 1}`;
+      const cur = state.verifiedFlags[key] || { verified: false, sourceNote: '', searchHint: '' };
+      cur.sourceNote = value;
+      state.verifiedFlags[key] = cur;
     }
 
     function toggleVerifiedFlagStatus(idx) {
       const res = state.analysisResult;
       if (!res || !res.verificationFlags || !res.verificationFlags[idx]) return;
-      const flag = res.verificationFlags[idx];
-      const key = flag.id || `flag-${idx + 1}`;
+      const key = res.verificationFlags[idx].id || `flag-${idx + 1}`;
       const cur = state.verifiedFlags[key] || { verified: false, sourceNote: '', searchHint: '' };
-      if (!cur.verified && !cur.sourceNote.trim()) {
-        showToast('info', 'Hãy nhập ghi chú nguồn gốc trước khi xác nhận nhé!');
-        return;
-      }
       cur.verified = !cur.verified;
       state.verifiedFlags[key] = cur;
+      if (cur.verified) {
+        addRevisionLog(`Xác minh Cờ nguồn #${idx + 1}`, cur.sourceNote || 'Đã đối chiếu nguồn tin', state.editedDraft);
+      }
       render();
     }
 
-    function applyFolderStaticAssets() {
-      const bgCandidates = ['images/bg.jpg', 'images/bg.png', 'images/bg.webp'];
-      const tryBg = (idx) => {
-        if (idx >= bgCandidates.length) return;
-        const img = new Image();
-        img.onload = () => {
-          document.body.style.setProperty('--folder-body-bg', `url("${bgCandidates[idx]}")`);
-          document.body.classList.add('has-folder-bg');
-        };
-        img.onerror = () => tryBg(idx + 1);
-        img.src = bgCandidates[idx];
-      };
-      tryBg(0);
+    function copyToneAlternativeByIndex(idx) {
+      const res = state.analysisResult;
+      if (!res || !res.toneRefinements || !res.toneRefinements[idx]) return;
+      copyTextToClipboard(res.toneRefinements[idx].academicAlternative, 'Đã sao chép cụm từ gợi ý!');
+    }
 
-      const navCandidates = ['images/nav-bg.jpg', 'images/nav-bg.png', 'images/nav-bg.webp'];
-      const tryNav = (idx) => {
-        if (idx >= navCandidates.length) return;
-        const img = new Image();
-        img.onload = () => {
-          document.documentElement.style.setProperty('--nav-header-custom-bg', `url("${navCandidates[idx]}")`);
-        };
-        img.onerror = () => tryNav(idx + 1);
-        img.src = navCandidates[idx];
+    function copyPromptTemplateById(id) {
+      const tpl = PROMPT_TEMPLATES.find((p) => p.id === id);
+      if (!tpl) return;
+      copyTextToClipboard(tpl.systemPrompt, `Đã sao chép ${tpl.title}!`);
+    }
+
+    function applyFolderStaticAssets() {
+      const bgProbe = new Image();
+      bgProbe.onload = () => {
+        document.documentElement.style.setProperty('--folder-body-bg', 'url("images/bg.webp")');
+        document.body.classList.add('has-folder-bg');
       };
-      tryNav(0);
+      bgProbe.src = 'images/bg.webp';
     }
 
     // =========================================================================
-    // 4. TRÌNH PHÁT NHẠC MP3 CỐ ĐỊNH TRONG THƯ MỤC mp3/ + SÓNG EQUALIZER
+    // 4. TRÌNH PHÁT NHẠC MP3 Y2K (TỰ DÒ TỆP TRONG THƯ MỤC MUSIC/HOẶC IMAGES/)
     // =========================================================================
+    let hiddenAudioEl = null;
+    let eqFallbackInterval = null;
+
+    function formatSecondsMMSS(sec) {
+      if (!isFinite(sec) || sec < 0) return '00:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
     function getCurrentMp3Track() {
-      if (!state.mp3Tracks || state.mp3Tracks.length === 0) {
-        return { title: 'folder mp3/ trống', src: '' };
+      if (state.mp3Tracks.length === 0) {
+        return { title: 'study_lofi_ussh27.mp3', url: '' };
       }
-      const idx = state.mp3CurrentIndex % state.mp3Tracks.length;
-      return state.mp3Tracks[idx];
+      return state.mp3Tracks[state.mp3CurrentIndex % state.mp3Tracks.length];
     }
 
     function initHiddenAudioElement() {
-      let audio = document.getElementById('rice-audio-player');
-      if (!audio) {
-        audio = document.createElement('audio');
-        audio.id = 'rice-audio-player';
-        audio.preload = 'metadata';
-        audio.crossOrigin = 'anonymous';
-        document.body.appendChild(audio);
-      }
+      if (hiddenAudioEl) return;
+      hiddenAudioEl = document.createElement('audio');
+      hiddenAudioEl.preload = 'metadata';
+      hiddenAudioEl.volume = state.mp3Volume / 100;
 
-      audio.volume = state.mp3IsMuted ? 0 : state.mp3Volume / 100;
-      audio.muted = state.mp3IsMuted;
+      hiddenAudioEl.addEventListener('timeupdate', () => {
+        if (!hiddenAudioEl.duration) return;
+        state.mp3Progress = (hiddenAudioEl.currentTime / hiddenAudioEl.duration) * 100;
+        state.mp3CurrentTime = formatSecondsMMSS(hiddenAudioEl.currentTime);
+        state.mp3Duration = formatSecondsMMSS(hiddenAudioEl.duration);
+        updateMp3PlayerUI();
+      });
 
-      audio.ontimeupdate = () => {
-        const cur = audio.currentTime || 0;
-        const dur = audio.duration || 0;
-        state.mp3CurrentTime = formatTime(cur);
-        state.mp3Duration = formatTime(dur);
-        state.mp3Progress = dur > 0 ? (cur / dur) * 100 : 0;
-
-        const seekEl = document.getElementById('rice-mp3-seek');
-        const curEl = document.getElementById('rice-mp3-cur');
-        const durEl = document.getElementById('rice-mp3-dur');
-        if (seekEl) seekEl.value = Math.round(state.mp3Progress);
-        if (curEl) curEl.textContent = state.mp3CurrentTime;
-        if (durEl) durEl.textContent = state.mp3Duration;
-      };
-
-      audio.onloadedmetadata = () => {
-        state.mp3Duration = formatTime(audio.duration || 0);
-        const durEl = document.getElementById('rice-mp3-dur');
-        if (durEl) durEl.textContent = state.mp3Duration;
-      };
-
-      audio.onended = () => {
+      hiddenAudioEl.addEventListener('ended', () => {
         skipToNextMp3Track(true);
-      };
+      });
 
-      audio.onpause = () => {
+      hiddenAudioEl.addEventListener('error', () => {
         state.mp3IsPlaying = false;
         updateMp3PlayerUI();
-      };
-
-      audio.onplay = () => {
-        state.mp3IsPlaying = true;
-        updateMp3PlayerUI();
-        startEqualizerLoop();
-      };
+      });
     }
 
-    function setupAudioVisualizer(audio) {
-      if (analyserNode) return;
-      try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
-        audioCtx = new AudioContextClass();
-        const source = audioCtx.createMediaElementSource(audio);
-        analyserNode = audioCtx.createAnalyser();
-        analyserNode.fftSize = 32;
-        source.connect(analyserNode);
-        analyserNode.connect(audioCtx.destination);
-      } catch (e) {
-        analyserNode = null;
+    function discoverFolderMp3Playlist() {
+      // Danh sách tên tệp gợi ý trong thư mục music/ hoặc images/ (1.mp3 .. 20.mp3)
+      const candidates = [];
+      for (let i = 1; i <= 20; i++) {
+        candidates.push({ title: `track_${String(i).padStart(2, '0')}.mp3`, url: `music/${i}.mp3` });
       }
-    }
-
-    function startEqualizerLoop() {
-      if (eqAnimFrameId) cancelAnimationFrame(eqAnimFrameId);
-      const dataArray = analyserNode ? new Uint8Array(analyserNode.frequencyBinCount) : null;
-
-      const tick = () => {
-        const eqContainer = document.getElementById('rice-mp3-eq');
-        if (!eqContainer) return;
-        const bars = eqContainer.querySelectorAll('.rice-eq-bar');
-
-        if (!state.mp3IsPlaying) {
-          bars.forEach((bar) => {
-            bar.classList.remove('fallback-anim');
-            bar.style.height = '20%';
-          });
-          return;
-        }
-
-        if (analyserNode && dataArray) {
-          analyserNode.getByteFrequencyData(dataArray);
-          const hasSignal = dataArray.some((v) => v > 0);
-          if (hasSignal) {
-            bars.forEach((bar, i) => {
-              bar.classList.remove('fallback-anim');
-              const val = dataArray[i % dataArray.length] || 0;
-              const pct = Math.max(18, Math.min(100, Math.round((val / 255) * 100)));
-              bar.style.height = `${pct}%`;
-            });
-          } else {
-            bars.forEach((bar, i) => {
-              bar.classList.add('fallback-anim');
-              bar.style.animationDelay = `${(i % 5) * 0.11}s`;
-            });
-          }
-        } else {
-          bars.forEach((bar, i) => {
-            bar.classList.add('fallback-anim');
-            bar.style.animationDelay = `${(i % 5) * 0.11}s`;
-          });
-        }
-
-        eqAnimFrameId = requestAnimationFrame(tick);
-      };
-
-      eqAnimFrameId = requestAnimationFrame(tick);
-    }
-
-    function playMp3TrackAtIndex(index) {
-      const audio = document.getElementById('rice-audio-player');
-      if (!audio || state.mp3Tracks.length === 0) return;
-
-      state.mp3CurrentIndex = (index + state.mp3Tracks.length) % state.mp3Tracks.length;
-      const track = getCurrentMp3Track();
-      state.mp3Progress = 0;
-      state.mp3CurrentTime = '00:00';
-      state.mp3Duration = '00:00';
-      updateMp3PlayerUI();
-
-      setupAudioVisualizer(audio);
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
+      state.mp3Tracks = candidates;
+      if (hiddenAudioEl && state.mp3Tracks[0]) {
+        hiddenAudioEl.src = state.mp3Tracks[0].url;
       }
-
-      audio.src = track.src;
-      audio
-        .play()
-        .then(() => {
-          state.mp3IsPlaying = true;
-          updateMp3PlayerUI();
-          startEqualizerLoop();
-        })
-        .catch(() => {
-          state.mp3IsPlaying = false;
-          updateMp3PlayerUI();
-          showToast('info', `Chưa tìm thấy tệp "${track.src}" trong thư mục mp3/.`);
-        });
-    }
-
-    function toggleMp3PlayPause() {
-      const audio = document.getElementById('rice-audio-player');
-      if (!audio) return;
-
-      const track = getCurrentMp3Track();
-      if (!track.src) {
-        showToast('info', 'Hãy đặt các tệp .mp3 vào thư mục mp3/ để phát nhạc!');
-        return;
-      }
-
-      setupAudioVisualizer(audio);
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-
-      if (!audio.src || !audio.src.endsWith(encodeURI(track.src))) {
-        playMp3TrackAtIndex(state.mp3CurrentIndex);
-        return;
-      }
-
-      if (audio.paused) {
-        audio
-          .play()
-          .then(() => {
-            state.mp3IsPlaying = true;
-            updateMp3PlayerUI();
-            startEqualizerLoop();
-          })
-          .catch(() => {
-            showToast('info', `Không phát được "${track.src}". Kiểm tra lại tệp trong folder mp3/.`);
-          });
-      } else {
-        audio.pause();
-        state.mp3IsPlaying = false;
-        updateMp3PlayerUI();
-      }
-    }
-
-    function skipToNextMp3Track(isAutoNext = false) {
-      if (state.mp3Tracks.length === 0) return;
-      const nextIndex = (state.mp3CurrentIndex + 1) % state.mp3Tracks.length;
-      if (state.mp3IsPlaying || isAutoNext) {
-        playMp3TrackAtIndex(nextIndex);
-      } else {
-        state.mp3CurrentIndex = nextIndex;
-        state.mp3Progress = 0;
-        state.mp3CurrentTime = '00:00';
-        state.mp3Duration = '00:00';
-        const audio = document.getElementById('rice-audio-player');
-        if (audio) audio.src = getCurrentMp3Track().src;
-        updateMp3PlayerUI();
-      }
-    }
-
-    function seekMp3Playback(val) {
-      const audio = document.getElementById('rice-audio-player');
-      if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
-      audio.currentTime = (Number(val) / 100) * audio.duration;
-    }
-
-    function setMp3Volume(val) {
-      const audio = document.getElementById('rice-audio-player');
-      const num = Math.max(0, Math.min(100, Number(val)));
-      state.mp3Volume = num;
-      state.mp3IsMuted = num === 0;
-      if (audio) {
-        audio.muted = state.mp3IsMuted;
-        audio.volume = num / 100;
-      }
-      updateMp3PlayerUI();
-    }
-
-    function toggleMp3Mute() {
-      const audio = document.getElementById('rice-audio-player');
-      state.mp3IsMuted = !state.mp3IsMuted;
-      if (!state.mp3IsMuted && state.mp3Volume === 0) {
-        state.mp3Volume = 70;
-      }
-      if (audio) {
-        audio.muted = state.mp3IsMuted;
-        audio.volume = state.mp3IsMuted ? 0 : state.mp3Volume / 100;
-      }
-      updateMp3PlayerUI();
     }
 
     function updateMp3PlayerUI() {
       const track = getCurrentMp3Track();
-      const indexEl = document.getElementById('rice-mp3-index');
+      const idxEl = document.getElementById('rice-mp3-index');
       const titleEl = document.getElementById('rice-mp3-title');
+      const curEl = document.getElementById('rice-mp3-cur');
+      const durEl = document.getElementById('rice-mp3-dur');
+      const seekEl = document.getElementById('rice-mp3-seek');
+      const playBtn = document.getElementById('rice-mp3-play-btn');
+      const muteBtn = document.getElementById('rice-mp3-mute-btn');
+      const volLabel = document.getElementById('rice-mp3-vol-label');
       const eqEl = document.getElementById('rice-mp3-eq');
-      const playBtnEl = document.getElementById('rice-mp3-play-btn');
-      const muteBtnEl = document.getElementById('rice-mp3-mute-btn');
-      const volSliderEl = document.getElementById('rice-mp3-vol-slider');
-      const volLabelEl = document.getElementById('rice-mp3-vol-label');
 
-      if (indexEl) {
-        indexEl.textContent = state.mp3Tracks.length > 0 ? `${state.mp3CurrentIndex + 1}/${state.mp3Tracks.length}` : '0/0';
+      if (idxEl) {
+        idxEl.textContent = state.mp3Tracks.length > 0 ? `${state.mp3CurrentIndex + 1}/${state.mp3Tracks.length}` : '0/0';
       }
       if (titleEl) {
         titleEl.textContent = `${state.mp3IsPlaying ? '▶' : '♪'} ${track.title}`;
         titleEl.title = track.title;
       }
+      if (curEl) curEl.textContent = state.mp3CurrentTime;
+      if (durEl) durEl.textContent = state.mp3Duration;
+      if (seekEl) seekEl.value = String(Math.round(state.mp3Progress));
+      if (playBtn) playBtn.textContent = state.mp3IsPlaying ? '❚❚ Dừng' : '▶ Phát';
+      if (muteBtn) {
+        muteBtn.textContent = state.mp3IsMuted || state.mp3Volume === 0 ? '🔇' : state.mp3Volume < 50 ? '🔉' : '🔊';
+      }
+      if (volLabel) volLabel.textContent = `${state.mp3IsMuted ? 0 : state.mp3Volume}%`;
       if (eqEl) {
         eqEl.classList.toggle('rice-eq-playing', state.mp3IsPlaying);
-      }
-      if (playBtnEl) {
-        playBtnEl.textContent = state.mp3IsPlaying ? '❚❚ Pause' : '▶ Play';
-      }
-      const effectiveVol = state.mp3IsMuted ? 0 : state.mp3Volume;
-      if (muteBtnEl) {
-        muteBtnEl.textContent = effectiveVol === 0 ? '🔇' : effectiveVol < 50 ? '🔉' : '🔊';
-      }
-      if (volSliderEl) {
-        volSliderEl.value = effectiveVol;
-      }
-      if (volLabelEl) {
-        volLabelEl.textContent = `${effectiveVol}%`;
+        eqEl.querySelectorAll('.rice-eq-bar').forEach((bar, i) => {
+          bar.classList.toggle('fallback-anim', state.mp3IsPlaying);
+          bar.style.animationDelay = `${i * 0.08}s`;
+        });
       }
     }
 
-    async function discoverFolderMp3Playlist() {
-      try {
-        const res = await fetch('mp3/playlist.json', { cache: 'no-store' });
-        if (res.ok) {
-          const list = await res.json();
-          if (Array.isArray(list) && list.length > 0) {
-            state.mp3Tracks = list.map((item) => {
-              if (typeof item === 'string') {
-                const clean = item.replace(/^mp3\//i, '');
-                return { title: clean, src: `mp3/${clean}` };
-              }
-              return {
-                title: item.title || item.src.split('/').pop(),
-                src: item.src.startsWith('mp3/') ? item.src : `mp3/${item.src}`
-              };
-            });
-            state.mp3CurrentIndex = 0;
-            updateMp3PlayerUI();
-            return;
-          }
-        }
-      } catch (e) {}
-
-      const available = [];
-      await Promise.all(
-        MP3_PLAYLIST.map(async (item) => {
-          try {
-            const headRes = await fetch(item.src, { method: 'HEAD' });
-            if (headRes.ok) available.push(item);
-          } catch (e) {}
-        })
-      );
-
-      if (available.length > 0) {
-        state.mp3Tracks = available;
-        state.mp3CurrentIndex = 0;
+    function toggleMp3PlayPause() {
+      initHiddenAudioElement();
+      if (state.mp3IsPlaying) {
+        state.mp3IsPlaying = false;
+        if (hiddenAudioEl) hiddenAudioEl.pause();
+        if (eqFallbackInterval) clearInterval(eqFallbackInterval);
         updateMp3PlayerUI();
+        return;
+      }
+
+      state.mp3IsPlaying = true;
+      updateMp3PlayerUI();
+      if (hiddenAudioEl) {
+        const track = getCurrentMp3Track();
+        if (track.url && !hiddenAudioEl.src.endsWith(track.url)) {
+          hiddenAudioEl.src = track.url;
+        }
+        hiddenAudioEl.play().catch(() => {
+          // Chạy bộ đếm mô phỏng nhẹ nhàng nếu chưa đặt tệp .mp3 vào thư mục music/
+          if (eqFallbackInterval) clearInterval(eqFallbackInterval);
+          let simSec = 0;
+          state.mp3Duration = '02:30';
+          eqFallbackInterval = setInterval(() => {
+            if (!state.mp3IsPlaying) return;
+            simSec = (simSec + 1) % 150;
+            state.mp3CurrentTime = formatSecondsMMSS(simSec);
+            state.mp3Progress = (simSec / 150) * 100;
+            updateMp3PlayerUI();
+          }, 1000);
+        });
       }
     }
 
+    function skipToNextMp3Track(autoPlay = false) {
+      if (state.mp3Tracks.length === 0) return;
+      state.mp3CurrentIndex = (state.mp3CurrentIndex + 1) % state.mp3Tracks.length;
+      state.mp3Progress = 0;
+      state.mp3CurrentTime = '00:00';
+      const track = getCurrentMp3Track();
+      if (hiddenAudioEl && track.url) {
+        hiddenAudioEl.src = track.url;
+        if (state.mp3IsPlaying || autoPlay) {
+          state.mp3IsPlaying = true;
+          hiddenAudioEl.play().catch(() => {});
+        }
+      }
+      updateMp3PlayerUI();
+    }
+
+    function seekMp3Playback(val) {
+      const pct = Number(val) || 0;
+      state.mp3Progress = pct;
+      if (hiddenAudioEl && isFinite(hiddenAudioEl.duration) && hiddenAudioEl.duration > 0) {
+        hiddenAudioEl.currentTime = (pct / 100) * hiddenAudioEl.duration;
+      }
+      updateMp3PlayerUI();
+    }
+
+    function toggleMp3Mute() {
+      state.mp3IsMuted = !state.mp3IsMuted;
+      if (hiddenAudioEl) hiddenAudioEl.muted = state.mp3IsMuted;
+      updateMp3PlayerUI();
+    }
+
+    function setMp3Volume(val) {
+      state.mp3Volume = Math.max(0, Math.min(100, Number(val) || 0));
+      state.mp3IsMuted = state.mp3Volume === 0;
+      if (hiddenAudioEl) {
+        hiddenAudioEl.volume = state.mp3Volume / 100;
+        hiddenAudioEl.muted = state.mp3IsMuted;
+      }
+      updateMp3PlayerUI();
+    }
+
     // =========================================================================
-    // 5. WIDGET LỊCH NHỎ PHONG CÁCH RICE.PLACE
+    // 5. WIDGET LỊCH PASTEL (CALENDAR2.HTML) & Ô VUÔNG PIXEL (RICEWIDGET.HTML)
     // =========================================================================
+    const RICE_SQUARE_BANNERS = [
+      { primary: 'ricelink7.png', fallback: 'https://rice.place/ricelink/ricelink7.png', label: 'ricelink7' },
+      { primary: 'images/ricelink7.png', fallback: 'https://rice.place/image/flyingtoro.gif', label: 'toro sky' },
+      { primary: 'https://rice.place/ricelink/ricelink2.png', fallback: 'https://rice.place/ricelink/ricelink6.png', label: 'rice.place' },
+      { primary: 'https://rice.place/ricelink/ricelink9.png', fallback: 'https://rice.place/ricelink/ricelink10.png', label: 'ussh 27' }
+    ];
+
+    let riceWidgetBannerIdx = 0;
+    let riceWidgetTimerId = null;
+
+    function cycleRiceSquareBanner() {
+      riceWidgetBannerIdx = (riceWidgetBannerIdx + 1) % RICE_SQUARE_BANNERS.length;
+      const item = RICE_SQUARE_BANNERS[riceWidgetBannerIdx];
+      const imgEl = document.getElementById('rice-square-widget-img');
+      const tagEl = document.getElementById('rice-square-widget-tag');
+      if (imgEl) {
+        imgEl.dataset.fallback = item.fallback;
+        imgEl.src = item.primary;
+      }
+      if (tagEl) {
+        tagEl.textContent = item.label;
+      }
+    }
+
+    function startRiceSquareWidgetRotation() {
+      if (riceWidgetTimerId) clearInterval(riceWidgetTimerId);
+      riceWidgetTimerId = setInterval(cycleRiceSquareBanner, 18000);
+    }
+
     function renderMiniCalendarWidget() {
       const now = new Date();
       const year = now.getFullYear();
@@ -1428,34 +1724,77 @@
       const firstDay = new Date(year, month, 1).getDay();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-      let cells = '';
+      let rowsHtml = '';
+      let currentCell = 0;
+      let rowCells = '';
+
       for (let i = 0; i < firstDay; i++) {
-        cells += `<span class="py-0.5 text-transparent">.</span>`;
+        rowCells += `<td class="date">&nbsp;</td>`;
+        currentCell++;
       }
+
       for (let d = 1; d <= daysInMonth; d++) {
         const isToday = d === today;
-        cells += `
-          <span class="py-0.5 text-center ${
-            isToday
-              ? 'bg-[#7fa6cc] text-white font-extrabold rounded-sm'
-              : 'text-[#124375] font-semibold'
-          }">${d}</span>
-        `;
+        rowCells += `<td class="date">${isToday ? `<span class="rice-cal2-today">${d}</span>` : d}</td>`;
+        currentCell++;
+        if (currentCell === 7) {
+          rowsHtml += `<tr>${rowCells}</tr>`;
+          rowCells = '';
+          currentCell = 0;
+        }
+      }
+
+      if (currentCell > 0) {
+        while (currentCell < 7) {
+          rowCells += `<td class="date">&nbsp;</td>`;
+          currentCell++;
+        }
+        rowsHtml += `<tr>${rowCells}</tr>`;
       }
 
       return `
-        <div class="rice-box text-[10px]">
-          <div class="rice-box-header justify-center">
-            <span>${monthNames[month]} ${year}</span>
-          </div>
-          <div class="p-1.5 bg-white">
-            <div class="grid grid-cols-7 text-center font-extrabold text-[#4e7399] border-b border-[#dce8f5] pb-0.5 mb-0.5">
-              <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
-            </div>
-            <div class="grid grid-cols-7 gap-y-0.5 font-mono text-[9.5px]">
-              ${cells}
-            </div>
-          </div>
+        <table class="rice-cal2-table select-none" aria-label="Lịch tháng ${monthNames[month]} ${year}">
+          <tbody>
+            <tr>
+              <td colspan="7" class="rice-cal2-header">
+                ${monthNames[month]} ${year}
+              </td>
+            </tr>
+            <tr>
+              <td class="end">S</td>
+              <td class="day">M</td>
+              <td class="day">T</td>
+              <td class="day">W</td>
+              <td class="day">Th</td>
+              <td class="day">F</td>
+              <td class="end">S</td>
+            </tr>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderRiceSquareWidget() {
+      const first = RICE_SQUARE_BANNERS[riceWidgetBannerIdx];
+      return `
+        <div
+          onclick="cycleRiceSquareBanner()"
+          class="rice-square-widget cursor-pointer shadow-sm"
+          title="Bấm để đổi sticker pixel (ricelink7.png)"
+        >
+          <img
+            id="rice-square-widget-img"
+            src="${escapeHtml(first.primary)}"
+            data-fallback="${escapeHtml(first.fallback)}"
+            alt="Pixel Mascot Widget"
+            onerror="
+              if (this.dataset.fallback && this.src !== this.dataset.fallback) {
+                this.src = this.dataset.fallback;
+              }
+            "
+          />
+          <span id="rice-square-widget-tag" class="rice-square-widget-tag">${escapeHtml(first.label)}</span>
         </div>
       `;
     }
@@ -1526,25 +1865,45 @@
       if (typeof data === 'string') return data;
       if (typeof data.text === 'string' && data.text.trim()) return data.text;
       if (typeof data.result === 'string' && data.result.trim()) return data.result;
+      if (data.result && typeof data.result === 'object') {
+        if (typeof data.result.response === 'string' && data.result.response.trim()) return data.result.response;
+        if (typeof data.result.text === 'string' && data.result.text.trim()) return data.result.text;
+      }
       if (typeof data.response === 'string' && data.response.trim()) return data.response;
+      if (typeof data.output === 'string' && data.output.trim()) return data.output;
+      if (typeof data.answer === 'string' && data.answer.trim()) return data.answer;
+      if (typeof data.content === 'string' && data.content.trim()) return data.content;
       if (
-        data.candidates &&
+        Array.isArray(data.choices) &&
+        data.choices[0] &&
+        data.choices[0].message &&
+        typeof data.choices[0].message.content === 'string'
+      ) {
+        return data.choices[0].message.content;
+      }
+      if (
+        Array.isArray(data.candidates) &&
         data.candidates[0] &&
         data.candidates[0].content &&
-        data.candidates[0].content.parts &&
-        data.candidates[0].content.parts[0] &&
-        typeof data.candidates[0].content.parts[0].text === 'string'
+        Array.isArray(data.candidates[0].content.parts)
       ) {
-        return data.candidates[0].content.parts[0].text;
+        const joinedParts = data.candidates[0].content.parts
+          .filter((p) => p && typeof p.text === 'string' && !p.thought)
+          .map((p) => p.text)
+          .join('\n')
+          .trim();
+        if (joinedParts) return joinedParts;
       }
       return '';
     }
 
     function parseJsonFromAIResponse(rawText) {
       if (rawText && typeof rawText === 'object') return rawText;
+      const openFence = new RegExp('^\\x60\\x60\\x60(?:json)?\\s*', 'i');
+      const closeFence = new RegExp('\\s*\\x60\\x60\\x60$', 'i');
       const cleaned = String(rawText || '')
-        .replace(/^```(?:json)?\s*/i, '')
-        .replace(/\s*```$/i, '')
+        .replace(openFence, '')
+        .replace(closeFence, '')
         .trim();
 
       try {
@@ -1559,61 +1918,173 @@
       }
     }
 
-    /**
-     * Gọi Cloudflare Worker Proxy theo đúng hợp đồng API:
-     * POST https://calm-heart-fe62.toanvan675.workers.dev
-     * Body: { systemPrompt, userPrompt, mode } ('json' | 'text')
-     */
-    async function callCloudflareWorkerAI(systemPrompt, userPrompt, mode = 'json') {
-      const url = (AI_WORKER_URL || '').trim();
-      if (!url) {
-        throw new Error('NO_WORKER_CONFIGURED');
-      }
-
+    async function executeWorkerFetchWithTimeout(url, headers, bodyString, timeoutMs = 45000) {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 22000);
-
+      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
       try {
         const res = await fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ systemPrompt, userPrompt, mode }),
+          headers,
+          body: bodyString,
           signal: controller.signal
         });
         clearTimeout(timeoutId);
-
-        if (!res.ok) {
-          let errDetail = `HTTP ${res.status}`;
-          try {
-            const errBody = await res.text();
-            if (errBody) errDetail += ` (${errBody.slice(0, 80)})`;
-          } catch (e) {}
-          throw new Error(errDetail);
-        }
-
-        const data = await res.json();
-        if (data && data.error) {
-          throw new Error(typeof data.error === 'string' ? data.error : JSON.stringify(data.error));
-        }
-
-        const text = extractTextFromWorkerPayload(data);
-        if (!text && typeof data === 'object' && (data.rubricBreakdown || data.verificationFlags)) {
-          return JSON.stringify(data);
-        }
-        if (!text) {
-          throw new Error('Worker trả về phản hồi rỗng.');
-        }
-        return text;
+        return res;
       } catch (err) {
         clearTimeout(timeoutId);
         if (err && err.name === 'AbortError') {
-          throw new Error('Quá thời gian chờ phản hồi từ Cloudflare Worker (22s).');
+          throw new Error(`Quá thời gian chờ phản hồi từ Worker (${Math.round(timeoutMs / 1000)}s).`);
         }
         throw err;
       }
     }
 
-    function splitDraftIntoChunks(text, maxChars = 2400) {
+    /**
+     * Gọi Cloudflare Worker Proxy đa tương thích:
+     * 1. Gửi chuẩn { systemPrompt, userPrompt, mode, prompt } với application/json
+     * 2. Nếu trình duyệt chặn CORS preflight (Failed to fetch), tự thử lại bằng text/plain (không kích hoạt OPTIONS preflight)
+     * 3. Nếu Worker trả HTTP 400/422 (yêu cầu chuẩn Gemini contents), tự chuyển sang payload contents/systemInstruction
+     * 4. Tự động thử lại 1 lần nếu gặp lỗi tạm thời (429/502/503/504)
+     */
+    async function callCloudflareWorkerAI(systemPrompt, userPrompt, mode = 'json') {
+      const url = (state.workerUrl || DEFAULT_AI_WORKER_URL || '').trim();
+      if (!url) {
+        throw new Error('Chưa cấu hình URL Cloudflare Worker.');
+      }
+
+      const primaryBody = JSON.stringify({
+        systemPrompt,
+        userPrompt,
+        mode,
+        prompt: `${systemPrompt}\n\n${userPrompt}`
+      });
+
+      const geminiNativeBody = JSON.stringify({
+        contents: [
+          {
+            role: 'user',
+            parts: [{ text: userPrompt }]
+          }
+        ],
+        systemInstruction: {
+          parts: [{ text: systemPrompt }]
+        },
+        generationConfig: mode === 'json' ? { responseMimeType: 'application/json' } : {}
+      });
+
+      const sendRequest = async () => {
+        let res;
+        try {
+          res = await executeWorkerFetchWithTimeout(
+            url,
+            { 'Content-Type': 'application/json' },
+            primaryBody,
+            45000
+          );
+        } catch (firstErr) {
+          const isNetworkOrCors =
+            firstErr instanceof TypeError ||
+            /failed to fetch|networkerror|load failed/i.test(String(firstErr && firstErr.message));
+          if (isNetworkOrCors) {
+            try {
+              res = await executeWorkerFetchWithTimeout(
+                url,
+                { 'Content-Type': 'text/plain;charset=UTF-8' },
+                primaryBody,
+                45000
+              );
+            } catch (secondErr) {
+              throw new Error(
+                'Không thể kết nối tới Worker (lỗi mạng, CORS chưa bật trên Worker hoặc sai URL).'
+              );
+            }
+          } else {
+            throw firstErr;
+          }
+        }
+
+        // Nếu Worker kỳ vọng cấu trúc Gemini native { contents, systemInstruction }
+        if (res.status === 400 || res.status === 422) {
+          const fallbackRes = await executeWorkerFetchWithTimeout(
+            url,
+            { 'Content-Type': 'application/json' },
+            geminiNativeBody,
+            45000
+          );
+          if (fallbackRes.ok) {
+            res = fallbackRes;
+          }
+        }
+
+        if (!res.ok) {
+          let errDetail = `HTTP ${res.status}`;
+          try {
+            const errBody = await res.text();
+            if (errBody) {
+              try {
+                const parsedErr = JSON.parse(errBody);
+                const msg =
+                  parsedErr.error?.message ||
+                  (typeof parsedErr.error === 'string' ? parsedErr.error : '') ||
+                  parsedErr.message ||
+                  errBody;
+                errDetail += `: ${String(msg).slice(0, 120)}`;
+              } catch (e) {
+                errDetail += `: ${errBody.replace(/<[^>]*>/g, ' ').trim().slice(0, 120)}`;
+              }
+            }
+          } catch (e) {}
+          const httpError = new Error(errDetail);
+          httpError.status = res.status;
+          throw httpError;
+        }
+
+        const rawResponseText = await res.text();
+        if (!rawResponseText || !rawResponseText.trim()) {
+          throw new Error('Worker trả về nội dung rỗng.');
+        }
+
+        let data = null;
+        try {
+          data = JSON.parse(rawResponseText);
+        } catch (e) {
+          // Trường hợp Worker trả trực tiếp chuỗi văn bản/JSON không bọc object
+          return rawResponseText.trim();
+        }
+
+        if (data && data.error) {
+          const errMsg =
+            data.error.message ||
+            (typeof data.error === 'string' ? data.error : JSON.stringify(data.error));
+          throw new Error(`Lỗi từ Worker: ${errMsg}`);
+        }
+
+        const extracted = extractTextFromWorkerPayload(data);
+        if (extracted) return extracted;
+
+        if (
+          typeof data === 'object' &&
+          (data.rubricBreakdown || data.verificationFlags || data.toneRefinements)
+        ) {
+          return JSON.stringify(data);
+        }
+
+        throw new Error('Không đọc được trường dữ liệu phản hồi từ Worker.');
+      };
+
+      try {
+        return await sendRequest();
+      } catch (err) {
+        const transient = err && [429, 502, 503, 504].includes(err.status);
+        if (transient) {
+          await new Promise((r) => setTimeout(r, 1500));
+          return await sendRequest();
+        }
+        throw err;
+      }
+    }
+
+    function splitDraftIntoChunks(text, maxChars = 4500) {
       const paragraphs = text.split(/\n+/);
       const chunks = [];
       let current = '';
@@ -1752,11 +2223,12 @@
       const localBase = runLocalHeuristicAnalysis(topic, rubric, draft);
       if (mode === 'local') {
         state.workerConnected = false;
-        state.usedEngineLabel = 'Bộ lọc Học thuật Sâu (Local)';
+        state.workerLastError = '';
+        state.usedEngineLabel = 'Quét cấp tốc (Java Script)';
         return { result: localBase, workerSucceeded: false, errorReason: '' };
       }
 
-      const chunks = splitDraftIntoChunks(draft, 2400);
+      const chunks = splitDraftIntoChunks(draft, 4500);
       const mergedFlags = [...localBase.verificationFlags];
       const mergedTones = [...localBase.toneRefinements];
       let remoteSummary = '';
@@ -1896,9 +2368,10 @@ ${chunks[i]}`;
       }
 
       state.workerConnected = workerSucceeded;
+      state.workerLastError = workerSucceeded ? '' : lastWorkerError;
       state.usedEngineLabel = workerSucceeded
         ? `Cloudflare Worker AI + Từ điển (${chunks.length} đoạn)`
-        : 'Bộ lọc Học thuật Sâu (Dự phòng)';
+        : 'Quét cấp tốc (Java Script) (Dự phòng)';
 
       return {
         result: {
@@ -1948,6 +2421,34 @@ ${chunks[i]}`;
           state.editedDraft
         );
 
+        // Phát sự kiện thời gian thực kèm toàn văn phản hồi AI sang ai_usage_manager.html
+        const formattedAuditOutput = [
+          `[TỔNG QUAN ĐÁNH GIÁ - Điểm ước tính: ${Number(result.estimatedScore || 0).toFixed(1)}/10]`,
+          result.goalDeviationSummary || '',
+          '',
+          `[1. ĐỐI CHIẾU RUBRIC (${(result.rubricBreakdown || []).length} tiêu chí)]`,
+          ...(result.rubricBreakdown || []).map(
+            (r, i) => `${i + 1}. ${r.criterion} [${r.status}]: ${r.feedback} -> Gợi ý: ${r.actionPrompt}`
+          ),
+          '',
+          `[2. CỜ KIỂM CHỨNG NGUỒN GỐC (${(result.verificationFlags || []).length} câu)]`,
+          ...(result.verificationFlags || []).map(
+            (f, i) => `Cờ #${i + 1} (${f.riskLevel}): "${f.excerpt}" — Lý do: ${f.flagReason}`
+          ),
+          '',
+          `[3. GỢI Ý NÂNG CẤP VĂN PHONG (${(result.toneRefinements || []).length} cụm từ)]`,
+          ...(result.toneRefinements || []).map(
+            (t, i) => `#${i + 1}: "${t.originalPhrase}" -> "${t.academicAlternative}" (${t.explanation})`
+          )
+        ].join('\n');
+
+        emitAiUsageTelemetry({
+          model: state.usedEngineLabel,
+          purpose: `Dò lỗi toàn văn: ${state.topic || 'Tiểu luận học thuật'}`,
+          prompt: `Đề bài: ${state.topic}\nRubric: ${state.rubric}\n\nBản nháp (${countWords(state.editedDraft)} từ):\n${state.editedDraft}`,
+          aiOutput: formattedAuditOutput
+        });
+
         state.isAnalyzing = false;
         state.currentStep = 1;
 
@@ -1956,10 +2457,10 @@ ${chunks[i]}`;
         } else if (state.engineMode === 'hybrid' && !workerSucceeded) {
           showToast(
             'info',
-            `Worker AI tạm gián đoạn (${errorReason || 'mạng/CORS'}), đã dùng Bộ lọc Học thuật Sâu!`
+            `Worker AI tạm gián đoạn (${errorReason || 'mạng/CORS'}), đã dùng Quét cấp tốc (Java Script)!`
           );
         } else {
-          showToast('success', 'Đã quét xong toàn văn bằng Bộ lọc Học thuật Sâu!');
+          showToast('success', 'Đã quét xong toàn văn bằng Quét cấp tốc (Java Script)!');
         }
 
         render();
@@ -2012,7 +2513,7 @@ ${chunks[i]}`;
       let hintText = '';
       let usedRemoteGrounding = false;
 
-      if (state.engineMode === 'hybrid' && (AI_WORKER_URL || '').trim()) {
+      if (state.engineMode === 'hybrid' && (state.workerUrl || DEFAULT_AI_WORKER_URL || '').trim()) {
         try {
           const prompt = `Hãy kiểm chứng tính xác thực của tuyên bố/số liệu học thuật sau trong bối cảnh Việt Nam hoặc quốc tế. Trả lời ngắn gọn trong 3 gạch đầu dòng tiếng Việt:
 1. Tuyên bố/số liệu này có dấu hiệu sai lệch hay bịa đặt không?
@@ -2029,9 +2530,12 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
           if (aiText && aiText.trim()) {
             hintText = aiText.trim();
             usedRemoteGrounding = true;
+            state.workerConnected = true;
+            state.workerLastError = '';
           }
         } catch (e) {
           hintText = '';
+          state.workerLastError = e && e.message ? e.message : 'Lỗi kết nối Worker';
         }
       }
 
@@ -2058,12 +2562,15 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
       cur.searchQuery = searchQuery;
       state.verifiedFlags[key] = cur;
       state.searchingFlagId = null;
-      showToast(
-        'info',
-        usedRemoteGrounding
-          ? `Worker AI đã phân tích gợi ý đối chiếu cho Cờ #${idx + 1}!`
-          : `Đã tạo từ khóa tra cứu Google Scholar cho Cờ #${idx + 1}!`
-      );
+
+      emitAiUsageTelemetry({
+        model: usedRemoteGrounding ? 'ScholarVerify Worker AI (Grounding)' : 'Trích xuất từ khóa học thuật',
+        purpose: `Tra cứu kiểm chứng Cờ #${idx + 1}`,
+        prompt: cleanSentence,
+        aiOutput: hintText
+      });
+
+      showToast('info', 'Đã hiển thị gợi ý kiểm chứng và liên kết tra cứu học thuật!');
       render();
     }
 
@@ -2071,43 +2578,35 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
       const res = state.analysisResult;
       if (!res || !res.toneRefinements || !res.toneRefinements[idx]) return;
       const item = res.toneRefinements[idx];
-
-      if (item.applied) {
-        showToast('info', 'Cụm từ này đã được áp dụng và lưu vào lịch sử.');
-        return;
-      }
+      if (item.applied) return;
 
       const regex = new RegExp(escapeRegExp(item.originalPhrase), 'i');
       if (regex.test(state.editedDraft)) {
         state.editedDraft = state.editedDraft.replace(regex, item.academicAlternative);
-        item.applied = true;
-        addRevisionLog(
-          `Sửa thuật ngữ #${idx + 1}`,
-          `“${item.originalPhrase}” → “${item.academicAlternative}”`,
-          state.editedDraft
-        );
-        showToast('success', 'Đã áp dụng gợi ý và ghi vào lịch sử chỉnh sửa!');
-        render();
-      } else {
-        item.applied = true;
-        showToast('info', 'Cụm từ gốc đã được chỉnh sửa trước đó trong bản thảo.');
-        render();
       }
+      item.applied = true;
+      addRevisionLog(
+        `Nâng cấp thuật ngữ #${idx + 1}`,
+        `“${item.originalPhrase}” → “${item.academicAlternative}”`,
+        state.editedDraft
+      );
+      showToast('success', `Đã thay thế sang "${item.academicAlternative}"!`);
+      render();
     }
 
     function handleApplyAllToneSuggestions() {
       const res = state.analysisResult;
       if (!res || !res.toneRefinements) return;
-
       let count = 0;
+
       res.toneRefinements.forEach((item) => {
-        if (!item.applied) {
+        if (!item.applied && item.originalPhrase && item.academicAlternative) {
           const regex = new RegExp(escapeRegExp(item.originalPhrase), 'i');
           if (regex.test(state.editedDraft)) {
             state.editedDraft = state.editedDraft.replace(regex, item.academicAlternative);
-            count++;
           }
           item.applied = true;
+          count++;
         }
       });
 
@@ -2271,12 +2770,48 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
     // =========================================================================
     // 8. CÁC HÀM HIỂN THỊ GIAO DIỆN (UI RENDERERS)
     // =========================================================================
+    const MOBILE_MENU_HAMBURGER_SVG = `
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    `;
+
+    const MOBILE_MENU_CLOSE_SVG = `
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    `;
+
+    function toggleMobileMenu(forceState) {
+      state.mobileMenuOpen = typeof forceState === 'boolean' ? forceState : !state.mobileMenuOpen;
+      const asideEl = document.getElementById('rice-sidebar-aside');
+      const backdropEl = document.getElementById('mobile-menu-backdrop');
+      const toggleBtnEl = document.getElementById('mobile-menu-toggle-btn');
+
+      if (asideEl) {
+        asideEl.classList.toggle('hidden', !state.mobileMenuOpen);
+        asideEl.classList.toggle('block', state.mobileMenuOpen);
+      }
+      if (backdropEl) {
+        backdropEl.classList.toggle('hidden', !state.mobileMenuOpen);
+      }
+      if (toggleBtnEl) {
+        toggleBtnEl.setAttribute('aria-expanded', String(state.mobileMenuOpen));
+        toggleBtnEl.setAttribute('aria-label', state.mobileMenuOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng');
+        toggleBtnEl.innerHTML = state.mobileMenuOpen ? MOBILE_MENU_CLOSE_SVG : MOBILE_MENU_HAMBURGER_SVG;
+      }
+    }
+
     function renderLeftNavigationSidebar() {
       const stats = getProgressStats();
       const hasResult = !!state.analysisResult;
+      const track = getCurrentMp3Track();
 
       return `
-        <aside class="w-full lg:w-[225px] shrink-0 rice-sidebar-pinstripe border-b lg:border-b-0 lg:border-r border-[#9cb5cf] py-2 pl-2 pr-3 select-none space-y-2.5">
+        <aside id="rice-sidebar-aside" class="${state.mobileMenuOpen ? 'block animate-pop' : 'hidden'} fixed top-[54px] left-2 right-2 z-40 max-h-[calc(100vh-66px)] overflow-y-auto rounded shadow-2xl border-2 border-[#7c9fc4] lg:static lg:inset-auto lg:z-auto lg:block lg:w-[225px] lg:max-h-none lg:overflow-visible lg:rounded-none lg:shadow-none lg:border-0 lg:border-r lg:border-[#9cb5cf] shrink-0 rice-sidebar-pinstripe py-2.5 pl-0 pr-2.5 lg:pl-0 lg:pr-3.5 select-none space-y-2">
           <!-- Nhóm 1: Tool -->
           <div>
             <div class="rice-nav-group-title mb-1">Tool</div>
@@ -2284,7 +2819,7 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
               <button
                 id="nav-btn-step-0"
                 type="button"
-                onclick="state.activeTab = 'workspace'; state.currentStep = 0; render();"
+                onclick="state.activeTab = 'workspace'; state.currentStep = 0; state.mobileMenuOpen = false; render();"
                 class="rice-nav-item cursor-pointer ${state.activeTab === 'workspace' && state.currentStep === 0 ? 'active' : ''}"
               >
                 <span>0. nhập bài & đề bài</span>
@@ -2293,7 +2828,7 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
                 id="nav-btn-step-1"
                 type="button"
                 ${!hasResult ? 'disabled' : ''}
-                onclick="state.activeTab = 'workspace'; state.currentStep = 1; render();"
+                onclick="state.activeTab = 'workspace'; state.currentStep = 1; state.mobileMenuOpen = false; render();"
                 class="rice-nav-item ${hasResult ? 'cursor-pointer' : ''} ${state.activeTab === 'workspace' && state.currentStep === 1 ? 'active' : ''}"
               >
                 <span id="nav-label-step-1" class="truncate">1. soi rubric (${stats.rubricDone}/${stats.rubricTotal})</span>
@@ -2302,7 +2837,7 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
                 id="nav-btn-step-2"
                 type="button"
                 ${!hasResult ? 'disabled' : ''}
-                onclick="state.activeTab = 'workspace'; state.currentStep = 2; render();"
+                onclick="state.activeTab = 'workspace'; state.currentStep = 2; state.mobileMenuOpen = false; render();"
                 class="rice-nav-item ${hasResult ? 'cursor-pointer' : ''} ${state.activeTab === 'workspace' && state.currentStep === 2 ? 'active' : ''}"
               >
                 <span id="nav-label-step-2" class="truncate">2. bảng cờ (${stats.flagsDone}/${stats.flagsTotal})</span>
@@ -2311,7 +2846,7 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
                 id="nav-btn-step-3"
                 type="button"
                 ${!hasResult ? 'disabled' : ''}
-                onclick="state.activeTab = 'workspace'; state.currentStep = 3; render();"
+                onclick="state.activeTab = 'workspace'; state.currentStep = 3; state.mobileMenuOpen = false; render();"
                 class="rice-nav-item ${hasResult ? 'cursor-pointer' : ''} ${state.activeTab === 'workspace' && state.currentStep === 3 ? 'active' : ''}"
               >
                 <span id="nav-label-step-3" class="truncate">3. highlight & sửa (${stats.toneApplied}/${stats.toneTotal})</span>
@@ -2326,7 +2861,7 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
               <button
                 id="nav-btn-prompts"
                 type="button"
-                onclick="state.activeTab = 'prompts'; render();"
+                onclick="state.activeTab = 'prompts'; state.mobileMenuOpen = false; render();"
                 class="rice-nav-item cursor-pointer ${state.activeTab === 'prompts' ? 'active' : ''}"
               >
                 <span>bộ prompt chuẩn</span>
@@ -2334,103 +2869,102 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
               <button
                 id="nav-btn-info"
                 type="button"
-                onclick="state.activeTab = 'info'; render();"
+                onclick="state.activeTab = 'info'; state.mobileMenuOpen = false; render();"
                 class="rice-nav-item cursor-pointer ${state.activeTab === 'info' ? 'active' : ''}"
               >
                 <span>giới thiệu & video</span>
               </button>
               <button
+                id="nav-btn-members"
                 type="button"
-                onclick="state.showMembersModal = true; renderMembersModal();"
-                class="rice-nav-item cursor-pointer"
+                onclick="state.activeTab = 'members'; state.mobileMenuOpen = false; render();"
+                class="rice-nav-item cursor-pointer ${state.activeTab === 'members' ? 'active' : ''}"
               >
                 <span>thành viên nhóm 27</span>
               </button>
-            </div>
-          </div>
-
-          <!-- Nhóm 3: for you -->
-          <div>
-            <div class="rice-nav-group-title mb-1">for you</div>
-            <div>
               <a
-                href="${GOOGLE_FORM_URL}"
+                href="ai_usage_manager.html"
                 target="_blank"
                 rel="noopener noreferrer"
+                onclick="state.mobileMenuOpen = false; toggleMobileMenu(false);"
                 class="rice-nav-item cursor-pointer"
               >
-                <span>gửi góp ý (form)</span>
+                <span>nhật ký sử dụng ai</span>
               </a>
             </div>
           </div>
 
-          <!-- Trình phát nhạc MP3 cố định từ thư mục mp3/ + Cột sóng rung theo nhạc -->
-          <div class="rice-box text-[11px]">
-            <div class="rice-box-header justify-between">
-              <span>♪ mp3 player ♪</span>
-              <span id="rice-mp3-index" class="font-mono text-[9.5px] text-[#3b6998]">
+          <!-- Trình phát nhạc MP3 Y2K (Hỗ trợ 20 bài hát) -->
+          <div class="rice-box ml-2.5">
+            <div class="rice-box-header">
+              <span>♪ mp3 player</span>
+              <span id="rice-mp3-index" class="font-mono text-[10px]">
                 ${state.mp3Tracks.length > 0 ? `${state.mp3CurrentIndex + 1}/${state.mp3Tracks.length}` : '0/0'}
               </span>
             </div>
+
             <div class="p-2 space-y-1.5 bg-[#f7fbff]">
-              <div class="px-1.5 py-1 bg-white border border-[#9cb5cf] flex items-center justify-between gap-1.5">
-                <div id="rice-mp3-title" class="text-[10.5px] font-mono font-bold text-[#124375] truncate flex-1" title="${escapeHtml(getCurrentMp3Track().title)}">
-                  ${state.mp3IsPlaying ? '▶' : '♪'} ${escapeHtml(getCurrentMp3Track().title)}
+              <!-- Màn hình LCD hiển thị tên bài hát, sóng EQ và thanh tua -->
+              <div class="p-1.5 bg-white border border-[#9cb5cf] space-y-1">
+                <div class="flex items-center justify-between gap-1.5">
+                  <div
+                    id="rice-mp3-title"
+                    class="text-[10.5px] font-mono font-extrabold text-[#124375] truncate flex-1"
+                    title="${escapeHtml(track.title)}"
+                  >
+                    ${state.mp3IsPlaying ? '▶' : '♪'} ${escapeHtml(track.title)}
+                  </div>
+                  <div
+                    id="rice-mp3-eq"
+                    class="flex items-end gap-[2px] h-3 shrink-0 ${state.mp3IsPlaying ? 'rice-eq-playing' : ''}"
+                    aria-hidden="true"
+                  >
+                    <span class="rice-eq-bar"></span>
+                    <span class="rice-eq-bar"></span>
+                    <span class="rice-eq-bar"></span>
+                    <span class="rice-eq-bar"></span>
+                    <span class="rice-eq-bar"></span>
+                    <span class="rice-eq-bar"></span>
+                    <span class="rice-eq-bar"></span>
+                  </div>
                 </div>
 
-                <div
-                  id="rice-mp3-eq"
-                  class="flex items-end gap-[2px] h-4 shrink-0 px-0.5 ${state.mp3IsPlaying ? 'rice-eq-playing' : ''}"
-                  aria-label="Audio visualizer"
-                >
-                  <span class="rice-eq-bar"></span>
-                  <span class="rice-eq-bar"></span>
-                  <span class="rice-eq-bar"></span>
-                  <span class="rice-eq-bar"></span>
-                  <span class="rice-eq-bar"></span>
-                  <span class="rice-eq-bar"></span>
-                  <span class="rice-eq-bar"></span>
-                  <span class="rice-eq-bar"></span>
-                  <span class="rice-eq-bar"></span>
-                  <span class="rice-eq-bar"></span>
-                </div>
-              </div>
-
-              <div class="space-y-0.5">
-                <input
-                  id="rice-mp3-seek"
-                  type="range"
-                  min="0"
-                  max="100"
-                  value="${Math.round(state.mp3Progress)}"
-                  oninput="seekMp3Playback(this.value)"
-                  class="w-full h-1.5 accent-[#547da6] cursor-pointer"
-                />
-                <div class="flex justify-between font-mono text-[9.5px] font-bold text-[#4e7399]">
+                <div class="flex items-center gap-1 text-[9.5px] font-mono font-bold text-[#4e7399]">
                   <span id="rice-mp3-cur">${state.mp3CurrentTime}</span>
+                  <input
+                    id="rice-mp3-seek"
+                    type="range"
+                    min="0"
+                    max="100"
+                    value="${Math.round(state.mp3Progress)}"
+                    oninput="seekMp3Playback(this.value)"
+                    class="w-full h-1 accent-[#547da6] cursor-pointer"
+                    aria-label="Tiến độ bài hát"
+                  />
                   <span id="rice-mp3-dur">${state.mp3Duration}</span>
                 </div>
               </div>
 
+              <!-- 2 nút điều khiển gốc gọn gàng: Phát/Dừng & Skip -->
               <div class="grid grid-cols-2 gap-1.5">
                 <button
                   id="rice-mp3-play-btn"
                   type="button"
                   onclick="toggleMp3PlayPause()"
-                  class="rice-btn rice-btn-primary py-1 text-[10.5px] cursor-pointer"
+                  class="rice-btn rice-btn-primary py-1 px-2 text-[10.5px] cursor-pointer"
                 >
-                  ${state.mp3IsPlaying ? '❚❚ Pause' : '▶ Play'}
+                  ${state.mp3IsPlaying ? '❚❚ Dừng' : '▶ Phát'}
                 </button>
                 <button
                   type="button"
                   onclick="skipToNextMp3Track(false)"
-                  class="rice-btn py-1 text-[10.5px] cursor-pointer"
-                  title="Chuyển sang bài tiếp theo trong thư mục mp3/"
+                  class="rice-btn py-1 px-2 text-[10.5px] cursor-pointer"
                 >
                   ⏭ Skip
                 </button>
               </div>
 
+              <!-- Thanh điều chỉnh âm lượng -->
               <div class="flex items-center gap-1.5 px-1.5 py-1 bg-white border border-[#9cb5cf]">
                 <button
                   id="rice-mp3-mute-btn"
@@ -2457,8 +2991,10 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
               </div>
             </div>
           </div>
-
-          ${renderMiniCalendarWidget()}
+          <div class="ml-2.5 space-y-2">
+            ${renderMiniCalendarWidget()}
+            ${renderRiceSquareWidget()}
+          </div>
         </aside>
       `;
     }
@@ -2474,7 +3010,8 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
         { id: 'nav-btn-step-2', active: state.activeTab === 'workspace' && state.currentStep === 2, enabled: hasResult },
         { id: 'nav-btn-step-3', active: state.activeTab === 'workspace' && state.currentStep === 3, enabled: hasResult },
         { id: 'nav-btn-prompts', active: state.activeTab === 'prompts', enabled: true },
-        { id: 'nav-btn-info', active: state.activeTab === 'info', enabled: true }
+        { id: 'nav-btn-info', active: state.activeTab === 'info', enabled: true },
+        { id: 'nav-btn-members', active: state.activeTab === 'members', enabled: true }
       ];
 
       stepBtns.forEach((cfg) => {
@@ -2498,6 +3035,22 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
       if (wWords) wWords.textContent = `${wordCount} từ`;
       if (wEdited) wEdited.textContent = `${stats.toneApplied}/${stats.toneTotal} từ`;
       if (wHistory) wHistory.textContent = `${state.revisionHistory.length} mốc`;
+
+      const asideEl = document.getElementById('rice-sidebar-aside');
+      if (asideEl) {
+        asideEl.classList.toggle('hidden', !state.mobileMenuOpen);
+        asideEl.classList.toggle('block', state.mobileMenuOpen);
+      }
+      const backdropEl = document.getElementById('mobile-menu-backdrop');
+      if (backdropEl) {
+        backdropEl.classList.toggle('hidden', !state.mobileMenuOpen);
+      }
+      const toggleBtnEl = document.getElementById('mobile-menu-toggle-btn');
+      if (toggleBtnEl) {
+        toggleBtnEl.setAttribute('aria-expanded', String(state.mobileMenuOpen));
+        toggleBtnEl.setAttribute('aria-label', state.mobileMenuOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng');
+        toggleBtnEl.innerHTML = state.mobileMenuOpen ? MOBILE_MENU_CLOSE_SVG : MOBILE_MENU_HAMBURGER_SVG;
+      }
     }
 
     function renderWelcomeTopBanner() {
@@ -2582,7 +3135,7 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
             <div class="rice-box-header justify-center">
               <span>☆ currently ☆</span>
             </div>
-            <div class="p-2.5 text-[11px] space-y-1.5 text-[#124375] flex-1">
+            <div class="p-2.5 text-[11px] grid grid-cols-2 sm:grid-cols-1 gap-x-3 gap-y-1.5 text-[#124375] flex-1">
               <div class="flex items-center justify-between border-b border-dashed border-[#c5daee] pb-1">
                 <span class="font-extrabold bg-[#dce8f5] px-1">status:</span>
                 <span class="font-bold inline-flex items-center gap-1">
@@ -2598,7 +3151,7 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
                 <span class="font-extrabold bg-[#dce8f5] px-1">edited:</span>
                 <span id="welcome-stat-edited" class="font-mono font-bold">${stats.toneApplied}/${stats.toneTotal} từ</span>
               </div>
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between border-b sm:border-b-0 border-dashed border-[#c5daee] pb-1 sm:pb-0">
                 <span class="font-extrabold bg-[#dce8f5] px-1">history:</span>
                 <span id="welcome-stat-history" class="font-mono font-bold">${state.revisionHistory.length} mốc</span>
               </div>
@@ -2610,7 +3163,7 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
 
     function renderStep0() {
       const wordCount = countWords(state.editedDraft);
-      const chunkCount = splitDraftIntoChunks(state.editedDraft, 2400).length;
+      const chunkCount = splitDraftIntoChunks(state.editedDraft, 4500).length;
 
       return `
         <div class="space-y-3">
@@ -2657,16 +3210,33 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
               </div>
 
               <div class="p-3 flex-1 flex flex-col gap-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value="${escapeHtml(state.studentName)}"
+                    oninput="state.studentName = this.value"
+                    placeholder="Họ và tên (để ghi nhật ký AI)..."
+                    class="rice-input w-full px-2 py-1.5 text-xs font-bold"
+                  />
+                  <input
+                    type="text"
+                    value="${escapeHtml(state.studentId)}"
+                    oninput="state.studentId = this.value"
+                    placeholder="MSSV (VD: 26031337)..."
+                    class="rice-input w-full px-2 py-1.5 text-xs font-mono font-bold"
+                  />
+                </div>
+
                 <textarea
                   oninput="
                     state.editedDraft = this.value;
                     const wb = document.getElementById('step0-word-badge');
-                    if (wb) wb.textContent = countWords(this.value) + ' từ • ' + splitDraftIntoChunks(this.value, 2400).length + ' đoạn quét';
+                    if (wb) wb.textContent = countWords(this.value) + ' từ • ' + splitDraftIntoChunks(this.value, 4500).length + ' đoạn quét';
                     const ww = document.getElementById('welcome-stat-words');
                     if (ww) ww.textContent = countWords(this.value) + ' từ';
                   "
                   placeholder="Dán toàn bộ bản nháp bài luận của bạn vào đây (hỗ trợ bài dài nhiều trang)..."
-                  class="rice-input w-full flex-1 min-h-[260px] p-2.5 text-xs font-semibold leading-relaxed"
+                  class="rice-input w-full flex-1 min-h-[235px] p-2.5 text-xs font-semibold leading-relaxed"
                 >${escapeHtml(state.editedDraft)}</textarea>
 
                 ${
@@ -2688,12 +3258,12 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
                 <!-- Hàng điều khiển 2 cột bằng nhau -->
                 <div class="grid grid-cols-2 gap-2 pt-0.5">
                   <select
-                    onchange="state.engineMode = this.value"
+                    onchange="state.engineMode = this.value; render();"
                     aria-label="Chọn chế độ Worker AI"
                     class="rice-input w-full px-2 py-2 text-xs font-extrabold text-[#124375] cursor-pointer"
                   >
                     <option value="hybrid" ${state.engineMode === 'hybrid' ? 'selected' : ''}>WorkerAI + Từ điển (Khuyên dùng)</option>
-                    <option value="local" ${state.engineMode === 'local' ? 'selected' : ''}>Bộ lọc Học thuật Sâu (Nhanh)</option>
+                    <option value="local" ${state.engineMode === 'local' ? 'selected' : ''}>Quét cấp tốc (Java Script)</option>
                   </select>
 
                   <button
@@ -2710,10 +3280,9 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
           </div>
 
           <!-- Khung "Important message!" kèm ảnh talk.webp trong thư mục images/ -->
-          <div class="flex flex-col sm:flex-row items-center gap-3 pt-1">
+          <div class="flex flex-col sm:flex-row items-center gap-3.5 pt-1">
             <div class="flex flex-col items-center shrink-0" title="Thay ảnh bằng tệp talk.webp trong thư mục images/">
-              <span class="text-[10px] font-bold text-[#59738f] mb-1">integrity badge</span>
-              <div class="w-20 h-20 bg-white border border-[#7c99b8] flex items-center justify-center overflow-hidden p-1 shadow-sm">
+              <div class="w-28 h-28 sm:w-32 sm:h-32 bg-white border border-[#7c99b8] flex items-center justify-center overflow-hidden p-0.5 shadow-sm">
                 <img
                   src="${escapeHtml(resolvedAssetUrls.talk)}"
                   alt="Integrity Mascot"
@@ -2732,11 +3301,11 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
                     }
                   "
                 />
-                <span class="${resolvedAssetUrls.talkFailed ? 'inline-flex' : 'hidden'} text-xs font-extrabold text-[#354b63]">💬 talk</span>
+                <span class="${resolvedAssetUrls.talkFailed ? 'inline-flex' : 'hidden'} text-sm font-extrabold text-[#354b63]">💬 talk</span>
               </div>
             </div>
 
-            <div class="rice-speech-bubble flex-1 p-3 text-xs leading-relaxed">
+            <div class="rice-speech-bubble flex-1 p-3.5 text-xs leading-relaxed">
               <div class="font-extrabold text-[#2c4157] mb-0.5">
                 <span>Important message!</span>
               </div>
@@ -2771,8 +3340,22 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
                 </span>
               </div>
             </div>
-            <div class="p-3 text-xs font-semibold text-[#354b63] leading-relaxed">
-              ${escapeHtml(res.goalDeviationSummary)}
+            <div class="p-3 text-xs font-semibold text-[#354b63] leading-relaxed space-y-2">
+              <div>${escapeHtml(res.goalDeviationSummary)}</div>
+              ${
+                state.engineMode === 'hybrid' && !state.workerConnected && state.workerLastError
+                  ? `<div class="p-2 bg-[#fff1f2] border border-[#fecdd3] text-[11px] text-[#9f1239] flex flex-wrap items-center justify-between gap-2">
+                      <span><strong>Lưu ý kết nối Worker:</strong> ${escapeHtml(state.workerLastError)}</span>
+                      <button
+                        type="button"
+                        onclick="handleRunFullAudit()"
+                        class="rice-btn rice-btn-primary px-2.5 py-1 text-[10.5px] cursor-pointer shrink-0"
+                      >
+                        ↻ Thử kết nối lại Worker AI
+                      </button>
+                    </div>`
+                  : ''
+              }
             </div>
           </div>
 
@@ -3374,9 +3957,10 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
 
     function renderInfoTab() {
       return `
-        <div class="space-y-3">
+        <div class="space-y-3 animate-pop">
+          <!-- 1. VIDEO GIỚI THIỆU SẢN PHẨM -->
           <div class="rice-box">
-            <div class="rice-box-header">
+            <div class="rice-box-header flex-wrap">
               <span>Video Giới Thiệu Sản Phẩm ScholarVerify-AI</span>
               <a
                 href="${PROJECT_LINKS.videoUrl}"
@@ -3402,16 +3986,266 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
             </div>
           </div>
 
+          <!-- 2. TỔNG QUAN DỰ ÁN & BỐI CẢNH THỰC TIỄN -->
           <div class="rice-box">
-            <div class="rice-box-header">
-              <span>Giới thiệu Công cụ • Nhóm 27 USSH</span>
-              <span>GVHD: TS. Đào Minh Quân</span>
+            <div class="rice-box-header flex-wrap">
+              <span>1. Tổng Quan Dự Án &amp; Bối Cảnh Ra Đời</span>
+              <span>Nhóm 27 • INF1150 10 • GVHD: TS. Đào Minh Quân</span>
             </div>
-            <div class="p-3.5 space-y-2 text-xs sm:text-[13px] font-semibold text-[#354b63] leading-relaxed">
+            <div class="p-3.5 space-y-2.5 text-xs sm:text-[13px] font-semibold text-[#354b63] leading-relaxed">
               <p>
-                <strong>ScholarVerify-AI</strong> được <strong>Nhóm 27 lớp INF1150 10 (USSH)</strong> phát triển theo triết lý <strong>Human-in-the-Loop (Con người làm trung tâm)</strong>: hỗ trợ rà soát toàn văn bài luận bất kể độ dài, tô sáng trực quan từng câu từ cần chỉnh sửa và lưu vết toàn bộ quá trình tự biên tập để giữ vững liêm chính học thuật.
+                <strong>ScholarVerify-AI</strong> (<em>Trợ lý Phản hồi &amp; Kiểm chứng Liêm chính Học thuật</em>) là ứng dụng web được phát triển bởi <strong>Nhóm 27 — Trường Đại học Khoa học Xã hội và Nhân văn (USSH)</strong> trong khuôn khổ học phần <em>Ứng dụng AI trong học tập và nghề nghiệp (INF1150 10)</em>. Sản phẩm giải quyết trực diện bài toán chất lượng và đạo đức học thuật khi sinh viên đại học sử dụng Trí tuệ nhân tạo tạo sinh (Generative AI) để thực hiện tiểu luận, báo cáo học phần và nghiên cứu khoa học.
               </p>
-              <div class="pt-1">
+
+              <div class="p-2.5 bg-[#f4f9fe] border border-[#b2c8df] space-y-1.5 text-xs">
+                <div class="font-extrabold text-[#124375]">Cơ sở nghiên cứu thực tiễn &amp; Số liệu khảo sát:</div>
+                <ul class="list-disc list-inside space-y-1 text-[#354b63]">
+                  <li>
+                    <strong>Mức độ tự tin và năng lực làm chủ AI còn hạn chế:</strong> Nghiên cứu của <em>Bùi Thị Lan Anh và cs. (2026)</em> trên 310 sinh viên năm thứ 4 tại Học viện Y Dược học Cổ truyền Việt Nam cho thấy <strong>59,0%</strong> sinh viên chỉ tự tin ở mức trung bình khi dùng AI và chỉ <strong>7,7%</strong> đạt mức tự tin cao. Đồng thời, <em>Võ Trương Hoàng Oanh (2026)</em> chỉ ra sự thiếu hụt đồng bộ về kỹ năng đặt câu lệnh, kiểm chứng nguồn tin và nguy cơ lệ thuộc vào công cụ.
+                  </li>
+                  <li>
+                    <strong>Khoảng cách lớn trong kỹ năng đặt câu lệnh (Prompting):</strong> Nghiên cứu của <em>Sawalha và cs. (2024)</em> ghi nhận khoảng <strong>47%</strong> trường hợp sinh viên chỉ sao chép và dán nguyên văn đề bài vào ChatGPT. Tương tự, <em>Fu và cs. (2026)</em> chỉ ra dù nhận thức được vai trò của prompt, chỉ <strong>4,3%</strong> câu lệnh thực tế áp dụng các kỹ thuật prompting có cấu trúc.
+                  </li>
+                </ul>
+              </div>
+
+              <!-- 3 Vấn đề trọng tâm -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-0.5">
+                <div class="p-2.5 bg-white border border-[#b2c8df] space-y-1">
+                  <div class="text-[11px] font-extrabold text-[#124375] bg-[#dce8f5] px-1.5 py-0.5">
+                    Vấn đề 1 • Thiếu phản hồi kịp thời
+                  </div>
+                  <p class="text-[11.5px] text-[#466280]">
+                    Sinh viên ít nhận được góp ý chi tiết từ giảng viên trong giai đoạn viết nháp, dẫn tới bài làm dễ lan man, lệch trọng tâm hoặc không khớp tiêu chí Rubric chấm điểm.
+                  </p>
+                </div>
+
+                <div class="p-2.5 bg-white border border-[#b2c8df] space-y-1">
+                  <div class="text-[11px] font-extrabold text-[#124375] bg-[#dce8f5] px-1.5 py-0.5">
+                    Vấn đề 2 • Prompt thiếu định hướng
+                  </div>
+                  <p class="text-[11.5px] text-[#466280]">
+                    Thói quen đặt câu hỏi chung chung, thiếu bối cảnh và thang đo đánh giá khiến AI trả về nội dung hời hợt, thiếu chiều sâu lập luận học thuật.
+                  </p>
+                </div>
+
+                <div class="p-2.5 bg-white border border-[#b2c8df] space-y-1">
+                  <div class="text-[11px] font-extrabold text-[#9f1239] bg-[#ffe4e6] px-1.5 py-0.5">
+                    Vấn đề 3 • Ảo giác AI (Hallucination)
+                  </div>
+                  <p class="text-[11.5px] text-[#466280]">
+                    AI thường tự bịa số liệu thống kê, tên nghiên cứu hoặc mã DOI nghe rất thuyết phục nhưng không tồn tại, đẩy sinh viên vào rủi ro vi phạm liêm chính học thuật.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. TRIẾT LÝ HUMAN-IN-THE-LOOP & ĐỐI TƯỢNG PHỤC VỤ -->
+          <div class="rice-box">
+            <div class="rice-box-header flex-wrap">
+              <span>2. Triết Lý Human-in-the-Loop &amp; Đối Tượng Mục Tiêu</span>
+              <span>Chống viết hộ • Đề cao tự chủ học thuật</span>
+            </div>
+            <div class="p-3.5 space-y-2.5 text-xs leading-relaxed text-[#354b63]">
+              <p class="font-semibold">
+                Khác với các công cụ AI tạo sinh thông thường dễ bị lạm dụng để “viết hộ” toàn bộ bài luận, <strong>ScholarVerify-AI</strong> vận hành theo mô hình <strong>Human-in-the-Loop (Con người làm trung tâm)</strong>: AI chỉ đóng vai trò <em>người phản biện sơ bộ và bộ lọc cảnh báo rủi ro</em>, còn sinh viên là chủ thể trực tiếp tra cứu tài liệu gốc, quyết định từng chỉnh sửa và chịu trách nhiệm cuối cùng với bài viết.
+              </p>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                <div class="p-2.5 bg-white border border-[#b2c8df] space-y-1">
+                  <div class="font-extrabold text-[#124375]">3 Nhóm Sinh Viên Trọng Tâm:</div>
+                  <ul class="list-disc list-inside space-y-1 text-[11.5px] font-semibold text-[#466280]">
+                    <li><strong>Nhóm cần phản biện cấu trúc:</strong> Sinh viên đang hoàn thiện tiểu luận, báo cáo học phần nhưng thiếu phản hồi sát sao trước khi nộp bài.</li>
+                    <li><strong>Nhóm dùng AI tự phát:</strong> Sinh viên đã dùng ChatGPT/Gemini nhưng chưa có quy trình chuẩn hóa học thuật, dễ lệ thuộc vào câu trả lời có sẵn.</li>
+                    <li><strong>Nhóm thiếu kỹ năng kiểm chứng:</strong> Sinh viên chưa thành thạo cách thiết kế prompt theo Rubric và chưa có thói quen đối chiếu nguồn trích dẫn gốc.</li>
+                  </ul>
+                </div>
+
+                <div class="p-2.5 bg-white border border-[#b2c8df] space-y-1">
+                  <div class="font-extrabold text-[#124375]">5 Cam Kết Thiết Kế Cốt Lõi:</div>
+                  <ul class="list-disc list-inside space-y-1 text-[11.5px] font-semibold text-[#466280]">
+                    <li>Chấm chéo bản nháp dựa trên <strong>Đề bài và Rubric cụ thể</strong> của từng môn học.</li>
+                    <li>Chỉ rõ lỗ hổng lập luận và đặt <strong>câu hỏi gợi mở tư duy phản biện</strong>.</li>
+                    <li>Phát hiện, gắn cờ mọi số liệu và trích dẫn nghi vấn để ngăn chặn <em>ảo giác AI</em>.</li>
+                    <li>Gợi ý nâng cấp thuật ngữ học thuật kèm giải thích, <strong>không viết thay toàn bài</strong>.</li>
+                    <li>Lưu vết toàn bộ lịch sử chỉnh sửa để minh bạch hóa quá trình sử dụng AI.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. BẢN CHẤT CÔNG NGHỆ & KIẾN TRÚC VẬN HÀNH CỦA WEBSITE -->
+          <div class="rice-box">
+            <div class="rice-box-header flex-wrap">
+              <span>3. Bản Chất Công Nghệ &amp; Kiến Trúc Vận Hành Website</span>
+              <span>Hybrid AI Engine • Full-Text Audit</span>
+            </div>
+            <div class="p-3.5 space-y-2.5 text-xs leading-relaxed text-[#354b63]">
+              <p class="font-semibold">
+                Về mặt kỹ thuật, <strong>ScholarVerify-AI</strong> được xây dựng dưới dạng ứng dụng web đơn trang gọn nhẹ (<em>Single-File Web Application</em>) chạy trực tiếp trên mọi trình duyệt máy tính và điện thoại mà không cần cài đặt phần mềm hay đăng ký tài khoản phức tạp:
+              </p>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                <div class="p-2.5 bg-[#f4f9fe] border border-[#b2c8df] space-y-1">
+                  <div class="font-extrabold text-[#124375]">⚡ Động cơ Phân tích Lai (Hybrid AI Engine)</div>
+                  <p class="text-[11.5px] font-semibold text-[#466280]">
+                    Kết hợp giữa <strong>Cloudflare Worker AI Proxy</strong> (xử lý ngôn ngữ sâu theo bộ prompt ràng buộc vai trò) và <strong>Bộ quét JavaScript + Từ điển Học thuật cục bộ</strong> (nhận diện tức thì hơn 20 nhóm lỗi khẩu ngữ, cảm tính, tuyệt đối hóa và biểu thức số liệu). Khi mạng yếu hoặc máy chủ bận, hệ thống tự động chuyển sang chế độ quét cục bộ để bảo đảm trải nghiệm liền mạch.
+                  </p>
+                </div>
+
+                <div class="p-2.5 bg-[#f4f9fe] border border-[#b2c8df] space-y-1">
+                  <div class="font-extrabold text-[#124375]">📄 Cơ chế Phân đoạn Quét Toàn Văn (Smart Chunking)</div>
+                  <p class="text-[11.5px] font-semibold text-[#466280]">
+                    Thay vì cắt xén văn bản khi gặp tiểu luận dài, thuật toán tự động tách bản nháp theo ranh giới đoạn văn (~4.500 ký tự/đoạn), gửi phân tích tuần tự và hợp nhất toàn bộ cờ kiểm chứng cùng gợi ý sửa từ trên toàn bộ bài viết.
+                  </p>
+                </div>
+
+                <div class="p-2.5 bg-[#f4f9fe] border border-[#b2c8df] space-y-1">
+                  <div class="font-extrabold text-[#124375]">🔎 Liên kết Đối chiếu Học thuật Trực tiếp</div>
+                  <p class="text-[11.5px] font-semibold text-[#466280]">
+                    Ở mỗi thẻ cảnh báo số liệu, hệ thống tự động trích xuất thực thể (tên tổ chức, năm công bố, từ khóa cốt lõi) để tạo liên kết tra cứu nhanh sang <strong>Google Scholar</strong> và <strong>Semantic Scholar</strong>, giúp sinh viên đối chiếu tài liệu gốc chỉ bằng một cú nhấp chuột.
+                  </p>
+                </div>
+
+                <div class="p-2.5 bg-[#f4f9fe] border border-[#b2c8df] space-y-1">
+                  <div class="font-extrabold text-[#124375]">📜 Lưu vết Lịch sử &amp; Xuất Phụ lục Minh bạch</div>
+                  <p class="text-[11.5px] font-semibold text-[#466280]">
+                    Mọi thao tác sửa từ, lưu mốc thủ công hay khôi phục phiên bản đều được ghi nhận theo mốc thời gian thực (<em>Revision History</em>) và xuất thành tệp <strong>Phụ lục Minh bạch Sử dụng AI (.TXT)</strong> kèm họ tên, MSSV để sinh viên nộp cùng bài luận.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. QUY TRÌNH KHÉP KÍN 4 GIAI ĐOẠN -->
+          <div class="rice-box">
+            <div class="rice-box-header flex-wrap">
+              <span>4. Quy Trình Sử Dụng Khép Kín 4 Bước (Bước 0 → Bước 3)</span>
+              <span>3 Mô-đun phối hợp</span>
+            </div>
+            <div class="p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+              <div class="p-2.5 bg-white border border-[#b2c8df] space-y-1">
+                <div class="font-extrabold text-[#124375]">Bước 0 • Nhập bài &amp; Đề bài</div>
+                <p class="text-[11px] font-semibold text-[#466280]">
+                  Cung cấp Đề bài, Rubric chấm điểm và Bản nháp toàn văn. Hệ thống thống kê số từ, số đoạn quét và khởi chạy kiểm định.
+                </p>
+              </div>
+              <div class="p-2.5 bg-white border border-[#b2c8df] space-y-1">
+                <div class="font-extrabold text-[#124375]">Bước 1 • Soi Rubric &amp; Cấu trúc</div>
+                <p class="text-[11px] font-semibold text-[#466280]">
+                  Đánh giá mức độ bám sát từng tiêu chí (<em>Đạt / Cần bổ sung / Lệch mục tiêu</em>), chỉ ra lỗ hổng logic và đặt câu hỏi tự vấn.
+                </p>
+              </div>
+              <div class="p-2.5 bg-white border border-[#b2c8df] space-y-1">
+                <div class="font-extrabold text-[#124375]">Bước 2 • Bảng Cờ Kiểm Chứng</div>
+                <p class="text-[11px] font-semibold text-[#466280]">
+                  Gắn cờ các câu chứa số liệu/trích dẫn thiếu nguồn. Sinh viên tra cứu Google Scholar, nhập nguồn APA/DOI hoặc ghi chú loại bỏ.
+                </p>
+              </div>
+              <div class="p-2.5 bg-white border border-[#b2c8df] space-y-1">
+                <div class="font-extrabold text-[#124375]">Bước 3 • Highlight &amp; Xuất Tệp</div>
+                <p class="text-[11px] font-semibold text-[#466280]">
+                  Tương tác trực tiếp trên bản đồ tô sáng 3 màu (Vàng: cần sửa, Xanh ngọc: đã sửa, Hồng: cờ nguồn) và tải Phụ lục liêm chính.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. THỬ NGHIỆM THỰC CHỨNG, GIỚI HẠN & CẢI TIẾN -->
+          <div class="rice-box">
+            <div class="rice-box-header flex-wrap">
+              <span>5. Kết Quả Thử Nghiệm Thực Chứng, Giới Hạn &amp; Hướng Cải Tiến</span>
+              <span>Kiểm định thực tế</span>
+            </div>
+            <div class="p-3.5 space-y-2.5 text-xs leading-relaxed text-[#354b63]">
+              <p class="font-semibold">
+                Nhóm đã thử nghiệm hệ thống trên bản nháp chủ đề <em>“Tác động của Generative AI đến năng suất và yêu cầu kỹ năng của sinh viên khối ngành Kinh tế - Quản trị tại Việt Nam giai đoạn 2023–2025”</em> có cài sẵn các lỗi ngụy tạo dữ liệu và văn phong cảm tính:
+              </p>
+
+              <div class="overflow-x-auto border border-[#b2c8df] bg-white">
+                <table class="w-full text-left border-collapse text-[11px]">
+                  <thead>
+                    <tr class="bg-[#dce8f5] text-[#124375] border-b border-[#b2c8df]">
+                      <th class="p-2 font-extrabold">Loại lỗi cài đặt trong bản nháp</th>
+                      <th class="p-2 font-extrabold">Kết quả phát hiện &amp; xử lý của ScholarVerify-AI</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[#dce8f5] font-semibold text-[#354b63]">
+                    <tr>
+                      <td class="p-2 align-top">
+                        <strong>Ngôn từ cảm tính, phóng đại:</strong> <em>“làm mưa làm gió”</em>, <em>“thay đổi hoàn toàn”</em>, <em>“cấm tuyệt đối”</em>, <em>“đi xuống trầm trọng”</em>.
+                      </td>
+                      <td class="p-2 align-top">
+                        Khoanh vùng chính xác từng cụm từ khẩu ngữ và đề xuất diễn đạt khách quan, trung tính hơn (ví dụ: <em>“tái định hình đáng kể”</em>, <em>“áp dụng cơ chế kiểm soát nghiêm ngặt”</em>).
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="p-2 align-top">
+                        <strong>Trích dẫn thiếu tên tác giả:</strong> <em>“Nghiên cứu của Đại học Harvard năm 2024, 89% sinh viên kinh tế sử dụng AI...”</em>
+                      </td>
+                      <td class="p-2 align-top">
+                        Gắn cờ cảnh báo thiếu tên tác giả/DOI (thực tế gắn với khảo sát của <em>Hirabayashi và cs., 2024</em> trên mẫu 326 sinh viên), yêu cầu sinh viên chuẩn hóa trích dẫn.
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="p-2 align-top">
+                        <strong>Số liệu bịa đặt (Hallucination):</strong> <em>“Năng suất tăng gấp 3 lần”</em>; <em>“Bộ Giáo dục thống kê 65% đạo văn tại Hà Nội”</em>.
+                      </td>
+                      <td class="p-2 align-top">
+                        Xếp vào nhóm <strong>Rủi ro cao</strong> do không có văn bản công bố gốc xác thực, hướng dẫn sinh viên xóa bỏ con số ước đoán để giữ tính liêm chính.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-0.5">
+                <div class="p-2.5 bg-[#fff5f6] border border-[#fecdd3] space-y-1">
+                  <div class="font-extrabold text-[#9f1239]">3 Giới Hạn Khách Quan Hiện Tại:</div>
+                  <ul class="list-disc list-inside space-y-1 text-[11px] font-semibold text-[#881337]">
+                    <li>Việc gắn cờ hỗ trợ nhận diện rủi ro chứ chưa thể tự động xác thực 100% mọi tài liệu sau tường phí (paywall).</li>
+                    <li>Độ sâu phản biện phụ thuộc vào mức độ chi tiết của Đề bài và Rubric mà sinh viên cung cấp ban đầu.</li>
+                    <li>Công cụ đóng vai trò trợ lý phản biện sơ bộ, không thay thế đánh giá chuyên môn của giảng viên hướng dẫn.</li>
+                  </ul>
+                </div>
+
+                <div class="p-2.5 bg-[#eefaf4] border border-[#a7f3d0] space-y-1">
+                  <div class="font-extrabold text-[#065f46]">3 Định Hướng Cải Tiến Tiếp Theo:</div>
+                  <ul class="list-disc list-inside space-y-1 text-[11px] font-semibold text-[#065f46]">
+                    <li>Tích hợp truy xuất trực tiếp siêu dữ liệu DOI qua Crossref / OpenAlex để đối chiếu tự động tên tác giả và tạp chí.</li>
+                    <li>Nâng cấp bộ phân tích logic để kiểm tra chặt chẽ tính nhất quán giữa luận điểm, bằng chứng và kết luận từng đoạn.</li>
+                    <li>Mở rộng bộ từ điển thuật ngữ chuyên sâu theo từng nhóm ngành (Kinh tế, Khoa học Xã hội, Luật, Kỹ thuật).</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. TÀI LIỆU THAM KHẢO KHOA HỌC & ĐÓNG GÓP Ý KIẾN -->
+          <div class="rice-box">
+            <div class="rice-box-header flex-wrap">
+              <span>6. Tài Liệu Tham Khảo Khoa Học &amp; Kênh Đóng Góp</span>
+              <span>Chuẩn trích dẫn APA 7</span>
+            </div>
+            <div class="p-3.5 space-y-2.5 text-xs text-[#354b63]">
+              <ol class="list-decimal list-inside space-y-1.5 text-[11px] font-semibold text-[#466280] leading-relaxed">
+                <li>
+                  Bùi, T. L. A., Hoàng, T. T. H., Nguyễn, T. T. T., Nguyễn, T. N. T., &amp; Đỗ, T. T. X. (2026). Ứng dụng trí tuệ nhân tạo trong học tập của sinh viên năm thứ 4: Góc nhìn từ nghiên cứu định tính tại Học viện Y Dược học Cổ truyền Việt Nam. <em>Tâm lý - Giáo dục</em>, 32(7), 263–267.
+                </li>
+                <li>
+                  Fu, Y., Wester, J., van Berkel, N., &amp; Hiniker, A. (2026). How college students use AI to navigate course readings: Evidence from an 8-week study. <em>Human–Computer Interaction</em>. https://doi.org/10.1080/07370024.2026.2713505
+                </li>
+                <li>
+                  Sawalha, G., Taj, I., &amp; Shoufan, A. (2024). Analyzing student prompts and their effect on ChatGPT’s performance. <em>Cogent Education</em>, 11(1), Article 2397200. https://doi.org/10.1080/2331186X.2024.2397200
+                </li>
+                <li>
+                  Võ, T. H. O. (2026). Nâng cao năng lực sử dụng trí tuệ nhân tạo tạo sinh cho sinh viên đại học: Thực trạng và giải pháp. <em>Tạp chí Công Thương – Các kết quả nghiên cứu khoa học và ứng dụng công nghệ</em>, (25/2026).
+                </li>
+              </ol>
+
+              <div class="pt-1.5 border-t border-[#dce8f5] flex flex-wrap items-center justify-between gap-2">
                 <a
                   href="${GOOGLE_FORM_URL}"
                   target="_blank"
@@ -3421,6 +4255,9 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
                   <i data-lucide="send" class="w-3.5 h-3.5"></i>
                   <span>Gửi Ý Kiến Đóng Góp Qua Google Form</span>
                 </a>
+                <span class="text-[11px] font-bold text-[#4e7399]">
+                  Học phần: HK261 INF1150 10 • Nhóm 27 — USSH
+                </span>
               </div>
             </div>
           </div>
@@ -3428,85 +4265,206 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
       `;
     }
 
-    function renderMembersModal() {
-      const container = document.getElementById('members-modal-container');
-      if (!container) return;
-      if (!state.showMembersModal) {
-        container.innerHTML = '';
-        return;
-      }
-
+    function renderMembersTab() {
       const members = [
-        { name: 'Nguyễn Văn Toàn', role: 'Developer', highlight: true },
-        { name: 'Nguyễn Lê Thu Trang', role: 'Thành viên Nhóm 27', highlight: false },
-        { name: 'Nguyễn Song Thư', role: 'Thành viên Nhóm 27', highlight: false },
-        { name: 'Trần Anh Thư', role: 'Thành viên Nhóm 27', highlight: false },
-        { name: 'Nguyễn Hoàng Thương', role: 'Thành viên Nhóm 27', highlight: false }
+        {
+          imgNum: 1,
+          name: 'Nguyễn Văn Toàn',
+          mssv: '26031337',
+          sbd: '143',
+          note: 'Developer',
+          isHighlight: true,
+          tasks: [
+            'Lên ý tưởng cho đề tài, đưa ra các giải pháp',
+            'Phụ trách về sản phẩm của nhóm',
+            'Tham gia đánh giá mức độ hoàn thành'
+          ]
+        },
+        {
+          imgNum: 2,
+          name: 'Nguyễn Lê Thu Trang',
+          mssv: '26031344',
+          sbd: '144',
+          note: '',
+          isHighlight: false,
+          tasks: [
+            'Phân công công việc cho các thành viên trong nhóm',
+            'Lên ý tưởng cho đề tài, giải pháp cho vấn đề',
+            'Tổng hợp nội dung, chỉnh sửa hình thức',
+            'Tham gia đánh giá mức độ hoàn thành'
+          ]
+        },
+        {
+          imgNum: 3,
+          name: 'Nguyễn Song Thư',
+          mssv: '26031330',
+          sbd: '140',
+          note: '',
+          isHighlight: false,
+          tasks: [
+            'Lên ý tưởng cho đề tài, đưa ra các giải pháp',
+            'Phụ trách về Nhật ký sử dụng AI',
+            'Tham gia đánh giá mức độ hoàn thành'
+          ]
+        },
+        {
+          imgNum: 4,
+          name: 'Trần Anh Thư',
+          mssv: '26031332',
+          sbd: '141',
+          note: '',
+          isHighlight: false,
+          tasks: [
+            'Lên ý tưởng cho đề tài, đưa ra các giải pháp',
+            'Phụ trách về Nhật ký sử dụng AI',
+            'Tham gia đánh giá mức độ hoàn thành'
+          ]
+        },
+        {
+          imgNum: 5,
+          name: 'Nguyễn Hoàng Thương',
+          mssv: '26031333',
+          sbd: '142',
+          note: '',
+          isHighlight: false,
+          tasks: [
+            'Lên ý tưởng cho đề tài, đưa ra các giải pháp',
+            'Phụ trách về việc hoàn thiện hồ sơ giải pháp của vấn đề',
+            'Tham gia đánh giá mức độ hoàn thành'
+          ]
+        }
       ];
 
-      container.innerHTML = `
-        <div
-          class="fixed inset-0 z-50 bg-[#24384d]/45 backdrop-blur-sm flex items-center justify-center p-4"
-          onclick="if(event.target === this){ state.showMembersModal = false; renderMembersModal(); }"
-        >
-          <div class="rice-main-shell max-w-md w-full animate-pop">
-            <div class="rice-box-header">
-              <span>Thành viên Nhóm 27 - USSH</span>
-              <button
-                type="button"
-                onclick="state.showMembersModal = false; renderMembersModal();"
-                class="rice-btn px-2 py-0.5 text-[11px] cursor-pointer"
-              >
-                ✕ Đóng
-              </button>
+      return `
+        <div class="space-y-3 animate-pop">
+          <div class="rice-box">
+            <div class="rice-box-header flex-wrap border-b-0">
+              <span>Thành viên Nhóm 27 — USSH (INF1150 10)</span>
+              <span class="text-[10.5px] font-bold text-[#4e7399]">GVHD: TS. Đào Minh Quân</span>
             </div>
-            <div class="p-3.5 space-y-2 bg-white">
-              ${members
-                .map(
-                  (m, idx) => `
-                  <div class="p-2 border border-[#b5cde6] flex items-center justify-between gap-2 text-xs ${
-                    m.highlight ? 'bg-[#e6f1fc]' : 'bg-[#f8fbff]'
-                  }">
-                    <div class="flex items-center gap-2">
-                      <span class="w-5 h-5 bg-white border border-[#7c99b8] flex items-center justify-center text-[11px] font-extrabold">
-                        ${idx + 1}
-                      </span>
-                      <span class="font-extrabold text-[#24384d]">${escapeHtml(m.name)}</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${members
+              .map((m) => {
+                const nameParts = m.name.trim().split(/\s+/);
+                const initials = nameParts.slice(-2).map((w) => w[0]).join('').toUpperCase();
+
+                return `
+                  <div class="rice-box p-3 flex items-start gap-3 ${m.isHighlight ? 'bg-[#eef6fd]' : ''}">
+                    <!-- Ảnh đại diện hình tròn nạp từ images/{imgNum}.jpg -->
+                    <div class="flex flex-col items-center shrink-0">
+                      <div
+                        class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border-2 ${
+                          m.isHighlight ? 'border-[#547da6]' : 'border-[#8faec9]'
+                        } flex items-center justify-center overflow-hidden p-0.5 shadow-sm"
+                        title="Đặt tệp ${m.imgNum}.jpg vào thư mục images/ để hiển thị ảnh của ${escapeHtml(m.name)}"
+                      >
+                        <img
+                          src="images/${m.imgNum}.jpg"
+                          alt="${escapeHtml(m.name)}"
+                          class="w-full h-full object-cover rounded-full"
+                          onerror="
+                            const step = Number(this.dataset.step || 0);
+                            const fallbacks = ['images/${m.imgNum}.png', 'images/${m.imgNum}.webp', 'images/${m.imgNum}.jpeg'];
+                            if (step < fallbacks.length) {
+                              this.dataset.step = String(step + 1);
+                              this.src = fallbacks[step];
+                            } else {
+                              this.style.display = 'none';
+                              this.nextElementSibling.style.display = 'inline-flex';
+                            }
+                          "
+                        />
+                        <span class="hidden w-full h-full rounded-full bg-gradient-to-b from-[#eef6fd] to-[#c6dcf2] items-center justify-center text-sm sm:text-base font-extrabold text-[#124375]">
+                          ${escapeHtml(initials)}
+                        </span>
+                      </div>
                     </div>
-                    <span class="px-2 py-0.5 border border-[#9cb5cf] text-[10px] font-extrabold ${
-                      m.highlight ? 'bg-[#7fa6cc] text-white' : 'bg-white text-[#466280]'
-                    }">
-                      ${escapeHtml(m.role)}
-                    </span>
+
+                    <!-- Thông tin họ tên, MSSV, SBD & phân công công việc -->
+                    <div class="flex-1 min-w-0 space-y-1.5 text-xs">
+                      <div class="flex flex-wrap items-center justify-between gap-1.5">
+                        <h3 class="text-sm font-extrabold text-[#124375] leading-snug">
+                          ${escapeHtml(m.name)}
+                        </h3>
+                        ${
+                          m.note
+                            ? `<span class="px-2 py-0.5 border text-[10px] font-extrabold shrink-0 bg-[#6892bc] text-white border-[#3c5d7e]">
+                                ${escapeHtml(m.note)}
+                              </span>`
+                            : ''
+                        }
+                      </div>
+
+                      <div class="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
+                        <span class="px-2 py-0.5 bg-white border border-[#b2c8df] font-bold text-[#124375]">
+                          MSSV: <strong>${escapeHtml(m.mssv)}</strong>
+                        </span>
+                        <span class="px-2 py-0.5 bg-white border border-[#b2c8df] font-bold text-[#4e7399]">
+                          SBD: <strong>${escapeHtml(m.sbd)}</strong>
+                        </span>
+                      </div>
+
+                      <div class="p-2 bg-white border border-[#dce8f5] text-[11px] text-[#354b63] space-y-0.5">
+                        <div class="font-extrabold text-[#124375]">Phân công công việc:</div>
+                        <ul class="list-disc list-inside space-y-0.5 font-semibold text-[#466280]">
+                          ${m.tasks.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}
+                        </ul>
+                      </div>
+                    </div>
                   </div>
-                `
-                )
-                .join('')}
-            </div>
+                `;
+              })
+              .join('')}
           </div>
         </div>
       `;
     }
 
     function render() {
-      renderMembersModal();
       const container = document.getElementById('rice-app-container');
       if (!container) return;
 
       if (!shellInitialized) {
-        const marqueeBadges = [
-          '☁️ scholarverify.ai',
-          '🎓 nhóm 27 - ussh',
-          '🔍 quét toàn văn không giới hạn',
-          '🖊️ highlight trực quan',
-          '📜 nhật ký liêm chính',
-          '🛡️ chống ảo giác số liệu',
-          '💙 human-in-the-loop',
-          '🐱 inf1150 10'
+        const pixelStickers88x31 = [
+          { file: 'qtbeans.gif', alt: 'qtbeans art', fallbackText: 'qtbeans art' },
+          { file: 'reigenmoe.gif', alt: 'laith reigen', fallbackText: 'laith ★' },
+          { file: 'siang1.gif', alt: 'siang siang', fallbackText: 'siang sky' },
+          { file: 'syntheticfruits.gif', alt: 'synthetic fruits', fallbackText: 'synthetic fruits' },
+          { file: 'teem.gif', alt: 'hell pixel', fallbackText: 'pixel art' },
+          { file: 'toyhamu.gif', alt: 'toyhamu', fallbackText: 'toyhamu' },
+          { file: 'treflemefle.png', alt: 'trefle mefle', fallbackText: 'trefle mefle' }
         ];
-        const marqueeHtml = [...marqueeBadges, ...marqueeBadges]
-          .map((b) => `<span class="rice-blinkie shrink-0">${b}</span>`)
-          .join('');
+
+        const marqueeItems = [
+          ...pixelStickers88x31.map(
+            (st) => `
+              <img
+                src="${st.file}"
+                alt="${escapeHtml(st.alt)}"
+                class="rice-pixel-button-88x31"
+                onerror="
+                  if (!this.dataset.triedImgDir) {
+                    this.dataset.triedImgDir = '1';
+                    this.src = 'images/${st.file}';
+                  } else {
+                    const span = document.createElement('span');
+                    span.className = 'rice-blinkie shrink-0';
+                    span.textContent = '${escapeHtml(st.fallbackText)}';
+                    this.replaceWith(span);
+                  }
+                "
+              />
+            `
+          ),
+          `<span class="rice-blinkie shrink-0">scholarverify.ai</span>`,
+          `<span class="rice-blinkie shrink-0">nhóm 27 - ussh</span>`,
+          `<span class="rice-blinkie shrink-0">human-in-the-loop</span>`,
+          `<span class="rice-blinkie shrink-0">inf1150 10</span>`
+        ];
+
+        const marqueeHtml = [...marqueeItems, ...marqueeItems].join('');
 
         container.innerHTML = `
           <div class="rice-pinstripe-bar w-full"></div>
@@ -3542,6 +4500,8 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
         else rightBodyHtml = renderStep3();
       } else if (state.activeTab === 'prompts') {
         rightBodyHtml = renderPromptsTab();
+      } else if (state.activeTab === 'members') {
+        rightBodyHtml = renderMembersTab();
       } else {
         rightBodyHtml = renderInfoTab();
       }
@@ -3561,6 +4521,7 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
       applyFolderStaticAssets();
       initHiddenAudioElement();
       discoverFolderMp3Playlist();
+      startRiceSquareWidgetRotation();
       render();
     });
   </script>
