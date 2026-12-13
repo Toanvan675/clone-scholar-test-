@@ -13,8 +13,8 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Lucide Icons (Phiên bản UMD ổn định) -->
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 
   <script>
     tailwind.config = {
@@ -23,6 +23,9 @@
           fontFamily: {
             sans: ['"Inter"', 'system-ui', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace']
+          },
+          gridTemplateColumns: {
+            '24': 'repeat(24, minmax(0, 1fr))'
           }
         }
       }
@@ -678,63 +681,92 @@
     // =========================================================================
     // 1. TRẠNG THÁI ỨNG DỤNG THỰC TẾ (KHÔNG DỮ LIỆU GIẢ LẬP)
     // =========================================================================
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'scholarverify-live-audit';
-    let db = null;
-    let auth = null;
-    let currentUser = null;
-    let unsubscribeLiveLogs = null;
+    const LOCAL_AUDIT_LOGS_STORAGE_KEY = 'scholarverify_local_logs_v1';
+
+    function loadLocalAuditLogs() {
+      try {
+        const raw = localStorage.getItem(LOCAL_AUDIT_LOGS_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLocalAuditLogs(logs) {
+      try {
+        localStorage.setItem(LOCAL_AUDIT_LOGS_STORAGE_KEY, JSON.stringify(logs));
+      } catch (e) {}
+    }
 
     const state = {
-      logs: [],
-      sortBy: 'NEWEST',
+      logs: loadLocalAuditLogs(),
       filters: {
         search: '',
         date: '',
         model: 'ALL',
         status: 'ALL'
-      }
+      },
+      sortBy: 'NEWEST'
     };
 
-    // =========================================================================
-    // 2. KẾT NỐI ĐỒNG BỘ TRỰC TIẾP (LIVE CLOUD REALTIME & BROADCAST CHANNEL)
-    // =========================================================================
-    function updateLiveSyncBadge(mode, labelText) {
-      const badge = document.getElementById('live-sync-badge');
-      if (!badge) return;
-      if (mode === 'live') {
-        badge.className =
-          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>${escapeHtml(labelText)}</span>`;
-      } else if (mode === 'error') {
-        badge.className =
-          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span><span>${escapeHtml(labelText)}</span>`;
-      } else {
-        badge.className =
-          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200';
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span><span>${escapeHtml(labelText)}</span>`;
+    const rawAppId = globalThis['__app_id'];
+    const appId = typeof rawAppId === 'string' && rawAppId.trim() ? rawAppId.trim() : 'scholarverify-live-audit';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeLiveLogs = null;
+
+    function updateLiveSyncBadge(statusType, text) {
+      const badgeEl = document.getElementById('live-sync-badge');
+      if (!badgeEl) return;
+      const dotClass =
+        statusType === 'live'
+          ? 'bg-emerald-500 animate-pulse'
+          : statusType === 'error'
+          ? 'bg-rose-500'
+          : 'bg-blue-500 animate-pulse';
+      const boxClass =
+        statusType === 'live'
+          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+          : statusType === 'error'
+          ? 'bg-rose-50 text-rose-800 border-rose-200'
+          : 'bg-blue-50 text-blue-800 border-blue-200';
+      badgeEl.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${boxClass}`;
+      badgeEl.innerHTML = `<span class="w-2 h-2 rounded-full ${dotClass}"></span><span>${escapeHtml(text)}</span>`;
+    }
+
+    function refreshLucideIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (e) {
+        // Bỏ qua lỗi render icon nếu có
       }
     }
 
     async function initCloudLiveConnection(customConfigObj = null) {
       let configToUse = customConfigObj;
-
-      // Hỗ trợ đọc cấu hình từ tham số URL (?fb=...) để giữ kết nối khi bookmark trên GitHub Pages
-      if (!configToUse) {
+      const rawFirebaseConfig = globalThis['__firebase_config'];
+      if (!configToUse && typeof rawFirebaseConfig === 'string' && rawFirebaseConfig.trim()) {
         try {
-          const urlParams = new URLSearchParams(window.location.search);
-          const encodedFb = urlParams.get('fb');
-          if (encodedFb) {
-            configToUse = JSON.parse(decodeURIComponent(escape(atob(encodedFb))));
-          }
+          configToUse = JSON.parse(rawFirebaseConfig);
         } catch (e) {
           configToUse = null;
         }
+      } else if (!configToUse && rawFirebaseConfig && typeof rawFirebaseConfig === 'object') {
+        configToUse = rawFirebaseConfig;
       }
 
-      if (!configToUse && typeof __firebase_config !== 'undefined' && __firebase_config) {
+      if (!configToUse) {
         try {
-          configToUse = JSON.parse(__firebase_config);
+          const urlParams = new URLSearchParams(window.location.search);
+          const fbParam = urlParams.get('fb');
+          if (fbParam) {
+            configToUse = JSON.parse(decodeURIComponent(escape(atob(fbParam))));
+          }
         } catch (e) {
           configToUse = null;
         }
@@ -770,8 +802,9 @@
         auth = getAuth(app);
         db = getFirestore(app);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
+        const rawAuthToken = globalThis['__initial_auth_token'];
+        if (typeof rawAuthToken === 'string' && rawAuthToken.trim()) {
+          await signInWithCustomToken(auth, rawAuthToken);
         } else {
           await signInAnonymously(auth);
         }
@@ -856,6 +889,7 @@
           await persistLogRecordToCloud(newRecord);
         } else {
           state.logs.unshift(newRecord);
+          saveLocalAuditLogs(state.logs);
           renderAll();
         }
         showToast('success', `Vừa nhận lượt dùng AI trực tiếp lúc ${newRecord.time}!`);
@@ -868,6 +902,14 @@
 
       window.addEventListener('message', (event) => {
         ingestIncomingPayload(event.data);
+      });
+
+      window.addEventListener('storage', (event) => {
+        if (event.key === LOCAL_AUDIT_LOGS_STORAGE_KEY && (!db || !currentUser)) {
+          state.logs = loadLocalAuditLogs();
+          renderAll();
+          showToast('info', 'Đã đồng bộ dữ liệu mới từ trang ScholarVerify!');
+        }
       });
     }
 
@@ -1186,38 +1228,28 @@
             </button>
           </div>
         `;
-        if (window.lucide) window.lucide.createIcons();
+        refreshLucideIcons();
         return;
       }
 
       container.innerHTML = list
         .map((log, idx) => {
           const outWords = countWords(log.aiOutput);
+          const safeLogId = escapeHtml(log.id);
           return `
             <article class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden hover:border-blue-300 transition">
-              <!-- Đầu thẻ: Giờ sử dụng chính xác từng giây & Người dùng -->
-              <div class="px-4 sm:px-5 py-3 bg-slate-50/90 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-2.5">
-                  <span class="px-2 py-0.5 rounded-md bg-slate-200/80 font-mono text-[11px] font-bold text-slate-700">
-                    #${idx + 1}
+              <!-- Thanh đầu thẻ: Thời gian chính xác từng giây & Người dùng -->
+              <div class="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-slate-900 text-emerald-300 font-mono text-xs font-bold">
+                    #${list.length - idx} • ${escapeHtml(log.time)} • ${escapeHtml(formatDisplayDate(log.date))}
                   </span>
-
-                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold shadow-2xs">
-                    <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-400"></i>
-                    <span class="text-emerald-300">${escapeHtml(log.time)}</span>
-                    <span class="text-slate-400">•</span>
-                    <span class="text-slate-200">${escapeHtml(formatDisplayDate(log.date))}</span>
-                  </div>
-
-                  <div class="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-900">
-                    <i data-lucide="user" class="w-4 h-4 text-blue-600"></i>
-                    <span>${escapeHtml(log.userName)}</span>
-                    ${
-                      log.userId
-                        ? `<span class="px-2 py-0.5 rounded bg-white border border-slate-200 font-mono text-[11px] font-semibold text-slate-600">${escapeHtml(log.userId)}</span>`
-                        : ''
-                    }
-                  </div>
+                  <span class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(log.userName)}</span>
+                  ${
+                    log.userId
+                      ? `<span class="px-2 py-0.5 rounded bg-white border border-slate-200 font-mono text-[11px] text-slate-600">${escapeHtml(log.userId)}</span>`
+                      : ''
+                  }
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
@@ -1280,7 +1312,8 @@
                   <div class="pt-3 mt-3 border-t border-blue-100 flex flex-wrap items-center justify-between gap-2">
                     <button
                       type="button"
-                      onclick="openDetailModal('${log.id}')"
+                      data-action="detail"
+                      data-log-id="${safeLogId}"
                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer"
                     >
                       <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
@@ -1290,7 +1323,8 @@
                     <div class="flex items-center gap-1.5">
                       <button
                         type="button"
-                        onclick="copyLogOutput('${log.id}')"
+                        data-action="copy"
+                        data-log-id="${safeLogId}"
                         class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer"
                         title="Sao chép bài AI trả ra"
                       >
@@ -1300,7 +1334,8 @@
 
                       <button
                         type="button"
-                        onclick="openEditLogModal('${log.id}')"
+                        data-action="edit"
+                        data-log-id="${safeLogId}"
                         class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer"
                         title="Chỉnh sửa bản ghi"
                       >
@@ -1310,7 +1345,8 @@
 
                       <button
                         type="button"
-                        onclick="openDeleteSingleModal('${log.id}')"
+                        data-action="delete"
+                        data-log-id="${safeLogId}"
                         class="inline-flex items-center justify-center p-1.5 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-rose-600 transition cursor-pointer"
                         title="Xóa lượt ghi này"
                       >
@@ -1325,7 +1361,7 @@
         })
         .join('');
 
-      if (window.lucide) window.lucide.createIcons();
+      refreshLucideIcons();
     }
 
     function renderAll() {
@@ -1368,7 +1404,7 @@
       updateFormOutputCounter('');
 
       document.getElementById('log-form-modal').classList.remove('hidden');
-      if (window.lucide) window.lucide.createIcons();
+      refreshLucideIcons();
     }
 
     function openEditLogModal(id) {
@@ -1390,7 +1426,7 @@
       updateFormOutputCounter(log.aiOutput || '');
 
       document.getElementById('log-form-modal').classList.remove('hidden');
-      if (window.lucide) window.lucide.createIcons();
+      refreshLucideIcons();
     }
 
     function closeNewLogModal() {
@@ -1438,6 +1474,7 @@
         } else {
           const idx = state.logs.findIndex((item) => item.id === editId);
           if (idx !== -1) state.logs[idx] = updatedRecord;
+          saveLocalAuditLogs(state.logs);
           renderAll();
         }
         showToast('success', `Đã cập nhật lượt sử dụng lúc ${time}!`);
@@ -1450,9 +1487,9 @@
           time,
           model,
           purpose,
-          status,
           prompt,
           aiOutput,
+          status,
           managerNote
         };
 
@@ -1460,6 +1497,7 @@
           await persistLogRecordToCloud(newRecord);
         } else {
           state.logs.unshift(newRecord);
+          saveLocalAuditLogs(state.logs);
           renderAll();
         }
         showToast('success', `Đã ghi nhận lượt dùng AI của ${userName} lúc ${time}!`);
@@ -1472,6 +1510,7 @@
       const log = state.logs.find((item) => item.id === id);
       if (!log) return;
 
+      const safeLogId = escapeHtml(log.id);
       const contentEl = document.getElementById('detail-view-content');
       contentEl.innerHTML = `
         <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between gap-3">
@@ -1487,7 +1526,7 @@
           </div>
           <button
             type="button"
-            onclick="closeDetailModal()"
+            data-action="close-detail"
             class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
           >
             <i data-lucide="x" class="w-5 h-5"></i>
@@ -1503,14 +1542,16 @@
             <div class="flex items-center gap-1.5">
               <button
                 type="button"
-                onclick="changeLogStatus('${log.id}', 'VERIFIED')"
+                data-action="status-verified"
+                data-log-id="${safeLogId}"
                 class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold cursor-pointer"
               >
                 ✓ Đánh dấu Đã kiểm chứng
               </button>
               <button
                 type="button"
-                onclick="changeLogStatus('${log.id}', 'FLAGGED')"
+                data-action="status-flagged"
+                data-log-id="${safeLogId}"
                 class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold cursor-pointer"
               >
                 ⚠ Gắn cờ lưu ý
@@ -1555,7 +1596,8 @@
           <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
-              onclick="copyLogOutput('${log.id}')"
+              data-action="copy"
+              data-log-id="${safeLogId}"
               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer"
             >
               <i data-lucide="copy" class="w-4 h-4"></i>
@@ -1565,14 +1607,15 @@
             <div class="flex items-center gap-2">
               <button
                 type="button"
-                onclick="closeDetailModal(); openEditLogModal('${log.id}');"
+                data-action="edit-from-detail"
+                data-log-id="${safeLogId}"
                 class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer"
               >
                 Chỉnh sửa bản ghi
               </button>
               <button
                 type="button"
-                onclick="closeDetailModal()"
+                data-action="close-detail"
                 class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer"
               >
                 Đóng
@@ -1583,7 +1626,7 @@
       `;
 
       document.getElementById('detail-view-modal').classList.remove('hidden');
-      if (window.lucide) window.lucide.createIcons();
+      refreshLucideIcons();
     }
 
     function closeDetailModal() {
@@ -1599,6 +1642,7 @@
         const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'ai_usage_logs', id);
         await updateDoc(docRef, { status: newStatus });
       } else {
+        saveLocalAuditLogs(state.logs);
         renderAll();
       }
       showToast('success', 'Đã cập nhật trạng thái kiểm duyệt!');
@@ -1625,13 +1669,14 @@
           await removeLogRecordFromCloud(id);
         } else {
           state.logs = state.logs.filter((item) => item.id !== id);
+          saveLocalAuditLogs(state.logs);
           renderAll();
         }
         closeConfirmModal();
         showToast('info', 'Đã xóa bản ghi khỏi danh sách.');
       };
       document.getElementById('confirm-delete-modal').classList.remove('hidden');
-      if (window.lucide) window.lucide.createIcons();
+      refreshLucideIcons();
     }
 
     function openClearAllModal() {
@@ -1645,13 +1690,14 @@
           await Promise.all(allIds.map((docId) => removeLogRecordFromCloud(docId)));
         } else {
           state.logs = [];
+          saveLocalAuditLogs(state.logs);
           renderAll();
         }
         closeConfirmModal();
         showToast('info', 'Đã làm trống toàn bộ bảng nhật ký.');
       };
       document.getElementById('confirm-delete-modal').classList.remove('hidden');
-      if (window.lucide) window.lucide.createIcons();
+      refreshLucideIcons();
     }
 
     function closeConfirmModal() {
@@ -1660,7 +1706,7 @@
 
     function openDeployGuideModal() {
       document.getElementById('deploy-guide-modal').classList.remove('hidden');
-      if (window.lucide) window.lucide.createIcons();
+      refreshLucideIcons();
     }
 
     function closeDeployGuideModal() {
@@ -1817,6 +1863,7 @@
             }
           } else {
             state.logs = parsed;
+            saveLocalAuditLogs(state.logs);
             renderAll();
           }
           showToast('success', `Đã nạp thành công ${parsed.length} lượt sử dụng từ tệp JSON!`);
@@ -1831,6 +1878,45 @@
     // =========================================================================
     // 9. GẮN HÀM LÊN WINDOW & KHỞI TẠO ỨNG DỤNG
     // =========================================================================
+    // 9. ỦY QUYỀN SỰ KIỆN AN TOÀN & KHỞI TẠO ỨNG DỤNG
+    // =========================================================================
+    function bindDelegatedLogActions() {
+      const logsContainer = document.getElementById('logs-list-container');
+      if (logsContainer) {
+        logsContainer.addEventListener('click', (event) => {
+          const btn = event.target.closest('button[data-action]');
+          if (!btn) return;
+          const action = btn.getAttribute('data-action');
+          const logId = btn.getAttribute('data-log-id');
+          if (!logId) return;
+
+          if (action === 'detail') openDetailModal(logId);
+          else if (action === 'copy') copyLogOutput(logId);
+          else if (action === 'edit') openEditLogModal(logId);
+          else if (action === 'delete') openDeleteSingleModal(logId);
+        });
+      }
+
+      const detailContent = document.getElementById('detail-view-content');
+      if (detailContent) {
+        detailContent.addEventListener('click', (event) => {
+          const btn = event.target.closest('button[data-action]');
+          if (!btn) return;
+          const action = btn.getAttribute('data-action');
+          const logId = btn.getAttribute('data-log-id');
+
+          if (action === 'close-detail') closeDetailModal();
+          else if (action === 'status-verified' && logId) changeLogStatus(logId, 'VERIFIED');
+          else if (action === 'status-flagged' && logId) changeLogStatus(logId, 'FLAGGED');
+          else if (action === 'copy' && logId) copyLogOutput(logId);
+          else if (action === 'edit-from-detail' && logId) {
+            closeDetailModal();
+            openEditLogModal(logId);
+          }
+        });
+      }
+    }
+
     Object.assign(window, {
       state,
       openNewLogModal,
@@ -1859,6 +1945,7 @@
     });
 
     window.addEventListener('DOMContentLoaded', () => {
+      bindDelegatedLogActions();
       startLiveClock();
       initLiveEventReceivers();
       initCloudLiveConnection();
