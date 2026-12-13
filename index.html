@@ -1095,20 +1095,100 @@
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders });
     }
+
+    const CACHE_KEY_URL = "https://scholarverify-audit-store.internal/logs-v1";
+    const KV_KEY = "scholarverify_all_logs_v1";
+
+    async function readLogs() {
+      if (env && env.AUDIT_KV) {
+        const raw = await env.AUDIT_KV.get(KV_KEY);
+        if (raw) {
+          try { return JSON.parse(raw); } catch (e) {}
+        }
+      }
+      try {
+        const cached = await caches.default.match(CACHE_KEY_URL);
+        if (cached) return await cached.json();
+      } catch (e) {}
+      return Array.isArray(globalThis.__SV_MEM_LOGS) ? globalThis.__SV_MEM_LOGS : [];
+    }
+
+    async function writeLogs(logs) {
+      const trimmed = Array.isArray(logs) ? logs.slice(0, 500) : [];
+      globalThis.__SV_MEM_LOGS = trimmed;
+      if (env && env.AUDIT_KV) {
+        await env.AUDIT_KV.put(KV_KEY, JSON.stringify(trimmed));
+      }
+      try {
+        await caches.default.put(
+          CACHE_KEY_URL,
+          new Response(JSON.stringify(trimmed), {
+            headers: { "Content-Type": "application/json", "Cache-Control": "max-age=86400" }
+          })
+        );
+      } catch (e) {}
+      return trimmed;
+    }
+
     try {
+      const url = new URL(request.url);
+      if (request.method === "GET" && url.searchParams.get("action") === "get_logs") {
+        const logs = await readLogs();
+        return new Response(JSON.stringify({ ok: true, logs }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
+
       let body = {};
       if (request.method === "GET") {
-        const url = new URL(request.url);
         body = { prompt: url.searchParams.get("prompt") || "ping" };
       } else {
         const rawText = await request.text();
         body = rawText ? JSON.parse(rawText) : {};
       }
+
       if (body.ping) {
         return new Response(JSON.stringify({ ok: true, text: "Cloudflare Worker Ready" }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" }
         });
       }
+
+      if (body.action === "record_audit_log" && body.log) {
+        const logs = await readLogs();
+        const existsIdx = logs.findIndex((item) => item && item.id === body.log.id);
+        if (existsIdx !== -1) logs[existsIdx] = body.log;
+        else logs.unshift(body.log);
+        await writeLogs(logs);
+        return new Response(JSON.stringify({ ok: true, total: logs.length }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
+
+      if (body.action === "update_log" && body.log) {
+        const logs = await readLogs();
+        const idx = logs.findIndex((item) => item && item.id === body.log.id);
+        if (idx !== -1) logs[idx] = { ...logs[idx], ...body.log };
+        await writeLogs(logs);
+        return new Response(JSON.stringify({ ok: true }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
+
+      if (body.action === "delete_log" && body.id) {
+        const logs = (await readLogs()).filter((item) => item && item.id !== body.id);
+        await writeLogs(logs);
+        return new Response(JSON.stringify({ ok: true }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
+
+      if (body.action === "clear_logs") {
+        await writeLogs([]);
+        return new Response(JSON.stringify({ ok: true }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
+
       const systemMsg = body.systemPrompt || "Bạn là trợ lý phản biện học thuật chuẩn liêm chính.";
       const userMsg = body.userPrompt || body.prompt || "";
       const messages = Array.isArray(body.messages) && body.messages.length > 0
@@ -1442,15 +1522,95 @@ Hãy đối chiếu [BẢN NHÁP] dưới đây với [ĐỀ BÀI] và [RUBRIC C
       });
     }
 
-    // Gửi dữ liệu thực tế sang trang Quản lý lượt sử dụng AI (ai_usage_manager.html)
+    // Cầu nối đồng bộ tập trung lên Cloud Realtime (Firestore) nếu được cấu hình
+    let telemetryFirestoreDb = null;
+    let telemetryFirestoreUser = null;
+    let telemetryDocFn = null;
+    let telemetrySetDocFn = null;
+    const rawTelemetryAppId = globalThis['__app_id'];
+    const telemetryAppId =
+      typeof rawTelemetryAppId === 'string' && rawTelemetryAppId.trim()
+        ? rawTelemetryAppId.trim()
+        : 'scholarverify-live-audit';
+
+    async function initTelemetryCloudBridge() {
+      let configObj = null;
+      const rawCfg = globalThis['__firebase_config'];
+      if (typeof rawCfg === 'string' && rawCfg.trim()) {
+        try { configObj = JSON.parse(rawCfg); } catch (e) {}
+      } else if (rawCfg && typeof rawCfg === 'object') {
+        configObj = rawCfg;
+      }
+      if (!configObj) {
+        try {
+          const urlParams = new URLSearchParams(window.location.search);
+          const fbParam = urlParams.get('fb');
+          if (fbParam) {
+            configObj = JSON.parse(decodeURIComponent(escape(atob(fbParam))));
+          }
+        } catch (e) {}
+      }
+      if (!configObj || !configObj.projectId) return;
+
+      try {
+        const [{ initializeApp }, { getAuth, signInWithCustomToken, signInAnonymously }, { getFirestore, doc, setDoc }] =
+          await Promise.all([
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+          ]);
+        const app = initializeApp(configObj, 'sv-telemetry-client');
+        const auth = getAuth(app);
+        const rawToken = globalThis['__initial_auth_token'];
+        if (typeof rawToken === 'string' && rawToken.trim()) {
+          await signInWithCustomToken(auth, rawToken);
+        } else {
+          await signInAnonymously(auth);
+        }
+        telemetryFirestoreUser = auth.currentUser;
+        telemetryFirestoreDb = getFirestore(app);
+        telemetryDocFn = doc;
+        telemetrySetDocFn = setDoc;
+      } catch (e) {
+        telemetryFirestoreDb = null;
+      }
+    }
+
+    async function pushRecordToCloudflareWorker(record) {
+      const targetUrl = normalizeWorkerUrl(state.workerUrl) || DEFAULT_AI_WORKER_URL;
+      if (!targetUrl) return;
+      const bodyStr = JSON.stringify({
+        action: 'record_audit_log',
+        log: record
+      });
+      try {
+        await executeWorkerFetchWithTimeout(
+          targetUrl,
+          { 'Content-Type': 'application/json' },
+          bodyStr,
+          12000
+        );
+      } catch (e) {
+        try {
+          await executeWorkerFetchWithTimeout(
+            targetUrl,
+            { 'Content-Type': 'text/plain;charset=UTF-8' },
+            bodyStr,
+            12000
+          );
+        } catch (err) {}
+      }
+    }
+
+    // Gửi dữ liệu thực tế từ BẤT KỲ người dùng nào về trang Quản lý lượt sử dụng AI
     function emitAiUsageTelemetry(promptText, aiOutputText, modelLabel, purposeText) {
       if (!aiOutputText || !String(aiOutputText).trim()) return;
       const { isoDate, exactTime } = getExactDateTimeIso();
       const userName = (state.studentName || '').trim() || 'Sinh viên USSH';
       const userId = (state.studentMssv || '').trim();
 
-      const payload = {
-        type: 'SCHOLARVERIFY_AI_USAGE_EVENT',
+      const record = {
+        id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         userName,
         userId,
         date: isoDate,
@@ -1458,26 +1618,41 @@ Hãy đối chiếu [BẢN NHÁP] dưới đây với [ĐỀ BÀI] và [RUBRIC C
         model: modelLabel || state.usedEngineLabel || 'ScholarVerify Worker AI',
         purpose: purposeText || 'Phản biện & kiểm chứng bản nháp học thuật',
         prompt: String(promptText || '').slice(0, 4000),
-        aiOutput: String(aiOutputText).slice(0, 12000)
+        aiOutput: String(aiOutputText).slice(0, 12000),
+        status: 'PENDING',
+        managerNote: ''
       };
 
+      const payload = {
+        type: 'SCHOLARVERIFY_AI_USAGE_EVENT',
+        ...record
+      };
+
+      // 1. Gửi về máy chủ trung tâm Cloudflare Worker (mọi người dùng mọi thiết bị đều đổ về đây)
+      pushRecordToCloudflareWorker(record);
+
+      // 2. Gửi lên Firestore Cloud Realtime (nếu có cấu hình)
+      if (telemetryFirestoreDb && telemetryFirestoreUser && telemetryDocFn && telemetrySetDocFn) {
+        try {
+          const ref = telemetryDocFn(
+            telemetryFirestoreDb,
+            'artifacts',
+            telemetryAppId,
+            'public',
+            'data',
+            'ai_usage_logs',
+            record.id
+          );
+          telemetrySetDocFn(ref, record).catch(() => {});
+        } catch (e) {}
+      }
+
+      // 3. Lưu cục bộ & phát kênh BroadcastChannel cho các tab cùng trình duyệt
       try {
         const raw = localStorage.getItem(LOCAL_AUDIT_LOGS_STORAGE_KEY);
         const existing = raw ? JSON.parse(raw) : [];
         const list = Array.isArray(existing) ? existing : [];
-        list.unshift({
-          id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          userName: payload.userName,
-          userId: payload.userId,
-          date: payload.date,
-          time: payload.time,
-          model: payload.model,
-          purpose: payload.purpose,
-          prompt: payload.prompt,
-          aiOutput: payload.aiOutput,
-          status: 'PENDING',
-          managerNote: ''
-        });
+        list.unshift(record);
         localStorage.setItem(LOCAL_AUDIT_LOGS_STORAGE_KEY, JSON.stringify(list.slice(0, 200)));
       } catch (e) {}
 
@@ -3599,6 +3774,9 @@ Hãy trả về DUY NHẤT một đối tượng JSON hợp lệ theo cấu trú
                 <span class="px-1.5 py-0.5 bg-white border border-[#b2c8df] font-mono">
                   history: <strong>${state.auditHistory.length} mốc</strong>
                 </span>
+                <span class="px-1.5 py-0.5 bg-[#ecfdf5] border border-[#6ee7b7] text-[#065f46] font-mono text-[10px]">
+                  📡 auto-log: ON
+                </span>
               </div>
 
               <div class="flex items-center gap-2">
@@ -3644,6 +3822,7 @@ Hãy trả về DUY NHẤT một đối tượng JSON hợp lệ theo cấu trú
       initHiddenAudioElement();
       discoverFolderMp3Playlist();
       startRiceSquareWidgetRotation();
+      initTelemetryCloudBridge();
       render();
       testCloudflareWorkerConnection(true);
     });
