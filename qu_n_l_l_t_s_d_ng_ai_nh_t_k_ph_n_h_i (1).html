@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Lý Lượt Sử Dụng AI & Nhật Ký Phản Hồi</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono cho hiển thị giờ chính xác từng giây -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+  <!-- Thông báo Toast (Thay thế hoàn toàn alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Thanh điều hướng trên cùng (Sticky Header + Đồng hồ thời gian thực chính xác từng giây) -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Thương hiệu & Tiêu đề -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="activity" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
+              AI Usage &amp; Output Audit
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Theo dõi trực tiếp • 100% dữ liệu thực
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">
+            Hệ thống quản lý lượt sử dụng AI, mốc thời gian chính xác &amp; toàn văn bài AI trả ra
+          </p>
+        </div>
+      </div>
+
+      <!-- Đồng hồ Realtime & Các nút thao tác nhanh -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Đồng hồ thời gian thực chính xác đến giây -->
+        <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-900 text-white shadow-xs">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <div class="leading-tight">
+            <div id="live-clock-time" class="font-mono text-sm font-bold tracking-wider text-emerald-300">
+              00:00:00
+            </div>
+            <div id="live-clock-date" class="font-mono text-[10px] text-slate-300">
+              --/--/----
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="openDeployGuideModal()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold shadow-2xs transition cursor-pointer"
+        >
+          <i data-lucide="globe" class="w-4 h-4 text-emerald-600"></i>
+          <span>Deploy &amp; Live Sync</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="openNewLogModal()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer"
+        >
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Ghi nhận lượt mới</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Nội dung chính -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- THANH TRẠNG THÁI ĐỒNG BỘ TRỰC TIẾP (LIVE STREAM & MULTI-USER ID) -->
+    <section class="bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-xs space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span id="live-sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span>Đang khởi tạo kênh theo dõi trực tiếp...</span>
+          </span>
+          <span id="hosting-env-hint" class="text-xs text-slate-500">
+            Đang kiểm tra môi trường triển khai...
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+          <button
+            type="button"
+            onclick="openLinkedWorkspaceTab()"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold transition cursor-pointer"
+          >
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span>Mở trang ScholarVerify (index.html)</span>
+          </button>
+          <span class="font-semibold text-slate-500">ID Phiên:</span>
+          <code id="current-user-uid-display" class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px] text-slate-800 select-all">
+            Đang xác thực...
+          </code>
+        </div>
+      </div>
+
+      <div id="github-pages-notice" class="hidden p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2">
+        <span>
+          <strong>Lưu ý khi chạy trên GitHub Pages:</strong> Hãy cập nhật cả tệp <code class="font-mono font-bold">index.html</code> mới lên GitHub. Khi mở <code class="font-mono">index.html</code> và trang này trên cùng trình duyệt, mọi lượt dùng AI sẽ tự động đổ về đây ngay lập tức (hoặc bấm <strong>Deploy &amp; Live Sync</strong> để nối Cloud đa thiết bị).
+        </span>
+        <button
+          type="button"
+          onclick="openDeployGuideModal()"
+          class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold shrink-0 cursor-pointer"
+        >
+          Cấu hình đa thiết bị
+        </button>
+      </div>
+    </section>
+
+    <!-- 1. BỘ THẺ THỐNG KÊ TỔNG QUAN (KPI CARDS) -->
+    <section id="kpi-section" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></section>
+
+    <!-- 2. BIỂU ĐỒ PHÂN BỔ GIỜ SỬ DỤNG & CÔNG CỤ XUẤT DỮ LIỆU -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Biểu đồ cột phân bổ lượt sử dụng theo giờ (00h - 23h) -->
+      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="clock" class="w-4 h-4 text-blue-600"></i>
+              <span>Biểu đồ mật độ sử dụng AI theo khung giờ trong ngày</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Thống kê chính xác số lượt gọi AI phân bổ theo từng giờ (00:00 – 23:59)
+            </p>
+          </div>
+          <span id="peak-hour-badge" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+            Cao điểm: --:--
+          </span>
+        </div>
+
+        <div id="hourly-chart-container" class="pt-2"></div>
+      </div>
+
+      <!-- Bảng điều khiển Xuất / Nhập dữ liệu & Dữ liệu mẫu -->
+      <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col justify-between space-y-4">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="folder-down" class="w-4 h-4 text-indigo-600"></i>
+            <span>Xuất Báo Cáo &amp; Quản Lý Dữ Liệu</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+            Trích xuất bảng kê giờ sử dụng chính xác và toàn văn bài AI trả ra để nộp báo cáo hoặc lưu trữ.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
+          <button
+            type="button"
+            onclick="exportLogsToCSV()"
+            class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer"
+          >
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span>Xuất bảng Excel / CSV (.csv)</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="exportLogsToTXT()"
+            class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition cursor-pointer"
+          >
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+            <span>Xuất Nhật ký toàn văn (.txt)</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button
+              type="button"
+              onclick="exportLogsToJSON()"
+              class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition cursor-pointer"
+            >
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Lưu JSON</span>
+            </button>
+
+            <label
+              class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition cursor-pointer"
+            >
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Nạp JSON</span>
+              <input type="file" accept=".json" onchange="importLogsFromJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+          <span class="text-slate-400 font-medium">Dữ liệu thực 100%</span>
+          <button
+            type="button"
+            onclick="openClearAllModal()"
+            class="text-rose-600 hover:text-rose-800 font-semibold hover:underline cursor-pointer"
+          >
+            Xóa toàn bộ bảng
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. THANH TÌM KIẾM & BỘ LỌC CHI TIẾT -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <!-- Ô tìm kiếm từ khóa -->
+        <div class="md:col-span-5 relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="filter-search"
+            type="text"
+            oninput="state.filters.search = this.value; renderLogsTable();"
+            placeholder="Tìm theo tên, MSSV, nội dung Prompt hoặc bài AI trả ra..."
+            class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+          />
+        </div>
+
+        <!-- Lọc theo ngày -->
+        <div class="md:col-span-2">
+          <input
+            id="filter-date"
+            type="date"
+            onchange="state.filters.date = this.value; renderLogsTable();"
+            aria-label="Lọc theo ngày sử dụng"
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-blue-500"
+          />
+        </div>
+
+        <!-- Lọc theo mô hình AI -->
+        <div class="md:col-span-2">
+          <select
+            id="filter-model"
+            onchange="state.filters.model = this.value; renderLogsTable();"
+            aria-label="Lọc theo mô hình AI"
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 bg-white focus:outline-none focus:border-blue-500"
+          >
+            <option value="ALL">Tất cả mô hình AI</option>
+            <option value="ScholarVerify Worker AI">ScholarVerify Worker AI</option>
+            <option value="ChatGPT (GPT-4o / GPT-5)">ChatGPT (GPT-4o / GPT-5)</option>
+            <option value="Google Gemini">Google Gemini</option>
+            <option value="Claude 3.7 / 4">Claude 3.7 / 4</option>
+            <option value="Khác">Mô hình khác</option>
+          </select>
+        </div>
+
+        <!-- Lọc theo trạng thái kiểm duyệt -->
+        <div class="md:col-span-3 flex items-center gap-2">
+          <select
+            id="filter-status"
+            onchange="state.filters.status = this.value; renderLogsTable();"
+            aria-label="Lọc theo trạng thái"
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 bg-white focus:outline-none focus:border-blue-500"
+          >
+            <option value="ALL">Tất cả trạng thái</option>
+            <option value="VERIFIED">✓ Đã kiểm chứng</option>
+            <option value="PENDING">⏳ Chờ rà soát</option>
+            <option value="FLAGGED">⚠ Cần lưu ý / Rủi ro</option>
+          </select>
+
+          <button
+            type="button"
+            onclick="clearFilters()"
+            title="Đặt lại bộ lọc"
+            class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 shrink-0 transition cursor-pointer"
+          >
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1 border-t border-slate-100">
+        <div id="filter-summary-text">Hiển thị toàn bộ lượt sử dụng</div>
+        <div class="flex items-center gap-2">
+          <span>Sắp xếp:</span>
+          <select
+            onchange="state.sortBy = this.value; renderLogsTable();"
+            class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-medium focus:outline-none"
+          >
+            <option value="NEWEST">Mới nhất trước (Giờ giảm dần)</option>
+            <option value="OLDEST">Cũ nhất trước (Giờ tăng dần)</option>
+            <option value="LONGEST_OUTPUT">Bài AI trả ra dài nhất</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. DANH SÁCH CÁC LƯỢT SỬ DỤNG AI & BÀI AI TRẢ RA -->
+    <section id="logs-list-container" class="space-y-3"></section>
+  </main>
+
+  <!-- =======================================================================
+       MODAL 1: GHI NHẬN / CHỈNH SỬA LƯỢT SỬ DỤNG AI (CÓ BẤM GIỜ & GIỜ CHÍNH XÁC)
+       ======================================================================= -->
+  <div
+    id="log-form-modal"
+    class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-3xl w-full my-auto overflow-hidden">
+      <!-- Header Modal -->
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
+            <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 id="modal-form-title" class="text-sm sm:text-base font-bold">
+              Ghi nhận lượt sử dụng AI mới
+            </h3>
+            <p class="text-[11px] text-slate-300">
+              Lưu chính xác mốc giờ đến từng giây và toàn văn kết quả AI trả ra
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="closeNewLogModal()"
+          class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Body Form -->
+      <form id="log-entry-form" onsubmit="handleSaveLogEntry(event)" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="form-edit-id" value="" />
+
+        <!-- Khối 1: Thông tin người sử dụng & Thời gian chính xác từng giây -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="sm:col-span-5">
+            <label class="block text-xs font-bold text-slate-700 mb-1">
+              Họ và tên người sử dụng <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="form-user-name"
+              type="text"
+              required
+              placeholder="VD: Nguyễn Văn Toàn"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-medium focus:outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-bold text-slate-700 mb-1">
+              MSSV / Mã định danh
+            </label>
+            <input
+              id="form-user-id"
+              type="text"
+              placeholder="VD: 26031337"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-xs sm:text-sm focus:outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div class="sm:col-span-4">
+            <label class="block text-xs font-bold text-slate-700 mb-1">
+              Ngày sử dụng <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="form-date"
+              type="date"
+              required
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-xs sm:text-sm focus:outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <!-- Giờ chính xác đến từng giây + Nút lấy giờ hiện tại tức thì -->
+          <div class="sm:col-span-6">
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-slate-700">
+                Giờ sử dụng chính xác (HH:MM:SS) <span class="text-rose-500">*</span>
+              </label>
+              <button
+                type="button"
+                onclick="fillCurrentExactTime()"
+                class="text-[11px] font-bold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                <span>Lấy giờ hiện tại</span>
+              </button>
+            </div>
+            <input
+              id="form-time"
+              type="time"
+              step="1"
+              required
+              class="w-full px-3 py-2 rounded-xl border border-blue-300 bg-blue-50/40 font-mono text-sm font-bold text-blue-900 focus:outline-none focus:border-blue-600"
+            />
+          </div>
+
+          <div class="sm:col-span-6">
+            <label class="block text-xs font-bold text-slate-700 mb-1">
+              Công cụ / Mô hình AI đã dùng
+            </label>
+            <select
+              id="form-model"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-medium focus:outline-none focus:border-blue-500"
+            >
+              <option value="ScholarVerify Worker AI">ScholarVerify Worker AI</option>
+              <option value="ChatGPT (GPT-4o / GPT-5)">ChatGPT (GPT-4o / GPT-5)</option>
+              <option value="Google Gemini">Google Gemini</option>
+              <option value="Claude 3.7 / 4">Claude 3.7 / 4</option>
+              <option value="Khác">Mô hình khác</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Khối 2: Mục đích & Prompt đầu vào -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-6">
+            <label class="block text-xs font-bold text-slate-700 mb-1">
+              Mục đích / Tác vụ sử dụng AI
+            </label>
+            <input
+              id="form-purpose"
+              type="text"
+              placeholder="VD: Kiểm chứng số liệu trích dẫn tiểu luận..."
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-blue-500"
+            />
+          </div>
+
+          <div class="sm:col-span-6">
+            <label class="block text-xs font-bold text-slate-700 mb-1">
+              Trạng thái kiểm duyệt
+            </label>
+            <select
+              id="form-status"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-medium focus:outline-none focus:border-blue-500"
+            >
+              <option value="VERIFIED">✓ Đã kiểm chứng hợp lệ</option>
+              <option value="PENDING">⏳ Chờ rà soát đối chiếu</option>
+              <option value="FLAGGED">⚠ Cần lưu ý / Nghi vấn nguồn</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">
+            Câu lệnh / Nội dung đầu vào người dùng gửi cho AI (Prompt)
+          </label>
+          <textarea
+            id="form-prompt"
+            rows="3"
+            placeholder="Dán câu lệnh hoặc đoạn văn bản người dùng đã gửi cho AI..."
+            class="w-full p-3 rounded-xl border border-slate-300 text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-blue-500"
+          ></textarea>
+        </div>
+
+        <!-- Khối 3: Toàn văn bài AI trả ra -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-bold text-slate-700">
+              Bài / Nội dung AI trả ra <span class="text-rose-500">*</span>
+            </label>
+            <span id="form-output-word-count" class="font-mono text-[11px] font-semibold text-slate-500">
+              0 từ • 0 ký tự
+            </span>
+          </div>
+          <textarea
+            id="form-ai-output"
+            rows="7"
+            required
+            oninput="updateFormOutputCounter(this.value)"
+            placeholder="Dán toàn bộ nội dung bài viết hoặc phản hồi mà AI đã xuất ra cho người dùng này..."
+            class="w-full p-3 rounded-xl border border-slate-300 text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-blue-500"
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">
+            Ghi chú của người quản lý (Tùy chọn)
+          </label>
+          <input
+            id="form-note"
+            type="text"
+            placeholder="Nhận xét về mức độ chính xác, cách sinh viên biên tập lại bài AI trả ra..."
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-blue-500"
+          />
+        </div>
+
+        <!-- Footer nút lưu -->
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onclick="closeNewLogModal()"
+            class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            Hủy bỏ
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer"
+          >
+            Lưu lượt sử dụng AI
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 2: XEM CHI TIẾT TOÀN VĂN BÀI AI TRẢ RA & ĐỐI CHIẾU PROMPT
+       ======================================================================= -->
+  <div
+    id="detail-view-modal"
+    class="hidden fixed inset-0 z-40 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div id="detail-view-content" class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full my-auto overflow-hidden"></div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 3: XÁC NHẬN XÓA DỮ LIỆU (KHÔNG DÙNG CONFIRM TRÌNH DUYỆT)
+       ======================================================================= -->
+  <div
+    id="confirm-delete-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirm-modal-title" class="text-base font-bold text-slate-900">Xác nhận xóa lượt ghi</h3>
+          <p id="confirm-modal-desc" class="text-xs text-slate-600 mt-1 leading-relaxed">
+            Hành động này sẽ gỡ bỏ bản ghi khỏi danh sách phiên làm việc hiện tại.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button
+          type="button"
+          onclick="closeConfirmModal()"
+          class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer"
+        >
+          Giữ lại
+        </button>
+        <button
+          id="confirm-modal-action-btn"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white cursor-pointer"
+        >
+          Xác nhận xóa
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 4: HƯỚNG DẪN DEPLOY LÊN WEB & KẾT NỐI ĐỒNG BỘ TRỰC TIẾP
+       ======================================================================= -->
+  <div
+    id="deploy-guide-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full my-auto overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center">
+            <i data-lucide="globe" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold">Deploy Lên Web &amp; Theo Dõi Trực Tiếp</h3>
+            <p class="text-[11px] text-slate-300">Đưa trang quản lý lên Internet và nhận dữ liệu thời gian thực</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="closeDeployGuideModal()"
+          class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto text-xs text-slate-700">
+        <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+          <h4 class="font-bold text-emerald-900 text-sm">Cách 1: Deploy ngay lên GitHub Pages (Chung repo ScholarVerify-AI)</h4>
+          <ol class="list-decimal list-inside space-y-1 text-slate-700 leading-relaxed">
+            <li>Tải tệp <code class="px-1.5 py-0.5 bg-white rounded border border-emerald-200 font-mono">ai_usage_manager.html</code> này về máy.</li>
+            <li>Tải tệp lên kho mã nguồn GitHub của bạn (<code class="font-mono font-semibold">Toanvan675/ScholarVerify-AI</code>) ngang hàng với <code class="font-mono">index.html</code>.</li>
+            <li>Truy cập trực tiếp đường dẫn công khai: <code class="px-1.5 py-0.5 bg-white rounded border border-emerald-200 font-mono text-blue-700">https://toanvan675.github.io/ScholarVerify-AI/ai_usage_manager.html</code></li>
+          </ol>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
+          <h4 class="font-bold text-blue-900 text-sm">Cách 2: Deploy độc lập siêu tốc trong 10 giây (Netlify Drop / Vercel)</h4>
+          <p class="leading-relaxed">
+            Đổi tên tệp thành <code class="px-1.5 py-0.5 bg-white rounded border border-blue-200 font-mono">index.html</code> trong một thư mục riêng, sau đó kéo thả thư mục vào <strong>app.netlify.com/drop</strong> hoặc chạy lệnh <code class="px-1.5 py-0.5 bg-white rounded border border-blue-200 font-mono">npx vercel --prod</code> để nhận liên kết HTTPS trực tuyến ngay lập tức.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-slate-900 text-sm">Kết nối Cloud Realtime đa thiết bị (Tùy chọn khi chạy ngoài Preview)</h4>
+            <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-mono text-[10px]">Realtime Sync</span>
+          </div>
+          <p class="text-slate-600 leading-relaxed">
+            Khi mở trong môi trường xem trước, hệ thống tự động kết nối kênh đồng bộ trực tiếp. Nếu bạn deploy độc lập lên GitHub Pages và muốn nhiều máy tính cùng xem chung một bảng dữ liệu thời gian thực, hãy dán đối tượng cấu hình dự án Cloud (JSON) vào ô dưới đây:
+          </p>
+          <textarea
+            id="custom-firebase-config-input"
+            rows="4"
+            placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}'
+            class="w-full p-2.5 rounded-xl border border-slate-300 bg-white font-mono text-[11px] focus:outline-none focus:border-blue-500"
+          ></textarea>
+          <div class="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onclick="handleConnectCustomFirebase()"
+              class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold cursor-pointer"
+            >
+              Kết nối kênh Live Cloud
+            </button>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-1">
+          <button
+            type="button"
+            onclick="closeDeployGuideModal()"
+            class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 font-semibold text-slate-700 cursor-pointer"
+          >
+            Đóng
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInWithCustomToken, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    // =========================================================================
+    // 1. TRẠNG THÁI ỨNG DỤNG THỰC TẾ (KHÔNG DỮ LIỆU GIẢ LẬP)
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'scholarverify-live-audit';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeLiveLogs = null;
+
+    const state = {
+      logs: [],
+      sortBy: 'NEWEST',
+      filters: {
+        search: '',
+        date: '',
+        model: 'ALL',
+        status: 'ALL'
+      }
+    };
+
+    // =========================================================================
+    // 2. KẾT NỐI ĐỒNG BỘ TRỰC TIẾP (LIVE CLOUD REALTIME & BROADCAST CHANNEL)
+    // =========================================================================
+    function updateLiveSyncBadge(mode, labelText) {
+      const badge = document.getElementById('live-sync-badge');
+      if (!badge) return;
+      if (mode === 'live') {
+        badge.className =
+          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>${escapeHtml(labelText)}</span>`;
+      } else if (mode === 'error') {
+        badge.className =
+          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span><span>${escapeHtml(labelText)}</span>`;
+      } else {
+        badge.className =
+          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span><span>${escapeHtml(labelText)}</span>`;
+      }
+    }
+
+    async function initCloudLiveConnection(customConfigObj = null) {
+      let configToUse = customConfigObj;
+
+      // Hỗ trợ đọc cấu hình từ tham số URL (?fb=...) để giữ kết nối khi bookmark trên GitHub Pages
+      if (!configToUse) {
+        try {
+          const urlParams = new URLSearchParams(window.location.search);
+          const encodedFb = urlParams.get('fb');
+          if (encodedFb) {
+            configToUse = JSON.parse(decodeURIComponent(escape(atob(encodedFb))));
+          }
+        } catch (e) {
+          configToUse = null;
+        }
+      }
+
+      if (!configToUse && typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          configToUse = JSON.parse(__firebase_config);
+        } catch (e) {
+          configToUse = null;
+        }
+      }
+
+      const host = window.location.hostname || '';
+      const envHintEl = document.getElementById('hosting-env-hint');
+      const ghNoticeEl = document.getElementById('github-pages-notice');
+
+      if (!configToUse || !configToUse.projectId) {
+        const fallbackUid = `session-${crypto.randomUUID()}`;
+        const uidEl = document.getElementById('current-user-uid-display');
+        if (uidEl) uidEl.textContent = fallbackUid;
+        updateLiveSyncBadge('session', '● Kênh Trực Tiếp Cùng Trình Duyệt (BroadcastChannel)');
+
+        if (host.includes('github.io')) {
+          if (envHintEl) envHintEl.textContent = 'Đang chạy trên GitHub Pages — Tự động nhận dữ liệu từ tab index.html cùng trình duyệt.';
+          if (ghNoticeEl) ghNoticeEl.classList.remove('hidden');
+        } else if (host.includes('github.com')) {
+          if (envHintEl) envHintEl.textContent = 'Bạn đang mở trang xem mã nguồn GitHub. Hãy mở qua link GitHub Pages (toanvan675.github.io) để chạy web!';
+          if (ghNoticeEl) ghNoticeEl.classList.remove('hidden');
+        } else {
+          if (envHintEl) envHintEl.textContent = 'Không chứa dữ liệu giả lập — Sẵn sàng nhận lượt dùng AI thực tế.';
+        }
+        return;
+      }
+
+      if (ghNoticeEl) ghNoticeEl.classList.add('hidden');
+      if (envHintEl) envHintEl.textContent = 'Đã kết nối Cloud Realtime đa thiết bị — Tự động lưu trữ vĩnh viễn.';
+
+      try {
+        const app = initializeApp(configToUse);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+
+        const uidEl = document.getElementById('current-user-uid-display');
+        if (uidEl && currentUser) {
+          uidEl.textContent = currentUser.uid;
+        }
+
+        if (unsubscribeLiveLogs) unsubscribeLiveLogs();
+        const logsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'ai_usage_logs');
+        unsubscribeLiveLogs = onSnapshot(
+          logsColRef,
+          (snapshot) => {
+            const incoming = [];
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data();
+              if (data && data.aiOutput) {
+                incoming.push({
+                  id: docSnap.id,
+                  userName: data.userName || 'Ẩn danh',
+                  userId: data.userId || '',
+                  date: data.date || getCurrentDateTimeParts().isoDate,
+                  time: data.time || '00:00:00',
+                  model: data.model || 'Khác',
+                  purpose: data.purpose || '',
+                  prompt: data.prompt || '',
+                  aiOutput: data.aiOutput || '',
+                  status: data.status || 'PENDING',
+                  managerNote: data.managerNote || ''
+                });
+              }
+            });
+            state.logs = incoming;
+            renderAll();
+            updateLiveSyncBadge('live', `● Đang đồng bộ trực tiếp (${incoming.length} lượt thực tế)`);
+          },
+          (error) => {
+            updateLiveSyncBadge('error', 'Lỗi luồng đồng bộ dữ liệu trực tiếp');
+            showToast('error', `Không thể đọc luồng dữ liệu trực tiếp: ${error.message}`);
+          }
+        );
+      } catch (err) {
+        updateLiveSyncBadge('error', 'Cấu hình kết nối chưa hợp lệ');
+        showToast('error', `Lỗi khởi tạo kết nối: ${err.message}`);
+      }
+    }
+
+    async function persistLogRecordToCloud(record) {
+      if (!db || !currentUser) return;
+      const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'ai_usage_logs', record.id);
+      await setDoc(docRef, record);
+    }
+
+    async function removeLogRecordFromCloud(recordId) {
+      if (!db || !currentUser) return;
+      const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'ai_usage_logs', recordId);
+      await deleteDoc(docRef);
+    }
+
+    // Lắng nghe sự kiện trực tiếp từ các tab khác cùng domain (BroadcastChannel / postMessage)
+    function initLiveEventReceivers() {
+      const ingestIncomingPayload = async (payload) => {
+        if (!payload || payload.type !== 'SCHOLARVERIFY_AI_USAGE_EVENT' || !payload.aiOutput) return;
+        const nowParts = getCurrentDateTimeParts();
+        const newRecord = {
+          id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          userName: String(payload.userName || 'Sinh viên').trim(),
+          userId: String(payload.userId || '').trim(),
+          date: payload.date || nowParts.isoDate,
+          time: payload.time || nowParts.exactTime,
+          model: String(payload.model || 'ScholarVerify Worker AI'),
+          purpose: String(payload.purpose || 'Phản biện & kiểm chứng bài viết'),
+          prompt: String(payload.prompt || ''),
+          aiOutput: String(payload.aiOutput),
+          status: 'PENDING',
+          managerNote: ''
+        };
+
+        if (db && currentUser) {
+          await persistLogRecordToCloud(newRecord);
+        } else {
+          state.logs.unshift(newRecord);
+          renderAll();
+        }
+        showToast('success', `Vừa nhận lượt dùng AI trực tiếp lúc ${newRecord.time}!`);
+      };
+
+      if (typeof BroadcastChannel !== 'undefined') {
+        const channel = new BroadcastChannel('scholarverify_ai_live_audit');
+        channel.onmessage = (event) => ingestIncomingPayload(event.data);
+      }
+
+      window.addEventListener('message', (event) => {
+        ingestIncomingPayload(event.data);
+      });
+    }
+
+    // =========================================================================
+    // 3. HÀM TIỆN ÍCH (FORMAT THỜI GIAN CHÍNH XÁC, ĐẾM TỪ, ESCAPE HTML, TOAST)
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function countWords(text) {
+      const clean = String(text || '').trim();
+      return clean ? clean.split(/\s+/).length : 0;
+    }
+
+    function formatDisplayDate(isoDate) {
+      if (!isoDate || !isoDate.includes('-')) return isoDate || '--/--/----';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function getCurrentDateTimeParts() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      return {
+        isoDate: `${yyyy}-${mm}-${dd}`,
+        displayDate: `${dd}/${mm}/${yyyy}`,
+        exactTime: `${hh}:${min}:${ss}`
+      };
+    }
+
+    function showToast(type, message) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles =
+        type === 'error'
+          ? 'bg-rose-50 border-rose-300 text-rose-800'
+          : type === 'success'
+          ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+          : 'bg-blue-50 border-blue-300 text-blue-800';
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto p-3 rounded-xl border shadow-lg text-xs font-semibold flex items-center justify-between gap-2 transition-opacity duration-200 ${styles}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+
+    function copyTextSafe(text, successMsg = 'Đã sao chép vào bộ nhớ tạm!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('success', successMsg);
+      } catch (e) {
+        showToast('error', 'Không thể sao chép tự động, vui lòng bôi đen và nhấn Ctrl+C.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Cập nhật đồng hồ thời gian thực trên Header mỗi giây
+    function startLiveClock() {
+      const tick = () => {
+        const { displayDate, exactTime } = getCurrentDateTimeParts();
+        const timeEl = document.getElementById('live-clock-time');
+        const dateEl = document.getElementById('live-clock-date');
+        if (timeEl) timeEl.textContent = exactTime;
+        if (dateEl) dateEl.textContent = displayDate;
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    // =========================================================================
+    // 4. LỌC & SẮP XẾP DỮ LIỆU LƯỢT SỬ DỤNG
+    // =========================================================================
+    function getFilteredAndSortedLogs() {
+      const q = state.filters.search.trim().toLowerCase();
+      const dateFilter = state.filters.date;
+      const modelFilter = state.filters.model;
+      const statusFilter = state.filters.status;
+
+      const filtered = state.logs.filter((log) => {
+        if (dateFilter && log.date !== dateFilter) return false;
+        if (modelFilter !== 'ALL' && log.model !== modelFilter) return false;
+        if (statusFilter !== 'ALL' && log.status !== statusFilter) return false;
+        if (q) {
+          const haystack = [
+            log.userName,
+            log.userId,
+            log.model,
+            log.purpose,
+            log.prompt,
+            log.aiOutput,
+            log.managerNote,
+            log.time,
+            formatDisplayDate(log.date)
+          ]
+            .join(' ')
+            .toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+
+      return filtered.sort((a, b) => {
+        if (state.sortBy === 'LONGEST_OUTPUT') {
+          return countWords(b.aiOutput) - countWords(a.aiOutput);
+        }
+        const keyA = `${a.date}T${a.time}`;
+        const keyB = `${b.date}T${b.time}`;
+        return state.sortBy === 'OLDEST' ? keyA.localeCompare(keyB) : keyB.localeCompare(keyA);
+      });
+    }
+
+    function clearFilters() {
+      state.filters = { search: '', date: '', model: 'ALL', status: 'ALL' };
+      const sEl = document.getElementById('filter-search');
+      const dEl = document.getElementById('filter-date');
+      const mEl = document.getElementById('filter-model');
+      const stEl = document.getElementById('filter-status');
+      if (sEl) sEl.value = '';
+      if (dEl) dEl.value = '';
+      if (mEl) mEl.value = 'ALL';
+      if (stEl) stEl.value = 'ALL';
+      renderLogsTable();
+    }
+
+    // =========================================================================
+    // 5. HIỂN THỊ THỐNG KÊ KPI & BIỂU ĐỒ MẬT ĐỘ THEO GIỜ (00H - 23H)
+    // =========================================================================
+    function renderDashboardAnalytics() {
+      const totalLogs = state.logs.length;
+      const totalOutputWords = state.logs.reduce((sum, item) => sum + countWords(item.aiOutput), 0);
+      const uniqueUsers = new Set(
+        state.logs.map((item) => `${item.userName.trim().toLowerCase()}|${item.userId.trim()}`)
+      ).size;
+      const verifiedCount = state.logs.filter((item) => item.status === 'VERIFIED').length;
+      const flaggedCount = state.logs.filter((item) => item.status === 'FLAGGED').length;
+
+      const kpiSection = document.getElementById('kpi-section');
+      if (kpiSection) {
+        kpiSection.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500">Tổng lượt sử dụng AI</p>
+              <p class="text-2xl font-extrabold text-slate-900 mt-1 font-mono">${totalLogs}</p>
+              <p class="text-[11px] text-slate-500 mt-1">Ghi nhận chính xác từng giây</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <i data-lucide="layers" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500">Tổng lượng bài AI trả ra</p>
+              <p class="text-2xl font-extrabold text-slate-900 mt-1 font-mono">${totalOutputWords.toLocaleString('vi-VN')} <span class="text-xs font-sans font-semibold text-slate-500">từ</span></p>
+              <p class="text-[11px] text-slate-500 mt-1">Trung bình ${totalLogs ? Math.round(totalOutputWords / totalLogs) : 0} từ / lượt</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <i data-lucide="file-output" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500">Người sử dụng ghi nhận</p>
+              <p class="text-2xl font-extrabold text-slate-900 mt-1 font-mono">${uniqueUsers}</p>
+              <p class="text-[11px] text-slate-500 mt-1">Tài khoản / Sinh viên tham gia</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="users" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500">Trạng thái kiểm duyệt</p>
+              <p class="text-2xl font-extrabold text-emerald-600 mt-1 font-mono">${verifiedCount}/${totalLogs}</p>
+              <p class="text-[11px] ${flaggedCount > 0 ? 'text-rose-600 font-semibold' : 'text-slate-500'} mt-1">
+                ${flaggedCount > 0 ? `⚠ ${flaggedCount} lượt gắn cờ rủi ro` : 'Không có lượt vi phạm'}
+              </p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+          </div>
+        `;
+      }
+
+      // Tính toán mật độ theo từng giờ 00..23
+      const hourCounts = new Array(24).fill(0);
+      state.logs.forEach((log) => {
+        const hourPart = parseInt(String(log.time || '').split(':')[0], 10);
+        if (!isNaN(hourPart) && hourPart >= 0 && hourPart <= 23) {
+          hourCounts[hourPart]++;
+        }
+      });
+
+      const maxCount = Math.max(...hourCounts, 1);
+      let peakHour = -1;
+      let peakVal = 0;
+      hourCounts.forEach((cnt, hr) => {
+        if (cnt > peakVal) {
+          peakVal = cnt;
+          peakHour = hr;
+        }
+      });
+
+      const peakBadge = document.getElementById('peak-hour-badge');
+      if (peakBadge) {
+        peakBadge.textContent =
+          peakHour >= 0 && peakVal > 0
+            ? `Cao điểm: ${String(peakHour).padStart(2, '0')}:00–${String(peakHour).padStart(2, '0')}:59 (${peakVal} lượt)`
+            : 'Cao điểm: Chưa có dữ liệu';
+      }
+
+      const chartEl = document.getElementById('hourly-chart-container');
+      if (chartEl) {
+        chartEl.innerHTML = `
+          <div class="grid grid-cols-12 sm:grid-cols-24 gap-1 sm:gap-1.5 items-end h-28 pt-4 px-1 bg-slate-50 rounded-xl border border-slate-100">
+            ${hourCounts
+              .map((cnt, hr) => {
+                const heightPct = cnt === 0 ? 6 : Math.max(18, Math.round((cnt / maxCount) * 100));
+                const isPeak = cnt > 0 && hr === peakHour;
+                const barColor =
+                  cnt === 0
+                    ? 'bg-slate-200'
+                    : isPeak
+                    ? 'bg-amber-500'
+                    : 'bg-blue-500 hover:bg-blue-600';
+                return `
+                  <div class="flex flex-col items-center justify-end h-full group relative" title="${String(hr).padStart(2, '0')}h: ${cnt} lượt sử dụng">
+                    <span class="text-[9px] font-mono font-bold text-slate-600 mb-0.5 ${cnt === 0 ? 'opacity-0' : ''}">
+                      ${cnt}
+                    </span>
+                    <div class="w-full rounded-t transition-all duration-300 ${barColor}" style="height: ${heightPct}%"></div>
+                    <span class="text-[9px] font-mono text-slate-400 mt-1">${String(hr).padStart(2, '0')}</span>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 6. HIỂN THỊ DANH SÁCH LƯỢT SỬ DỤNG AI & BÀI AI TRẢ RA
+    // =========================================================================
+    function getStatusBadgeHtml(status) {
+      if (status === 'VERIFIED') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Đã kiểm chứng</span>`;
+      }
+      if (status === 'FLAGGED') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">⚠ Rủi ro / Cần lưu ý</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">⏳ Chờ rà soát</span>`;
+    }
+
+    function renderLogsTable() {
+      const list = getFilteredAndSortedLogs();
+      const summaryEl = document.getElementById('filter-summary-text');
+      if (summaryEl) {
+        summaryEl.innerHTML = `Đang hiển thị <strong>${list.length}</strong> / ${state.logs.length} lượt sử dụng AI`;
+      }
+
+      const container = document.getElementById('logs-list-container');
+      if (!container) return;
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+              <i data-lucide="inbox" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">
+                ${state.logs.length === 0 ? 'Chưa có lượt sử dụng AI thực tế nào được ghi nhận' : 'Không tìm thấy lượt sử dụng AI nào khớp bộ lọc'}
+              </h3>
+              <p class="text-xs text-slate-500 mt-1">
+                ${
+                  state.logs.length === 0
+                    ? 'Bảng hiện đang trống (không dùng số liệu giả lập). Hãy bấm "Ghi nhận lượt mới" khi có lượt sử dụng AI thực tế.'
+                    : 'Hãy thử xóa bộ lọc hiện tại hoặc ghi nhận một lượt sử dụng AI mới.'
+                }
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="openNewLogModal()"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer"
+            >
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Ghi nhận lượt sử dụng thực tế</span>
+            </button>
+          </div>
+        `;
+        if (window.lucide) window.lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = list
+        .map((log, idx) => {
+          const outWords = countWords(log.aiOutput);
+          return `
+            <article class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden hover:border-blue-300 transition">
+              <!-- Đầu thẻ: Giờ sử dụng chính xác từng giây & Người dùng -->
+              <div class="px-4 sm:px-5 py-3 bg-slate-50/90 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="px-2 py-0.5 rounded-md bg-slate-200/80 font-mono text-[11px] font-bold text-slate-700">
+                    #${idx + 1}
+                  </span>
+
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold shadow-2xs">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span class="text-emerald-300">${escapeHtml(log.time)}</span>
+                    <span class="text-slate-400">•</span>
+                    <span class="text-slate-200">${escapeHtml(formatDisplayDate(log.date))}</span>
+                  </div>
+
+                  <div class="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-900">
+                    <i data-lucide="user" class="w-4 h-4 text-blue-600"></i>
+                    <span>${escapeHtml(log.userName)}</span>
+                    ${
+                      log.userId
+                        ? `<span class="px-2 py-0.5 rounded bg-white border border-slate-200 font-mono text-[11px] font-semibold text-slate-600">${escapeHtml(log.userId)}</span>`
+                        : ''
+                    }
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-semibold">
+                    ${escapeHtml(log.model)}
+                  </span>
+                  ${getStatusBadgeHtml(log.status)}
+                </div>
+              </div>
+
+              <!-- Thân thẻ: Mục đích, Prompt đầu vào & Toàn văn Bài AI trả ra -->
+              <div class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <!-- Cột trái (5 cột): Mục đích & Câu lệnh đã gửi cho AI -->
+                <div class="lg:col-span-5 space-y-2.5">
+                  <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Mục đích sử dụng</span>
+                    <p class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5">
+                      ${escapeHtml(log.purpose || 'Hỗ trợ rà soát nội dung học thuật')}
+                    </p>
+                  </div>
+
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 mb-1">
+                      <span>Câu lệnh / Đầu vào gửi AI (Prompt):</span>
+                      <span class="font-mono">${countWords(log.prompt)} từ</span>
+                    </div>
+                    <p class="text-xs text-slate-700 leading-relaxed line-clamp-4 whitespace-pre-line">
+                      ${escapeHtml(log.prompt || '(Không ghi nhận câu lệnh đầu vào)')}
+                    </p>
+                  </div>
+
+                  ${
+                    log.managerNote
+                      ? `<div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-xs text-amber-900">
+                          <span class="font-bold">Ghi chú quản lý:</span> ${escapeHtml(log.managerNote)}
+                        </div>`
+                      : ''
+                  }
+                </div>
+
+                <!-- Cột phải (7 cột): Bài AI trả ra (Full Output Preview) -->
+                <div class="lg:col-span-7 flex flex-col justify-between rounded-xl border border-blue-100 bg-blue-50/30 p-3.5">
+                  <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-blue-100">
+                      <span class="text-xs font-extrabold text-blue-900 flex items-center gap-1.5">
+                        <i data-lucide="bot" class="w-4 h-4 text-blue-600"></i>
+                        <span>BÀI / PHẢN HỒI AI TRẢ RA</span>
+                      </span>
+                      <span class="px-2 py-0.5 rounded bg-white border border-blue-200 font-mono text-[11px] font-bold text-blue-800">
+                        ${outWords} từ • ${log.aiOutput.length} ký tự
+                      </span>
+                    </div>
+
+                    <div class="text-xs sm:text-[13px] text-slate-800 leading-relaxed whitespace-pre-line max-h-44 overflow-y-auto pr-1">
+                      ${escapeHtml(log.aiOutput)}
+                    </div>
+                  </div>
+
+                  <!-- Thanh nút thao tác trên từng lượt -->
+                  <div class="pt-3 mt-3 border-t border-blue-100 flex flex-wrap items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onclick="openDetailModal('${log.id}')"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer"
+                    >
+                      <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                      <span>Xem toàn văn &amp; Đối chiếu</span>
+                    </button>
+
+                    <div class="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onclick="copyLogOutput('${log.id}')"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer"
+                        title="Sao chép bài AI trả ra"
+                      >
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span>Chép bài AI</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onclick="openEditLogModal('${log.id}')"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer"
+                        title="Chỉnh sửa bản ghi"
+                      >
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        <span>Sửa</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onclick="openDeleteSingleModal('${log.id}')"
+                        class="inline-flex items-center justify-center p-1.5 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-rose-600 transition cursor-pointer"
+                        title="Xóa lượt ghi này"
+                      >
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderAll() {
+      renderDashboardAnalytics();
+      renderLogsTable();
+    }
+
+    // =========================================================================
+    // 7. THÊM MỚI, CHỈNH SỬA, XEM TOÀN VĂN & XÓA LƯỢT SỬ DỤNG
+    // =========================================================================
+    function updateFormOutputCounter(val) {
+      const el = document.getElementById('form-output-word-count');
+      if (!el) return;
+      el.textContent = `${countWords(val)} từ • ${String(val || '').length} ký tự`;
+    }
+
+    function fillCurrentExactTime() {
+      const { isoDate, exactTime } = getCurrentDateTimeParts();
+      const dEl = document.getElementById('form-date');
+      const tEl = document.getElementById('form-time');
+      if (dEl) dEl.value = isoDate;
+      if (tEl) tEl.value = exactTime;
+      showToast('info', `Đã cập nhật mốc giờ chính xác: ${exactTime}`);
+    }
+
+    function openNewLogModal() {
+      const { isoDate, exactTime } = getCurrentDateTimeParts();
+      document.getElementById('modal-form-title').textContent = 'Ghi nhận lượt sử dụng AI mới';
+      document.getElementById('form-edit-id').value = '';
+      document.getElementById('form-user-name').value = '';
+      document.getElementById('form-user-id').value = '';
+      document.getElementById('form-date').value = isoDate;
+      document.getElementById('form-time').value = exactTime;
+      document.getElementById('form-model').value = 'ScholarVerify Worker AI';
+      document.getElementById('form-purpose').value = '';
+      document.getElementById('form-status').value = 'VERIFIED';
+      document.getElementById('form-prompt').value = '';
+      document.getElementById('form-ai-output').value = '';
+      document.getElementById('form-note').value = '';
+      updateFormOutputCounter('');
+
+      document.getElementById('log-form-modal').classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function openEditLogModal(id) {
+      const log = state.logs.find((item) => item.id === id);
+      if (!log) return;
+
+      document.getElementById('modal-form-title').textContent = `Chỉnh sửa lượt sử dụng (${log.time} - ${formatDisplayDate(log.date)})`;
+      document.getElementById('form-edit-id').value = log.id;
+      document.getElementById('form-user-name').value = log.userName;
+      document.getElementById('form-user-id').value = log.userId || '';
+      document.getElementById('form-date').value = log.date;
+      document.getElementById('form-time').value = log.time;
+      document.getElementById('form-model').value = log.model;
+      document.getElementById('form-purpose').value = log.purpose || '';
+      document.getElementById('form-status').value = log.status || 'PENDING';
+      document.getElementById('form-prompt').value = log.prompt || '';
+      document.getElementById('form-ai-output').value = log.aiOutput || '';
+      document.getElementById('form-note').value = log.managerNote || '';
+      updateFormOutputCounter(log.aiOutput || '');
+
+      document.getElementById('log-form-modal').classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeNewLogModal() {
+      document.getElementById('log-form-modal').classList.add('hidden');
+    }
+
+    async function handleSaveLogEntry(event) {
+      event.preventDefault();
+      const editId = document.getElementById('form-edit-id').value.trim();
+      const userName = document.getElementById('form-user-name').value.trim();
+      const userId = document.getElementById('form-user-id').value.trim();
+      const date = document.getElementById('form-date').value;
+      let time = document.getElementById('form-time').value;
+      if (time && time.length === 5) time += ':00';
+
+      const model = document.getElementById('form-model').value;
+      const purpose = document.getElementById('form-purpose').value.trim();
+      const status = document.getElementById('form-status').value;
+      const prompt = document.getElementById('form-prompt').value.trim();
+      const aiOutput = document.getElementById('form-ai-output').value.trim();
+      const managerNote = document.getElementById('form-note').value.trim();
+
+      if (!userName || !date || !time || !aiOutput) {
+        showToast('error', 'Vui lòng điền đầy đủ Họ tên, Ngày, Giờ chính xác và Bài AI trả ra!');
+        return;
+      }
+
+      if (editId) {
+        const updatedRecord = {
+          id: editId,
+          userName,
+          userId,
+          date,
+          time,
+          model,
+          purpose,
+          status,
+          prompt,
+          aiOutput,
+          managerNote
+        };
+
+        if (db && currentUser) {
+          await persistLogRecordToCloud(updatedRecord);
+        } else {
+          const idx = state.logs.findIndex((item) => item.id === editId);
+          if (idx !== -1) state.logs[idx] = updatedRecord;
+          renderAll();
+        }
+        showToast('success', `Đã cập nhật lượt sử dụng lúc ${time}!`);
+      } else {
+        const newRecord = {
+          id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          userName,
+          userId,
+          date,
+          time,
+          model,
+          purpose,
+          status,
+          prompt,
+          aiOutput,
+          managerNote
+        };
+
+        if (db && currentUser) {
+          await persistLogRecordToCloud(newRecord);
+        } else {
+          state.logs.unshift(newRecord);
+          renderAll();
+        }
+        showToast('success', `Đã ghi nhận lượt dùng AI của ${userName} lúc ${time}!`);
+      }
+
+      closeNewLogModal();
+    }
+
+    function openDetailModal(id) {
+      const log = state.logs.find((item) => item.id === id);
+      if (!log) return;
+
+      const contentEl = document.getElementById('detail-view-content');
+      contentEl.innerHTML = `
+        <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 font-mono text-xs font-bold text-emerald-300">
+                ${escapeHtml(log.time)} • ${escapeHtml(formatDisplayDate(log.date))}
+              </span>
+              <span class="text-sm font-bold">${escapeHtml(log.userName)}</span>
+              ${log.userId ? `<span class="font-mono text-xs text-slate-300">(${escapeHtml(log.userId)})</span>` : ''}
+            </div>
+            <p class="text-xs text-slate-300 mt-1">${escapeHtml(log.model)} — ${escapeHtml(log.purpose || 'Lượt sử dụng AI')}</p>
+          </div>
+          <button
+            type="button"
+            onclick="closeDetailModal()"
+            class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="p-5 space-y-4 max-h-[78vh] overflow-y-auto">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-600">Trạng thái:</span>
+              ${getStatusBadgeHtml(log.status)}
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                onclick="changeLogStatus('${log.id}', 'VERIFIED')"
+                class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold cursor-pointer"
+              >
+                ✓ Đánh dấu Đã kiểm chứng
+              </button>
+              <button
+                type="button"
+                onclick="changeLogStatus('${log.id}', 'FLAGGED')"
+                class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold cursor-pointer"
+              >
+                ⚠ Gắn cờ lưu ý
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                  1. Câu lệnh người dùng gửi (Prompt)
+                </h4>
+                <span class="font-mono text-[11px] text-slate-500">${countWords(log.prompt)} từ</span>
+              </div>
+              <div class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line">
+                ${escapeHtml(log.prompt || '(Không có dữ liệu Prompt)')}
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-blue-50/40 border border-blue-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-blue-900">
+                  2. Toàn văn bài AI trả ra
+                </h4>
+                <span class="font-mono text-[11px] font-bold text-blue-700">${countWords(log.aiOutput)} từ</span>
+              </div>
+              <div class="text-xs sm:text-sm text-slate-900 leading-relaxed whitespace-pre-line">
+                ${escapeHtml(log.aiOutput)}
+              </div>
+            </div>
+          </div>
+
+          ${
+            log.managerNote
+              ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                  <strong>Ghi chú của người quản lý:</strong> ${escapeHtml(log.managerNote)}
+                </div>`
+              : ''
+          }
+
+          <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onclick="copyLogOutput('${log.id}')"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer"
+            >
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>Sao chép toàn văn bài AI</span>
+            </button>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="closeDetailModal(); openEditLogModal('${log.id}');"
+                class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer"
+              >
+                Chỉnh sửa bản ghi
+              </button>
+              <button
+                type="button"
+                onclick="closeDetailModal()"
+                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer"
+              >
+                Đóng
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('detail-view-modal').classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-view-modal').classList.add('hidden');
+    }
+
+    async function changeLogStatus(id, newStatus) {
+      const log = state.logs.find((item) => item.id === id);
+      if (!log) return;
+      log.status = newStatus;
+
+      if (db && currentUser) {
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'ai_usage_logs', id);
+        await updateDoc(docRef, { status: newStatus });
+      } else {
+        renderAll();
+      }
+      showToast('success', 'Đã cập nhật trạng thái kiểm duyệt!');
+      openDetailModal(id);
+    }
+
+    function copyLogOutput(id) {
+      const log = state.logs.find((item) => item.id === id);
+      if (!log) return;
+      const formatted = `[${log.time} - ${formatDisplayDate(log.date)}] ${log.userName} (${log.model}):\n\n${log.aiOutput}`;
+      copyTextSafe(formatted, 'Đã sao chép toàn văn bài AI trả ra!');
+    }
+
+    function openDeleteSingleModal(id) {
+      const log = state.logs.find((item) => item.id === id);
+      if (!log) return;
+
+      document.getElementById('confirm-modal-title').textContent = 'Xóa lượt sử dụng AI này?';
+      document.getElementById('confirm-modal-desc').textContent =
+        `Bạn sắp xóa bản ghi của "${log.userName}" lúc ${log.time} (${formatDisplayDate(log.date)}).`;
+      const btn = document.getElementById('confirm-modal-action-btn');
+      btn.onclick = async () => {
+        if (db && currentUser) {
+          await removeLogRecordFromCloud(id);
+        } else {
+          state.logs = state.logs.filter((item) => item.id !== id);
+          renderAll();
+        }
+        closeConfirmModal();
+        showToast('info', 'Đã xóa bản ghi khỏi danh sách.');
+      };
+      document.getElementById('confirm-delete-modal').classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function openClearAllModal() {
+      document.getElementById('confirm-modal-title').textContent = 'Xóa toàn bộ bảng nhật ký?';
+      document.getElementById('confirm-modal-desc').textContent =
+        'Toàn bộ các lượt sử dụng AI hiện tại sẽ bị xóa sạch để bạn nhập dữ liệu mới từ đầu.';
+      const btn = document.getElementById('confirm-modal-action-btn');
+      btn.onclick = async () => {
+        if (db && currentUser) {
+          const allIds = state.logs.map((item) => item.id);
+          await Promise.all(allIds.map((docId) => removeLogRecordFromCloud(docId)));
+        } else {
+          state.logs = [];
+          renderAll();
+        }
+        closeConfirmModal();
+        showToast('info', 'Đã làm trống toàn bộ bảng nhật ký.');
+      };
+      document.getElementById('confirm-delete-modal').classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-delete-modal').classList.add('hidden');
+    }
+
+    function openDeployGuideModal() {
+      document.getElementById('deploy-guide-modal').classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeDeployGuideModal() {
+      document.getElementById('deploy-guide-modal').classList.add('hidden');
+    }
+
+    function openLinkedWorkspaceTab() {
+      window.open('index.html', '_blank');
+      showToast('info', 'Đã mở index.html — Mọi lượt dò lỗi AI trên tab đó sẽ tự động đổ về bảng này!');
+    }
+
+    async function handleConnectCustomFirebase() {
+      const raw = document.getElementById('custom-firebase-config-input').value.trim();
+      if (!raw) {
+        showToast('error', 'Vui lòng dán chuỗi cấu hình JSON hợp lệ!');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        await initCloudLiveConnection(parsed);
+        // Gắn tham số ?fb=... lên thanh địa chỉ để người dùng lưu bookmark dùng lâu dài trên GitHub Pages
+        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(parsed))));
+        const newUrl = `${window.location.pathname}?fb=${encodeURIComponent(encoded)}`;
+        window.history.replaceState({}, '', newUrl);
+        closeDeployGuideModal();
+        showToast('success', 'Đã kết nối Live Cloud & gắn cấu hình vào đường dẫn (hãy lưu Bookmark link này)!');
+      } catch (e) {
+        showToast('error', 'Chuỗi JSON cấu hình không hợp lệ, vui lòng kiểm tra lại!');
+      }
+    }
+
+    // =========================================================================
+    // 8. XUẤT BÁO CÁO EXCEL/CSV, TXT TOÀN VĂN & SAO LƯU JSON
+    // =========================================================================
+    function downloadBlobFile(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportLogsToCSV() {
+      const list = getFilteredAndSortedLogs();
+      if (list.length === 0) {
+        showToast('error', 'Không có dữ liệu để xuất CSV!');
+        return;
+      }
+
+      const headers = [
+        'STT',
+        'Ngày sử dụng',
+        'Giờ chính xác (HH:MM:SS)',
+        'Họ và tên',
+        'MSSV',
+        'Mô hình AI',
+        'Mục đích sử dụng',
+        'Số từ bài AI trả ra',
+        'Câu lệnh đầu vào (Prompt)',
+        'Toàn văn bài AI trả ra',
+        'Trạng thái',
+        'Ghi chú quản lý'
+      ];
+
+      const escapeCsvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+      const rows = list.map((log, i) => [
+        i + 1,
+        formatDisplayDate(log.date),
+        log.time,
+        log.userName,
+        log.userId,
+        log.model,
+        log.purpose,
+        countWords(log.aiOutput),
+        log.prompt,
+        log.aiOutput,
+        log.status,
+        log.managerNote
+      ]);
+
+      const csvContent =
+        '\uFEFF' +
+        [headers.map(escapeCsvCell).join(','), ...rows.map((r) => r.map(escapeCsvCell).join(','))].join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      downloadBlobFile(blob, `NhatKy_SuDungAI_${getCurrentDateTimeParts().isoDate}.csv`);
+      showToast('success', `Đã xuất ${list.length} lượt sử dụng ra tệp CSV!`);
+    }
+
+    function exportLogsToTXT() {
+      const list = getFilteredAndSortedLogs();
+      if (list.length === 0) {
+        showToast('error', 'Không có dữ liệu để xuất tệp TXT!');
+        return;
+      }
+
+      const blocks = list.map((log, i) => {
+        return [
+          `====================================================================`,
+          `LƯỢT #${i + 1} | THỜI GIAN CHÍNH XÁC: ${log.time} - NGÀY ${formatDisplayDate(log.date)}`,
+          `Người sử dụng: ${log.userName}${log.userId ? ` (MSSV: ${log.userId})` : ''}`,
+          `Mô hình AI: ${log.model} | Trạng thái: ${log.status}`,
+          `Mục đích: ${log.purpose || 'Không ghi chú'}`,
+          `--------------------------------------------------------------------`,
+          `[CÂU LỆNH ĐẦU VÀO (PROMPT)]:`,
+          log.prompt || '(Trống)',
+          ``,
+          `[TOÀN VĂN BÀI AI TRẢ RA (${countWords(log.aiOutput)} từ)]:`,
+          log.aiOutput,
+          log.managerNote ? `\n[GHI CHÚ QUẢN LÝ]: ${log.managerNote}` : ''
+        ]
+          .filter(Boolean)
+          .join('\n');
+      });
+
+      const fullText = [
+        'BÁO CÁO QUẢN LÝ LƯỢT SỬ DỤNG AI & TOÀN VĂN PHẢN HỒI',
+        `Thời điểm xuất báo cáo: ${getCurrentDateTimeParts().exactTime} - ${getCurrentDateTimeParts().displayDate}`,
+        `Tổng số lượt ghi nhận: ${list.length}`,
+        '',
+        ...blocks
+      ].join('\n\n');
+
+      const blob = new Blob([fullText], { type: 'text/plain;charset=utf-8' });
+      downloadBlobFile(blob, `BaoCao_ToanVan_AI_${getCurrentDateTimeParts().isoDate}.txt`);
+      showToast('success', 'Đã xuất báo cáo toàn văn (.TXT)!');
+    }
+
+    function exportLogsToJSON() {
+      const blob = new Blob([JSON.stringify(state.logs, null, 2)], { type: 'application/json' });
+      downloadBlobFile(blob, `Backup_NhatKyAI_${getCurrentDateTimeParts().isoDate}.json`);
+      showToast('success', 'Đã lưu tệp dữ liệu JSON!');
+    }
+
+    function importLogsFromJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) throw new Error('Sai định dạng');
+          if (db && currentUser) {
+            for (const item of parsed) {
+              const rec = {
+                ...item,
+                id: item.id || `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+              };
+              await persistLogRecordToCloud(rec);
+            }
+          } else {
+            state.logs = parsed;
+            renderAll();
+          }
+          showToast('success', `Đã nạp thành công ${parsed.length} lượt sử dụng từ tệp JSON!`);
+        } catch (err) {
+          showToast('error', 'Tệp JSON không đúng cấu trúc nhật ký!');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // 9. GẮN HÀM LÊN WINDOW & KHỞI TẠO ỨNG DỤNG
+    // =========================================================================
+    Object.assign(window, {
+      state,
+      openNewLogModal,
+      closeNewLogModal,
+      fillCurrentExactTime,
+      updateFormOutputCounter,
+      handleSaveLogEntry,
+      openEditLogModal,
+      openDetailModal,
+      closeDetailModal,
+      changeLogStatus,
+      copyLogOutput,
+      openDeleteSingleModal,
+      openClearAllModal,
+      closeConfirmModal,
+      clearFilters,
+      renderLogsTable,
+      exportLogsToCSV,
+      exportLogsToTXT,
+      exportLogsToJSON,
+      importLogsFromJSON,
+      openDeployGuideModal,
+      closeDeployGuideModal,
+      openLinkedWorkspaceTab,
+      handleConnectCustomFirebase
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      startLiveClock();
+      initLiveEventReceivers();
+      initCloudLiveConnection();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
