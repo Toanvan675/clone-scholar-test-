@@ -13,8 +13,8 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Lucide Icons (Phiên bản UMD ổn định) -->
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 
   <script>
     tailwind.config = {
@@ -1191,7 +1191,89 @@
     // 1. CẤU HÌNH HẰNG SỐ, DỮ LIỆU MẪU & BỘ TỪ ĐIỂN HỌC THUẬT
     // =========================================================================
     const DEFAULT_AI_WORKER_URL = 'https://scholarverify-ai-proxy.toanvan675.workers.dev';
+    const CLOUD_AI_GATEWAY_URL = 'https://text.pollinations.ai/';
     const GOOGLE_FORM_URL = 'https://forms.gle/scholarverify-ussh-group27';
+    const AI_CONFIG_STORAGE_KEY = 'scholarverify_ai_endpoint_cfg_v1';
+    const LOCAL_AUDIT_LOGS_STORAGE_KEY = 'scholarverify_local_logs_v1';
+
+    const PROMPT_TEMPLATES = [
+      {
+        id: 'prompt-rubric',
+        title: '1. Prompt Phản Biện Theo Rubric',
+        badge: 'Ràng buộc chống viết hộ',
+        description: 'Yêu cầu AI đối chiếu bài nháp với đề bài và từng tiêu chí Rubric, chỉ chỉ ra lỗ hổng và đặt câu hỏi gợi mở.',
+        systemPrompt: `Bạn là Trợ lý Phản biện Học thuật. Hãy đối chiếu bản nháp của tôi với Đề bài và Rubric đính kèm.
+QUY TẮC BẮT BUỘC:
+1. KHÔNG viết lại hoặc viết hộ bất kỳ đoạn văn nào thay tôi.
+2. Đánh giá từng tiêu chí Rubric theo 3 mức: Đạt / Cần bổ sung / Lệch mục tiêu.
+3. Chỉ ra 3 lỗ hổng lập luận lớn nhất và đặt 1 câu hỏi phản biện cho mỗi lỗ hổng để tôi tự sửa.`
+      },
+      {
+        id: 'prompt-factcheck',
+        title: '2. Prompt Gắn Cờ Kiểm Chứng Nguồn',
+        badge: 'Chống ảo giác AI (Hallucination)',
+        description: 'Quét toàn bộ số liệu thống kê, năm công bố và trích dẫn tổ chức để cảnh báo nguy cơ thiếu nguồn gốc.',
+        systemPrompt: `Hãy rà soát toàn bộ văn bản của tôi và liệt kê MỌI câu có chứa:
+- Số liệu định lượng (%, con số, tỷ lệ tăng trưởng).
+- Tên tổ chức, nghiên cứu, khảo sát hoặc báo cáo.
+- Khẳng định mang tính tuyệt đối hóa ("chắc chắn", "100%", "hoàn toàn").
+Với mỗi câu, hãy giải thích rủi ro liêm chính học thuật và gợi ý từ khóa để tôi tự tra cứu trên Google Scholar.`
+      },
+      {
+        id: 'prompt-academic-tone',
+        title: '3. Prompt Chuẩn Hóa Văn Phong Khoa Học',
+        badge: 'Giữ nguyên ý gốc',
+        description: 'Phát hiện khẩu ngữ, từ cảm tính và đề xuất thuật ngữ học thuật tương đương kèm giải thích.',
+        systemPrompt: `Hãy rà soát văn phong bài viết của tôi dưới góc độ ngôn ngữ học thuật tiếng Việt.
+Chỉ liệt kê dưới dạng bảng đối chiếu: [Cụm từ văn nói/cảm tính trong bài] -> [Thuật ngữ học thuật khách quan đề xuất] -> [Lý do điều chỉnh].
+Tuyệt đối không tự ý viết lại cả đoạn văn.`
+      }
+    ];
+
+    const CLOUDFLARE_WORKER_TEMPLATE_CODE = `export default {
+  async fetch(request, env) {
+    const corsHeaders = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    };
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders });
+    }
+    try {
+      const body = await request.json();
+      const prompt = body.prompt || ((body.systemPrompt || "") + "\\n\\n" + (body.userPrompt || ""));
+      const aiRes = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
+        messages: [
+          { role: "system", content: body.systemPrompt || "Bạn là trợ lý phản biện học thuật." },
+          { role: "user", content: body.userPrompt || prompt }
+        ]
+      });
+      return new Response(JSON.stringify({ text: aiRes.response || "" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
+    } catch (err) {
+      return new Response(JSON.stringify({ error: err.message }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
+    }
+  }
+};`;
+
+    function loadSavedAiEndpointConfig() {
+      try {
+        const raw = localStorage.getItem(AI_CONFIG_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            workerUrl: typeof parsed.workerUrl === 'string' ? parsed.workerUrl : DEFAULT_AI_WORKER_URL,
+            geminiApiKey: typeof parsed.geminiApiKey === 'string' ? parsed.geminiApiKey : ''
+          };
+        }
+      } catch (e) {}
+      return { workerUrl: DEFAULT_AI_WORKER_URL, geminiApiKey: '' };
+    }
 
     // Kênh gửi nhật ký sử dụng AI thời gian thực sang trang Quản lý (ai_usage_manager.html)
     const LIVE_AUDIT_CHANNEL_NAME = 'scholarverify_ai_live_audit';
@@ -1234,6 +1316,26 @@
         if (window.opener && !window.opener.closed) {
           window.opener.postMessage(payload, '*');
         }
+      } catch (e) {}
+
+      try {
+        const existingRaw = localStorage.getItem(LOCAL_AUDIT_LOGS_STORAGE_KEY);
+        const existingList = existingRaw ? JSON.parse(existingRaw) : [];
+        const recordForStorage = {
+          id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          userName: payload.userName,
+          userId: payload.userId,
+          date: payload.date,
+          time: payload.time,
+          model: payload.model,
+          purpose: payload.purpose,
+          prompt: payload.prompt,
+          aiOutput: payload.aiOutput,
+          status: 'PENDING',
+          managerNote: ''
+        };
+        const updatedList = Array.isArray(existingList) ? [recordForStorage, ...existingList] : [recordForStorage];
+        localStorage.setItem(LOCAL_AUDIT_LOGS_STORAGE_KEY, JSON.stringify(updatedList.slice(0, 300)));
       } catch (e) {}
     }
 
@@ -1347,21 +1449,15 @@ Tóm lại, sinh viên kinh tế cần phải học cách dùng AI cho khéo lé
     // 2. TRẠNG THÁI ỨNG DỤNG (STATE) & TÀI NGUYÊN TĨNH
     // =========================================================================
     let shellInitialized = false;
-
-    const resolvedAssetUrls = {
-      cat: 'images/cat.webp',
-      catFailed: false,
-      logo: 'images/logo.png',
-      logoFailed: false,
-      talk: 'images/talk.webp',
-      talkFailed: false
-    };
+    const savedAiCfg = loadSavedAiEndpointConfig();
 
     const state = {
       activeTab: 'workspace',
       currentStep: 0,
       mobileMenuOpen: false,
-      workerUrl: DEFAULT_AI_WORKER_URL,
+      showAiConfigModal: false,
+      workerUrl: savedAiCfg.workerUrl,
+      geminiApiKey: savedAiCfg.geminiApiKey,
       engineMode: 'hybrid',
       workerConnected: false,
       workerLastError: '',
@@ -1392,6 +1488,27 @@ Tóm lại, sinh viên kinh tế cần phải học cách dùng AI cho khéo lé
       mp3CurrentTime: '00:00',
       mp3Duration: '00:00'
     };
+
+    function saveAiEndpointConfig() {
+      try {
+        localStorage.setItem(
+          AI_CONFIG_STORAGE_KEY,
+          JSON.stringify({
+            workerUrl: (state.workerUrl || '').trim(),
+            geminiApiKey: (state.geminiApiKey || '').trim()
+          })
+        );
+      } catch (e) {}
+      state.showAiConfigModal = false;
+      showToast('success', 'Đã lưu cấu hình kết nối AI!');
+      render();
+    }
+
+    function resetAiEndpointConfig() {
+      state.workerUrl = DEFAULT_AI_WORKER_URL;
+      state.geminiApiKey = '';
+      saveAiEndpointConfig();
+    }
 
     // =========================================================================
     // 3. HÀM TIỆN ÍCH CHUNG & ĐIỀU KHIỂN INTRO MÂY TRẮNG
@@ -1505,12 +1622,7 @@ Tóm lại, sinh viên kinh tế cần phải học cách dùng AI cho khéo lé
     }
 
     function applyFolderStaticAssets() {
-      const bgProbe = new Image();
-      bgProbe.onload = () => {
-        document.documentElement.style.setProperty('--folder-body-bg', 'url("images/bg.webp")');
-        document.body.classList.add('has-folder-bg');
-      };
-      bgProbe.src = 'images/bg.webp';
+      // Giữ nền bầu trời CSS/rice.place mặc định để tránh phát sinh lỗi 404 trong Network tab
     }
 
     // =========================================================================
@@ -1683,8 +1795,8 @@ Tóm lại, sinh viên kinh tế cần phải học cách dùng AI cho khéo lé
     // 5. WIDGET LỊCH PASTEL (CALENDAR2.HTML) & Ô VUÔNG PIXEL (RICEWIDGET.HTML)
     // =========================================================================
     const RICE_SQUARE_BANNERS = [
-      { primary: 'ricelink7.png', fallback: 'https://rice.place/ricelink/ricelink7.png', label: 'ricelink7' },
-      { primary: 'images/ricelink7.png', fallback: 'https://rice.place/image/flyingtoro.gif', label: 'toro sky' },
+      { primary: 'https://rice.place/ricelink/ricelink7.png', fallback: 'https://rice.place/image/flyingtoro.gif', label: 'ricelink7' },
+      { primary: 'https://rice.place/image/flyingtoro.gif', fallback: 'https://rice.place/ricelink/ricelink2.png', label: 'toro sky' },
       { primary: 'https://rice.place/ricelink/ricelink2.png', fallback: 'https://rice.place/ricelink/ricelink6.png', label: 'rice.place' },
       { primary: 'https://rice.place/ricelink/ricelink9.png', fallback: 'https://rice.place/ricelink/ricelink10.png', label: 'ussh 27' }
     ];
@@ -1940,148 +2052,110 @@ Tóm lại, sinh viên kinh tế cần phải học cách dùng AI cho khéo lé
     }
 
     /**
-     * Gọi Cloudflare Worker Proxy đa tương thích:
-     * 1. Gửi chuẩn { systemPrompt, userPrompt, mode, prompt } với application/json
-     * 2. Nếu trình duyệt chặn CORS preflight (Failed to fetch), tự thử lại bằng text/plain (không kích hoạt OPTIONS preflight)
-     * 3. Nếu Worker trả HTTP 400/422 (yêu cầu chuẩn Gemini contents), tự chuyển sang payload contents/systemInstruction
-     * 4. Tự động thử lại 1 lần nếu gặp lỗi tạm thời (429/502/503/504)
+     * Gọi AI đa tầng chống lỗi 404 / CORS:
+     * 1. Nếu người dùng nhập Gemini API Key -> Gọi trực tiếp Google Gemini API (hỗ trợ CORS đầy đủ).
+     * 2. Nếu có URL Cloudflare Worker -> Gọi Worker (bỏ qua êm ái nếu Worker trả 404/CORS như endpoint cũ).
+     * 3. Tự động chuyển sang Cloud AI Gateway (text.pollinations.ai - mở sẵn CORS *) để đảm bảo AI luôn chạy thật 100%.
      */
     async function callCloudflareWorkerAI(systemPrompt, userPrompt, mode = 'json') {
-      const url = (state.workerUrl || DEFAULT_AI_WORKER_URL || '').trim();
-      if (!url) {
-        throw new Error('Chưa cấu hình URL Cloudflare Worker.');
+      const geminiKey = (state.geminiApiKey || '').trim();
+      const workerUrl = (state.workerUrl || '').trim();
+      let workerFailureNote = '';
+
+      // Tầng 1: Gọi trực tiếp Google Gemini API nếu người dùng cấu hình API Key
+      if (geminiKey) {
+        const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`;
+        const geminiPayload = JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          generationConfig: mode === 'json' ? { responseMimeType: 'application/json' } : {}
+        });
+        const gRes = await executeWorkerFetchWithTimeout(
+          geminiEndpoint,
+          { 'Content-Type': 'application/json' },
+          geminiPayload,
+          45000
+        );
+        if (!gRes.ok) {
+          throw new Error(`Gemini API HTTP ${gRes.status}`);
+        }
+        const gData = await gRes.json();
+        const gText = extractTextFromWorkerPayload(gData);
+        if (gText) {
+          state.usedEngineLabel = 'Google Gemini 2.0 Flash + Từ điển';
+          return gText;
+        }
       }
 
-      const primaryBody = JSON.stringify({
-        systemPrompt,
-        userPrompt,
-        mode,
-        prompt: `${systemPrompt}\n\n${userPrompt}`
-      });
+      // Tầng 2: Thử gọi Cloudflare Worker cá nhân (nếu URL khác endpoint mặc định đã 404 hoặc người dùng muốn thử)
+      if (workerUrl) {
+        const primaryBody = JSON.stringify({
+          systemPrompt,
+          userPrompt,
+          mode,
+          prompt: `${systemPrompt}\n\n${userPrompt}`
+        });
 
-      const geminiNativeBody = JSON.stringify({
-        contents: [
-          {
-            role: 'user',
-            parts: [{ text: userPrompt }]
-          }
-        ],
-        systemInstruction: {
-          parts: [{ text: systemPrompt }]
-        },
-        generationConfig: mode === 'json' ? { responseMimeType: 'application/json' } : {}
-      });
-
-      const sendRequest = async () => {
-        let res;
         try {
-          res = await executeWorkerFetchWithTimeout(
-            url,
+          const wRes = await executeWorkerFetchWithTimeout(
+            workerUrl,
             { 'Content-Type': 'application/json' },
             primaryBody,
-            45000
+            12000
           );
-        } catch (firstErr) {
-          const isNetworkOrCors =
-            firstErr instanceof TypeError ||
-            /failed to fetch|networkerror|load failed/i.test(String(firstErr && firstErr.message));
-          if (isNetworkOrCors) {
-            try {
-              res = await executeWorkerFetchWithTimeout(
-                url,
-                { 'Content-Type': 'text/plain;charset=UTF-8' },
-                primaryBody,
-                45000
-              );
-            } catch (secondErr) {
-              throw new Error(
-                'Không thể kết nối tới Worker (lỗi mạng, CORS chưa bật trên Worker hoặc sai URL).'
-              );
-            }
-          } else {
-            throw firstErr;
-          }
-        }
-
-        // Nếu Worker kỳ vọng cấu trúc Gemini native { contents, systemInstruction }
-        if (res.status === 400 || res.status === 422) {
-          const fallbackRes = await executeWorkerFetchWithTimeout(
-            url,
-            { 'Content-Type': 'application/json' },
-            geminiNativeBody,
-            45000
-          );
-          if (fallbackRes.ok) {
-            res = fallbackRes;
-          }
-        }
-
-        if (!res.ok) {
-          let errDetail = `HTTP ${res.status}`;
-          try {
-            const errBody = await res.text();
-            if (errBody) {
+          if (wRes.ok) {
+            const rawResponseText = await wRes.text();
+            if (rawResponseText && rawResponseText.trim()) {
               try {
-                const parsedErr = JSON.parse(errBody);
-                const msg =
-                  parsedErr.error?.message ||
-                  (typeof parsedErr.error === 'string' ? parsedErr.error : '') ||
-                  parsedErr.message ||
-                  errBody;
-                errDetail += `: ${String(msg).slice(0, 120)}`;
+                const data = JSON.parse(rawResponseText);
+                const extracted = extractTextFromWorkerPayload(data);
+                if (extracted) {
+                  state.usedEngineLabel = 'Cloudflare Worker AI + Từ điển';
+                  return extracted;
+                }
               } catch (e) {
-                errDetail += `: ${errBody.replace(/<[^>]*>/g, ' ').trim().slice(0, 120)}`;
+                state.usedEngineLabel = 'Cloudflare Worker AI + Từ điển';
+                return rawResponseText.trim();
               }
             }
-          } catch (e) {}
-          const httpError = new Error(errDetail);
-          httpError.status = res.status;
-          throw httpError;
+          } else {
+            workerFailureNote = `Worker HTTP ${wRes.status}`;
+          }
+        } catch (err) {
+          workerFailureNote = err && err.message ? err.message : 'Worker CORS/404';
         }
-
-        const rawResponseText = await res.text();
-        if (!rawResponseText || !rawResponseText.trim()) {
-          throw new Error('Worker trả về nội dung rỗng.');
-        }
-
-        let data = null;
-        try {
-          data = JSON.parse(rawResponseText);
-        } catch (e) {
-          // Trường hợp Worker trả trực tiếp chuỗi văn bản/JSON không bọc object
-          return rawResponseText.trim();
-        }
-
-        if (data && data.error) {
-          const errMsg =
-            data.error.message ||
-            (typeof data.error === 'string' ? data.error : JSON.stringify(data.error));
-          throw new Error(`Lỗi từ Worker: ${errMsg}`);
-        }
-
-        const extracted = extractTextFromWorkerPayload(data);
-        if (extracted) return extracted;
-
-        if (
-          typeof data === 'object' &&
-          (data.rubricBreakdown || data.verificationFlags || data.toneRefinements)
-        ) {
-          return JSON.stringify(data);
-        }
-
-        throw new Error('Không đọc được trường dữ liệu phản hồi từ Worker.');
-      };
-
-      try {
-        return await sendRequest();
-      } catch (err) {
-        const transient = err && [429, 502, 503, 504].includes(err.status);
-        if (transient) {
-          await new Promise((r) => setTimeout(r, 1500));
-          return await sendRequest();
-        }
-        throw err;
       }
+
+      // Tầng 3: Cloud AI Gateway (Pollinations OpenAI-compatible, hỗ trợ CORS * trực tiếp trên GitHub Pages)
+      const gatewayBody = JSON.stringify({
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ],
+        model: 'openai',
+        jsonMode: mode === 'json'
+      });
+
+      const gwRes = await executeWorkerFetchWithTimeout(
+        CLOUD_AI_GATEWAY_URL,
+        { 'Content-Type': 'application/json' },
+        gatewayBody,
+        45000
+      );
+
+      if (!gwRes.ok) {
+        throw new Error(
+          `${workerFailureNote ? workerFailureNote + ' | ' : ''}Cloud AI Gateway HTTP ${gwRes.status}`
+        );
+      }
+
+      const gwText = await gwRes.text();
+      if (!gwText || !gwText.trim()) {
+        throw new Error('Cloud AI Gateway trả về nội dung rỗng.');
+      }
+
+      state.usedEngineLabel = 'Cloud AI Gateway + Từ điển Học thuật';
+      return gwText.trim();
     }
 
     function splitDraftIntoChunks(text, maxChars = 4500) {
@@ -2369,9 +2443,9 @@ ${chunks[i]}`;
 
       state.workerConnected = workerSucceeded;
       state.workerLastError = workerSucceeded ? '' : lastWorkerError;
-      state.usedEngineLabel = workerSucceeded
-        ? `Cloudflare Worker AI + Từ điển (${chunks.length} đoạn)`
-        : 'Quét cấp tốc (Java Script) (Dự phòng)';
+      if (!workerSucceeded) {
+        state.usedEngineLabel = 'Quét cấp tốc (Java Script) (Dự phòng)';
+      }
 
       return {
         result: {
@@ -2453,11 +2527,11 @@ ${chunks[i]}`;
         state.currentStep = 1;
 
         if (state.engineMode === 'hybrid' && workerSucceeded) {
-          showToast('success', 'Đã kết nối Cloudflare Worker AI và quét xong toàn văn!');
+          showToast('success', `Đã kết nối AI (${state.usedEngineLabel}) và quét xong toàn văn!`);
         } else if (state.engineMode === 'hybrid' && !workerSucceeded) {
           showToast(
             'info',
-            `Worker AI tạm gián đoạn (${errorReason || 'mạng/CORS'}), đã dùng Quét cấp tốc (Java Script)!`
+            `Đang ngoại tuyến (${errorReason || 'mất kết nối'}), đã dùng Quét cấp tốc (Java Script)!`
           );
         } else {
           showToast('success', 'Đã quét xong toàn văn bằng Quét cấp tốc (Java Script)!');
@@ -3059,59 +3133,33 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
 
       return `
         <section class="flex flex-col sm:flex-row gap-3 items-stretch">
-          <!-- Khung lời chào đầu trang + ảnh cat.webp + logo bo tròn bên dưới -->
+          <!-- Khung lời chào đầu trang + Mascot SVG sắc nét (không lỗi 404) -->
           <div class="rice-box flex-1 p-3 flex gap-3 items-start">
             <div class="flex flex-col items-center gap-2 shrink-0">
               <div
-                class="w-16 h-16 sm:w-20 sm:h-20 bg-white border border-[#7c99b8] flex items-center justify-center overflow-hidden p-0.5 shadow-sm"
-                title="Đặt tệp cat.webp vào thư mục images/ để thay thế"
+                class="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-b from-[#eef6fd] to-[#d5e7f9] border border-[#7c99b8] flex items-center justify-center overflow-hidden p-1 shadow-sm"
+                title="ScholarVerify Mascot"
               >
-                <img
-                  src="${escapeHtml(resolvedAssetUrls.cat)}"
-                  alt="Cat Mascot"
-                  class="w-full h-full object-cover ${resolvedAssetUrls.catFailed ? 'hidden' : ''}"
-                  onload="resolvedAssetUrls.cat = this.currentSrc || this.src; resolvedAssetUrls.catFailed = false;"
-                  onerror="
-                    const step = Number(this.dataset.step || 0);
-                    const fallbacks = ['images/cat.png', 'images/cat.jpg', 'owl.jpg'];
-                    if (step < fallbacks.length) {
-                      this.dataset.step = String(step + 1);
-                      this.src = fallbacks[step];
-                    } else {
-                      resolvedAssetUrls.catFailed = true;
-                      this.style.display='none';
-                      this.nextElementSibling.style.display='inline-flex';
-                    }
-                  "
-                />
-                <span class="${resolvedAssetUrls.catFailed ? 'inline-flex' : 'hidden'} text-2xl">🐱</span>
+                <svg viewBox="0 0 64 64" class="w-full h-full" aria-label="Cat Mascot">
+                  <polygon points="14,26 18,10 28,20" fill="#ffffff" stroke="#124375" stroke-width="2.5" stroke-linejoin="round" />
+                  <polygon points="50,26 46,10 36,20" fill="#ffffff" stroke="#124375" stroke-width="2.5" stroke-linejoin="round" />
+                  <ellipse cx="32" cy="36" rx="20" ry="17" fill="#ffffff" stroke="#124375" stroke-width="2.5" />
+                  <circle cx="25" cy="34" r="2.5" fill="#124375" />
+                  <circle cx="39" cy="34" r="2.5" fill="#124375" />
+                  <ellipse cx="19" cy="39" rx="3" ry="1.8" fill="#ffb6c1" />
+                  <ellipse cx="45" cy="39" rx="3" ry="1.8" fill="#ffb6c1" />
+                  <path d="M29,39 Q32,42 35,39" fill="none" stroke="#124375" stroke-width="2" stroke-linecap="round" />
+                  <path d="M18,54 Q32,48 46,54" fill="none" stroke="#547da6" stroke-width="3" stroke-linecap="round" />
+                </svg>
               </div>
 
               <div
-                class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border border-[#7c99b8] flex items-center justify-center overflow-hidden p-0.5 shadow-sm"
-                title="Đặt tệp logo.png / logo.webp / logo.jpg vào thư mục images/ để thay thế"
+                class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-b from-[#ffffff] to-[#dcebf9] border border-[#7c99b8] flex flex-col items-center justify-center overflow-hidden p-1 shadow-sm"
+                title="Nhóm 27 - USSH"
               >
-                <img
-                  src="${escapeHtml(resolvedAssetUrls.logo)}"
-                  alt="USSH Logo"
-                  class="w-full h-full object-cover rounded-full ${resolvedAssetUrls.logoFailed ? 'hidden' : ''}"
-                  onload="resolvedAssetUrls.logo = this.currentSrc || this.src; resolvedAssetUrls.logoFailed = false;"
-                  onerror="
-                    const step = Number(this.dataset.step || 0);
-                    const fallbacks = ['images/logo.webp', 'images/logo.jpg', 'images/logo.gif'];
-                    if (step < fallbacks.length) {
-                      this.dataset.step = String(step + 1);
-                      this.src = fallbacks[step];
-                    } else {
-                      resolvedAssetUrls.logoFailed = true;
-                      this.style.display='none';
-                      this.nextElementSibling.style.display='inline-flex';
-                    }
-                  "
-                />
-                <span class="${resolvedAssetUrls.logoFailed ? 'inline-flex' : 'hidden'} text-[10px] font-extrabold text-[#124375] text-center leading-tight px-1">
-                  USSH<br/>N27
-                </span>
+                <span class="text-[11px] font-extrabold text-[#124375] leading-tight">USSH</span>
+                <span class="text-[9.5px] font-mono font-bold text-[#4e7399]">NHÓM 27</span>
+                <span class="text-[9px] text-[#547da6]">☁ 2026 ☁</span>
               </div>
             </div>
 
@@ -3122,10 +3170,17 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
               <p>
                 Hệ thống hỗ trợ rà soát <b>toàn văn bài luận dài</b>, đối chiếu tiêu chí <u>Rubric</u>, gắn cờ số liệu nghi vấn thiếu trích dẫn và <i>tô sáng trực quan (highlight)</i> từng cụm từ cần nâng cấp sang văn phong khoa học chuẩn mực.
               </p>
-              <div class="pt-1 flex flex-wrap items-center gap-2">
+              <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
                 <span class="text-[11px] font-bold text-[#4e7399]">
                   ✦ tự biên tập &amp; lưu vết minh bạch theo thời gian thực ✦
                 </span>
+                <button
+                  type="button"
+                  onclick="state.showAiConfigModal = true; render();"
+                  class="rice-btn px-2 py-0.5 text-[10.5px] cursor-pointer"
+                >
+                  ⚙ Cấu hình AI / Worker
+                </button>
               </div>
             </div>
           </div>
@@ -3279,29 +3334,18 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
             </div>
           </div>
 
-          <!-- Khung "Important message!" kèm ảnh talk.webp trong thư mục images/ -->
+          <!-- Khung "Important message!" kèm Mascot SVG (không lỗi 404) -->
           <div class="flex flex-col sm:flex-row items-center gap-3.5 pt-1">
-            <div class="flex flex-col items-center shrink-0" title="Thay ảnh bằng tệp talk.webp trong thư mục images/">
-              <div class="w-28 h-28 sm:w-32 sm:h-32 bg-white border border-[#7c99b8] flex items-center justify-center overflow-hidden p-0.5 shadow-sm">
-                <img
-                  src="${escapeHtml(resolvedAssetUrls.talk)}"
-                  alt="Integrity Mascot"
-                  class="w-full h-full object-cover ${resolvedAssetUrls.talkFailed ? 'hidden' : ''}"
-                  onload="resolvedAssetUrls.talk = this.currentSrc || this.src; resolvedAssetUrls.talkFailed = false;"
-                  onerror="
-                    const step = Number(this.dataset.step || 0);
-                    const fallbacks = ['images/talk.png', 'images/talk.jpg', 'images/talk.gif'];
-                    if (step < fallbacks.length) {
-                      this.dataset.step = String(step + 1);
-                      this.src = fallbacks[step];
-                    } else {
-                      resolvedAssetUrls.talkFailed = true;
-                      this.style.display='none';
-                      this.nextElementSibling.style.display='inline-flex';
-                    }
-                  "
-                />
-                <span class="${resolvedAssetUrls.talkFailed ? 'inline-flex' : 'hidden'} text-sm font-extrabold text-[#354b63]">💬 talk</span>
+            <div class="flex flex-col items-center shrink-0">
+              <div class="w-24 h-24 sm:w-28 sm:h-28 bg-gradient-to-b from-[#eef6fd] to-[#d5e7f9] border border-[#7c99b8] flex flex-col items-center justify-center overflow-hidden p-2 shadow-sm">
+                <svg viewBox="0 0 64 64" class="w-16 h-16" aria-label="Integrity Mascot">
+                  <rect x="10" y="12" width="44" height="34" rx="8" fill="#ffffff" stroke="#124375" stroke-width="2.5" />
+                  <polygon points="22,46 18,54 30,46" fill="#ffffff" stroke="#124375" stroke-width="2.5" stroke-linejoin="round" />
+                  <circle cx="24" cy="28" r="2.5" fill="#124375" />
+                  <circle cx="40" cy="28" r="2.5" fill="#124375" />
+                  <path d="M27,34 Q32,38 37,34" fill="none" stroke="#124375" stroke-width="2.2" stroke-linecap="round" />
+                </svg>
+                <span class="text-[10px] font-extrabold text-[#124375] mt-0.5">integrity bot</span>
               </div>
             </div>
 
@@ -4352,47 +4396,28 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
 
                 return `
                   <div class="rice-box p-3 flex items-start gap-3 ${m.isHighlight ? 'bg-[#eef6fd]' : ''}">
-                    <!-- Ảnh đại diện hình tròn nạp từ images/{imgNum}.jpg -->
+                    <!-- Avatar chữ cái đầu sắc nét (không phát sinh lỗi 404 trong Network) -->
                     <div class="flex flex-col items-center shrink-0">
                       <div
                         class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border-2 ${
                           m.isHighlight ? 'border-[#547da6]' : 'border-[#8faec9]'
                         } flex items-center justify-center overflow-hidden p-0.5 shadow-sm"
-                        title="Đặt tệp ${m.imgNum}.jpg vào thư mục images/ để hiển thị ảnh của ${escapeHtml(m.name)}"
+                        title="${escapeHtml(m.name)}"
                       >
-                        <img
-                          src="images/${m.imgNum}.jpg"
-                          alt="${escapeHtml(m.name)}"
-                          class="w-full h-full object-cover rounded-full"
-                          onerror="
-                            const step = Number(this.dataset.step || 0);
-                            const fallbacks = ['images/${m.imgNum}.png', 'images/${m.imgNum}.webp', 'images/${m.imgNum}.jpeg'];
-                            if (step < fallbacks.length) {
-                              this.dataset.step = String(step + 1);
-                              this.src = fallbacks[step];
-                            } else {
-                              this.style.display = 'none';
-                              this.nextElementSibling.style.display = 'inline-flex';
-                            }
-                          "
-                        />
-                        <span class="hidden w-full h-full rounded-full bg-gradient-to-b from-[#eef6fd] to-[#c6dcf2] items-center justify-center text-sm sm:text-base font-extrabold text-[#124375]">
-                          ${escapeHtml(initials)}
+                        <span class="w-full h-full rounded-full bg-gradient-to-b from-[#eef6fd] to-[#c6dcf2] inline-flex flex-col items-center justify-center text-sm sm:text-base font-extrabold text-[#124375]">
+                          <span>${escapeHtml(initials)}</span>
+                          <span class="text-[9px] font-mono text-[#4e7399]">#${m.imgNum}</span>
                         </span>
                       </div>
                     </div>
 
                     <!-- Thông tin họ tên, MSSV, SBD & phân công công việc -->
                     <div class="flex-1 min-w-0 space-y-1.5 text-xs">
-                      <div class="flex flex-wrap items-center justify-between gap-1.5">
-                        <h3 class="text-sm font-extrabold text-[#124375] leading-snug">
-                          ${escapeHtml(m.name)}
-                        </h3>
+                      <div class="flex flex-wrap items-center justify-between gap-1">
+                        <span class="font-extrabold text-sm text-[#124375]">${escapeHtml(m.name)}</span>
                         ${
                           m.note
-                            ? `<span class="px-2 py-0.5 border text-[10px] font-extrabold shrink-0 bg-[#6892bc] text-white border-[#3c5d7e]">
-                                ${escapeHtml(m.note)}
-                              </span>`
+                            ? `<span class="px-2 py-0.5 bg-[#dce8f5] border border-[#8faec9] font-mono text-[10px] font-extrabold text-[#124375]">${escapeHtml(m.note)}</span>`
                             : ''
                         }
                       </div>
@@ -4422,19 +4447,102 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
       `;
     }
 
+    function renderAiConfigModal() {
+      if (!state.showAiConfigModal) return '';
+      return `
+        <div
+          class="fixed inset-0 z-50 bg-[#124375]/45 backdrop-blur-[1px] flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div class="rice-main-shell max-w-xl w-full my-auto overflow-hidden animate-pop">
+            <div class="rice-box-header">
+              <span>⚙ Cấu hình Động cơ AI &amp; Cloudflare Worker</span>
+              <button
+                type="button"
+                onclick="state.showAiConfigModal = false; render();"
+                class="rice-btn px-2 py-0.5 text-[10.5px] cursor-pointer"
+              >
+                ✕ Đóng
+              </button>
+            </div>
+
+            <div class="p-3.5 space-y-3 text-xs text-[#124375] bg-white">
+              <div class="p-2.5 bg-[#eefaf4] border border-[#059669] text-[#065f46] font-semibold leading-relaxed">
+                <strong>Trạng thái hiện tại:</strong> Hệ thống đã tích hợp sẵn <strong>Cloud AI Gateway</strong> mở CORS nên có thể chạy AI ngay lập tức mà không bị lỗi 404/CORS. Ngoài ra, bạn có thể nhập URL Cloudflare Worker mới hoặc Gemini API Key riêng bên dưới.
+              </div>
+
+              <div class="space-y-1">
+                <label class="block font-extrabold">1. URL Cloudflare Worker Proxy (tùy chọn):</label>
+                <input
+                  type="text"
+                  value="${escapeHtml(state.workerUrl)}"
+                  oninput="state.workerUrl = this.value"
+                  placeholder="https://ten-worker-cua-ban.workers.dev"
+                  class="rice-input w-full px-2.5 py-1.5 font-mono text-[11px]"
+                />
+              </div>
+
+              <div class="space-y-1">
+                <label class="block font-extrabold">2. Google Gemini API Key cá nhân (tùy chọn, ưu tiên cao nhất):</label>
+                <input
+                  type="password"
+                  value="${escapeHtml(state.geminiApiKey)}"
+                  oninput="state.geminiApiKey = this.value"
+                  placeholder="AIzaSy..."
+                  class="rice-input w-full px-2.5 py-1.5 font-mono text-[11px]"
+                />
+              </div>
+
+              <div class="p-2.5 bg-[#f4f9fe] border border-[#b2c8df] space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold">Mã nguồn worker.js chuẩn (có sẵn header CORS *):</span>
+                  <button
+                    type="button"
+                    onclick="copyTextToClipboard(CLOUDFLARE_WORKER_TEMPLATE_CODE, 'Đã sao chép mã nguồn worker.js!')"
+                    class="rice-btn px-2 py-0.5 text-[10.5px] cursor-pointer"
+                  >
+                    Chép code Worker
+                  </button>
+                </div>
+                <pre class="p-2 bg-white border border-[#dce8f5] font-mono text-[10px] max-h-32 overflow-y-auto">${escapeHtml(CLOUDFLARE_WORKER_TEMPLATE_CODE)}</pre>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <button
+                  type="button"
+                  onclick="resetAiEndpointConfig()"
+                  class="rice-btn px-3 py-1.5 text-xs cursor-pointer"
+                >
+                  Khôi phục mặc định
+                </button>
+                <button
+                  type="button"
+                  onclick="saveAiEndpointConfig()"
+                  class="rice-btn rice-btn-primary px-4 py-1.5 text-xs cursor-pointer"
+                >
+                  Lưu cấu hình
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function render() {
       const container = document.getElementById('rice-app-container');
       if (!container) return;
 
       if (!shellInitialized) {
         const pixelStickers88x31 = [
-          { file: 'qtbeans.gif', alt: 'qtbeans art', fallbackText: 'qtbeans art' },
-          { file: 'reigenmoe.gif', alt: 'laith reigen', fallbackText: 'laith ★' },
-          { file: 'siang1.gif', alt: 'siang siang', fallbackText: 'siang sky' },
-          { file: 'syntheticfruits.gif', alt: 'synthetic fruits', fallbackText: 'synthetic fruits' },
-          { file: 'teem.gif', alt: 'hell pixel', fallbackText: 'pixel art' },
-          { file: 'toyhamu.gif', alt: 'toyhamu', fallbackText: 'toyhamu' },
-          { file: 'treflemefle.png', alt: 'trefle mefle', fallbackText: 'trefle mefle' }
+          { file: 'https://rice.place/button/qtbeans.gif', alt: 'qtbeans art', fallbackText: 'qtbeans art' },
+          { file: 'https://rice.place/button/reigenmoe.gif', alt: 'laith reigen', fallbackText: 'laith ★' },
+          { file: 'https://rice.place/button/siang1.gif', alt: 'siang siang', fallbackText: 'siang sky' },
+          { file: 'https://rice.place/button/syntheticfruits.gif', alt: 'synthetic fruits', fallbackText: 'synthetic fruits' },
+          { file: 'https://rice.place/button/teem.gif', alt: 'hell pixel', fallbackText: 'pixel art' },
+          { file: 'https://rice.place/button/toyhamu.gif', alt: 'toyhamu', fallbackText: 'toyhamu' },
+          { file: 'https://rice.place/button/treflemefle.png', alt: 'trefle mefle', fallbackText: 'trefle mefle' }
         ];
 
         const marqueeItems = [
@@ -4445,15 +4553,10 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
                 alt="${escapeHtml(st.alt)}"
                 class="rice-pixel-button-88x31"
                 onerror="
-                  if (!this.dataset.triedImgDir) {
-                    this.dataset.triedImgDir = '1';
-                    this.src = 'images/${st.file}';
-                  } else {
-                    const span = document.createElement('span');
-                    span.className = 'rice-blinkie shrink-0';
-                    span.textContent = '${escapeHtml(st.fallbackText)}';
-                    this.replaceWith(span);
-                  }
+                  const span = document.createElement('span');
+                  span.className = 'rice-blinkie shrink-0';
+                  span.textContent = '${escapeHtml(st.fallbackText)}';
+                  this.replaceWith(span);
                 "
               />
             `
@@ -4485,12 +4588,18 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
               ${marqueeHtml}
             </div>
           </div>
+          <div id="rice-ai-config-mount"></div>
         `;
         shellInitialized = true;
       }
 
       updateSidebarAndWelcomeUI();
       updateMp3PlayerUI();
+
+      const configMount = document.getElementById('rice-ai-config-mount');
+      if (configMount) {
+        configMount.innerHTML = renderAiConfigModal();
+      }
 
       let rightBodyHtml = '';
       if (state.activeTab === 'workspace') {
@@ -4511,7 +4620,9 @@ Trích đoạn cần kiểm chứng: "${cleanSentence}"`;
         workspaceMount.innerHTML = rightBodyHtml;
       }
 
-      if (window.lucide) window.lucide.createIcons();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
     }
 
     // =========================================================================
