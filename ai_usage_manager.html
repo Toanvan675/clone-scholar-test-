@@ -114,6 +114,14 @@
         <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
           <button
             type="button"
+            onclick="syncLogsFromCloudflareWorker(false)"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold transition cursor-pointer"
+          >
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Đồng bộ ngay</span>
+          </button>
+          <button
+            type="button"
             onclick="openLinkedWorkspaceTab()"
             class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold transition cursor-pointer"
           >
@@ -129,14 +137,14 @@
 
       <div id="github-pages-notice" class="hidden p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2">
         <span>
-          <strong>Lưu ý khi chạy trên GitHub Pages:</strong> Hãy cập nhật cả tệp <code class="font-mono font-bold">index.html</code> mới lên GitHub. Khi mở <code class="font-mono">index.html</code> và trang này trên cùng trình duyệt, mọi lượt dùng AI sẽ tự động đổ về đây ngay lập tức (hoặc bấm <strong>Deploy &amp; Live Sync</strong> để nối Cloud đa thiết bị).
+          <strong>Chế độ thu thập tự động toàn cầu:</strong> Mọi người dùng mở <code class="font-mono font-bold">index.html</code> trên bất kỳ máy nào đều tự động gửi nhật ký về Cloudflare Worker (<code id="active-worker-url-text" class="font-mono font-bold">...</code>). Hãy đảm bảo bạn đã dán mã <code class="font-mono font-bold">worker.js</code> bản mới nhất lên Cloudflare!
         </span>
         <button
           type="button"
           onclick="openDeployGuideModal()"
           class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold shrink-0 cursor-pointer"
         >
-          Cấu hình đa thiết bị
+          Kiểm tra cấu hình Worker
         </button>
       </div>
     </section>
@@ -612,11 +620,35 @@
 
       <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto text-xs text-slate-700">
         <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
-          <h4 class="font-bold text-emerald-900 text-sm">Cách 1: Deploy ngay lên GitHub Pages (Chung repo ScholarVerify-AI)</h4>
+          <h4 class="font-bold text-emerald-900 text-sm">1. Thu thập dữ liệu từ MỌI người dùng qua Cloudflare Worker</h4>
+          <p class="text-slate-700 leading-relaxed">
+            Mỗi khi bất kỳ sinh viên nào mở <code class="font-mono font-semibold">index.html</code> và bấm dò lỗi AI, dữ liệu (giờ chính xác từng giây, tên/MSSV, prompt và toàn văn bài AI trả ra) sẽ tự động gửi về Cloudflare Worker dưới đây và cập nhật trực tiếp vào bảng này mỗi 5 giây:
+          </p>
+          <div class="flex flex-col sm:flex-row gap-2 pt-1">
+            <input
+              id="worker-url-config-input"
+              type="text"
+              placeholder="https://scholarverify-ai-proxy.toanvan675.workers.dev"
+              class="flex-1 px-2.5 py-1.5 rounded-xl border border-emerald-300 bg-white font-mono text-[11px] focus:outline-none focus:border-emerald-600"
+            />
+            <button
+              type="button"
+              onclick="handleSaveWorkerUrlConfig()"
+              class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer shrink-0"
+            >
+              Lưu &amp; Kéo dữ liệu ngay
+            </button>
+          </div>
+          <p class="text-[11px] text-emerald-800 pt-0.5">
+            * Mẹo lưu trữ vĩnh viễn trên Cloudflare: Vào Worker → <strong>Settings → Bindings → Add → KV Namespace</strong> đặt tên biến là <code class="font-mono font-bold">AUDIT_KV</code>.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1.5">
+          <h4 class="font-bold text-blue-900 text-sm">2. Deploy lên GitHub Pages (Chung repo ScholarVerify-AI)</h4>
           <ol class="list-decimal list-inside space-y-1 text-slate-700 leading-relaxed">
-            <li>Tải tệp <code class="px-1.5 py-0.5 bg-white rounded border border-emerald-200 font-mono">ai_usage_manager.html</code> này về máy.</li>
-            <li>Tải tệp lên kho mã nguồn GitHub của bạn (<code class="font-mono font-semibold">Toanvan675/ScholarVerify-AI</code>) ngang hàng với <code class="font-mono">index.html</code>.</li>
-            <li>Truy cập trực tiếp đường dẫn công khai: <code class="px-1.5 py-0.5 bg-white rounded border border-emerald-200 font-mono text-blue-700">https://toanvan675.github.io/ScholarVerify-AI/ai_usage_manager.html</code></li>
+            <li>Cập nhật cả 2 tệp <code class="px-1.5 py-0.5 bg-white rounded border border-blue-200 font-mono">index.html</code> và <code class="px-1.5 py-0.5 bg-white rounded border border-blue-200 font-mono">ai_usage_manager.html</code> lên kho <code class="font-mono font-semibold">Toanvan675/ScholarVerify-AI</code>.</li>
+            <li>Mở trang theo dõi trực tiếp tại: <code class="px-1.5 py-0.5 bg-white rounded border border-blue-200 font-mono text-blue-700">https://toanvan675.github.io/ScholarVerify-AI/ai_usage_manager.html</code></li>
           </ol>
         </div>
 
@@ -682,6 +714,33 @@
     // 1. TRẠNG THÁI ỨNG DỤNG THỰC TẾ (KHÔNG DỮ LIỆU GIẢ LẬP)
     // =========================================================================
     const LOCAL_AUDIT_LOGS_STORAGE_KEY = 'scholarverify_local_logs_v1';
+    const AI_CONFIG_STORAGE_KEY = 'scholarverify_ai_endpoint_cfg_v1';
+    const DEFAULT_AI_WORKER_URL = 'https://scholarverify-ai-proxy.toanvan675.workers.dev';
+
+    function normalizeWorkerUrl(rawUrl) {
+      let cleaned = String(rawUrl || '').trim();
+      if (!cleaned) return '';
+      if (!/^https?:\/\//i.test(cleaned)) cleaned = `https://${cleaned}`;
+      return cleaned.replace(/\/+$/, '');
+    }
+
+    function getConfiguredWorkerUrl() {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const wParam = urlParams.get('worker');
+        if (wParam && wParam.trim()) return normalizeWorkerUrl(wParam);
+      } catch (e) {}
+      try {
+        const raw = localStorage.getItem(AI_CONFIG_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.workerUrl === 'string' && parsed.workerUrl.trim()) {
+            return normalizeWorkerUrl(parsed.workerUrl);
+          }
+        }
+      } catch (e) {}
+      return DEFAULT_AI_WORKER_URL;
+    }
 
     function loadLocalAuditLogs() {
       try {
@@ -702,6 +761,8 @@
 
     const state = {
       logs: loadLocalAuditLogs(),
+      workerUrl: getConfiguredWorkerUrl(),
+      workerSyncConnected: false,
       filters: {
         search: '',
         date: '',
@@ -775,21 +836,20 @@
       const host = window.location.hostname || '';
       const envHintEl = document.getElementById('hosting-env-hint');
       const ghNoticeEl = document.getElementById('github-pages-notice');
+      const workerUrlSpan = document.getElementById('active-worker-url-text');
+      if (workerUrlSpan) workerUrlSpan.textContent = state.workerUrl;
 
       if (!configToUse || !configToUse.projectId) {
         const fallbackUid = `session-${crypto.randomUUID()}`;
         const uidEl = document.getElementById('current-user-uid-display');
         if (uidEl) uidEl.textContent = fallbackUid;
-        updateLiveSyncBadge('session', '● Kênh Trực Tiếp Cùng Trình Duyệt (BroadcastChannel)');
+        updateLiveSyncBadge('session', '● Đang kết nối máy chủ Cloudflare Worker...');
 
-        if (host.includes('github.io')) {
-          if (envHintEl) envHintEl.textContent = 'Đang chạy trên GitHub Pages — Tự động nhận dữ liệu từ tab index.html cùng trình duyệt.';
-          if (ghNoticeEl) ghNoticeEl.classList.remove('hidden');
-        } else if (host.includes('github.com')) {
-          if (envHintEl) envHintEl.textContent = 'Bạn đang mở trang xem mã nguồn GitHub. Hãy mở qua link GitHub Pages (toanvan675.github.io) để chạy web!';
+        if (host.includes('github.io') || host.includes('github.com')) {
+          if (envHintEl) envHintEl.textContent = 'Đang thu thập dữ liệu tập trung từ mọi người dùng qua Cloudflare Worker.';
           if (ghNoticeEl) ghNoticeEl.classList.remove('hidden');
         } else {
-          if (envHintEl) envHintEl.textContent = 'Không chứa dữ liệu giả lập — Sẵn sàng nhận lượt dùng AI thực tế.';
+          if (envHintEl) envHintEl.textContent = 'Tự động nhận lượt dùng AI từ mọi người dùng qua Cloudflare Worker & trình duyệt.';
         }
         return;
       }
@@ -855,66 +915,99 @@
     }
 
     async function persistLogRecordToCloud(record) {
+      if (state.workerUrl) {
+        try {
+          await fetch(state.workerUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+            body: JSON.stringify({ action: 'record_audit_log', log: record })
+          });
+        } catch (e) {}
+      }
       if (!db || !currentUser) return;
       const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'ai_usage_logs', record.id);
       await setDoc(docRef, record);
     }
 
     async function removeLogRecordFromCloud(recordId) {
+      if (state.workerUrl) {
+        try {
+          await fetch(state.workerUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+            body: JSON.stringify({ action: 'delete_log', id: recordId })
+          });
+        } catch (e) {}
+      }
       if (!db || !currentUser) return;
       const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'ai_usage_logs', recordId);
       await deleteDoc(docRef);
     }
 
-    // Lắng nghe sự kiện trực tiếp từ các tab khác cùng domain (BroadcastChannel / postMessage)
-    function initLiveEventReceivers() {
-      const ingestIncomingPayload = async (payload) => {
-        if (!payload || payload.type !== 'SCHOLARVERIFY_AI_USAGE_EVENT' || !payload.aiOutput) return;
-        const nowParts = getCurrentDateTimeParts();
-        const newRecord = {
-          id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          userName: String(payload.userName || 'Sinh viên').trim(),
-          userId: String(payload.userId || '').trim(),
-          date: payload.date || nowParts.isoDate,
-          time: payload.time || nowParts.exactTime,
-          model: String(payload.model || 'ScholarVerify Worker AI'),
-          purpose: String(payload.purpose || 'Phản biện & kiểm chứng bài viết'),
-          prompt: String(payload.prompt || ''),
-          aiOutput: String(payload.aiOutput),
-          status: 'PENDING',
-          managerNote: ''
-        };
-
-        if (db && currentUser) {
-          await persistLogRecordToCloud(newRecord);
-        } else {
-          state.logs.unshift(newRecord);
+    async function syncLogsFromCloudflareWorker(silent = true) {
+      const targetUrl = normalizeWorkerUrl(state.workerUrl);
+      if (!targetUrl) return;
+      try {
+        const sep = targetUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${targetUrl}${sep}action=get_logs&t=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.logs)) {
+          state.workerSyncConnected = true;
+          const byId = new Map();
+          state.logs.forEach((item) => {
+            if (item && item.id) byId.set(item.id, item);
+          });
+          let newCount = 0;
+          data.logs.forEach((remoteItem) => {
+            if (remoteItem && remoteItem.id && remoteItem.aiOutput) {
+              if (!byId.has(remoteItem.id)) newCount++;
+              byId.set(remoteItem.id, {
+                id: remoteItem.id,
+                userName: remoteItem.userName || 'Sinh viên USSH',
+                userId: remoteItem.userId || '',
+                date: remoteItem.date || getCurrentDateTimeParts().isoDate,
+                time: remoteItem.time || '00:00:00',
+                model: remoteItem.model || 'ScholarVerify Worker AI',
+                purpose: remoteItem.purpose || '',
+                prompt: remoteItem.prompt || '',
+                aiOutput: remoteItem.aiOutput || '',
+                status: remoteItem.status || 'PENDING',
+                managerNote: remoteItem.managerNote || ''
+              });
+            }
+          });
+          state.logs = Array.from(byId.values());
           saveLocalAuditLogs(state.logs);
           renderAll();
+          if (!db || !currentUser) {
+            updateLiveSyncBadge(
+              'live',
+              `● Đồng bộ Cloudflare Worker (${state.logs.length} lượt từ mọi người dùng)`
+            );
+          }
+          if (!silent) {
+            showToast('success', `Đã đồng bộ xong! Tổng cộng ${state.logs.length} lượt sử dụng.`);
+          } else if (newCount > 0) {
+            showToast('success', `Vừa nhận thêm ${newCount} lượt dùng AI mới từ người dùng!`);
+          }
         }
-        showToast('success', `Vừa nhận lượt dùng AI trực tiếp lúc ${newRecord.time}!`);
-      };
-
-      if (typeof BroadcastChannel !== 'undefined') {
-        const channel = new BroadcastChannel('scholarverify_ai_live_audit');
-        channel.onmessage = (event) => ingestIncomingPayload(event.data);
+      } catch (err) {
+        state.workerSyncConnected = false;
+        if (!db || !currentUser) {
+          updateLiveSyncBadge('session', '● Kênh Trực Tiếp Cùng Trình Duyệt (Chờ Worker cập nhật)');
+        }
+        if (!silent) {
+          showToast('error', `Chưa lấy được dữ liệu từ Worker (${err.message}). Hãy cập nhật code worker.js mới!`);
+        }
       }
-
-      window.addEventListener('message', (event) => {
-        ingestIncomingPayload(event.data);
-      });
-
-      window.addEventListener('storage', (event) => {
-        if (event.key === LOCAL_AUDIT_LOGS_STORAGE_KEY && (!db || !currentUser)) {
-          state.logs = loadLocalAuditLogs();
-          renderAll();
-          showToast('info', 'Đã đồng bộ dữ liệu mới từ trang ScholarVerify!');
-        }
-      });
     }
 
     // =========================================================================
-    // 3. HÀM TIỆN ÍCH (FORMAT THỜI GIAN CHÍNH XÁC, ĐẾM TỪ, ESCAPE HTML, TOAST)
+    // 2. CÁC HÀM TIỆN ÍCH THỜI GIAN, CHUỖI, TOAST & SAO CHÉP AN TOÀN
     // =========================================================================
     function escapeHtml(str) {
       return String(str ?? '')
@@ -928,12 +1021,6 @@
     function countWords(text) {
       const clean = String(text || '').trim();
       return clean ? clean.split(/\s+/).length : 0;
-    }
-
-    function formatDisplayDate(isoDate) {
-      if (!isoDate || !isoDate.includes('-')) return isoDate || '--/--/----';
-      const [y, m, d] = isoDate.split('-');
-      return `${d}/${m}/${y}`;
     }
 
     function getCurrentDateTimeParts() {
@@ -951,26 +1038,35 @@
       };
     }
 
+    function formatDisplayDate(isoDate) {
+      const raw = String(isoDate || '').trim();
+      const parts = raw.split('-');
+      if (parts.length === 3) {
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+      return raw || '--/--/----';
+    }
+
     function showToast(type, message) {
       const container = document.getElementById('toast-container');
       if (!container) return;
 
-      const styles =
+      const palette =
         type === 'error'
-          ? 'bg-rose-50 border-rose-300 text-rose-800'
+          ? 'bg-rose-50 border-rose-300 text-rose-900'
           : type === 'success'
-          ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-          : 'bg-blue-50 border-blue-300 text-blue-800';
+          ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+          : 'bg-blue-50 border-blue-300 text-blue-900';
 
       const toast = document.createElement('div');
-      toast.className = `pointer-events-auto p-3 rounded-xl border shadow-lg text-xs font-semibold flex items-center justify-between gap-2 transition-opacity duration-200 ${styles}`;
-      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      toast.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border shadow-lg text-xs font-semibold leading-snug transition-opacity duration-200 ${palette}`;
+      toast.textContent = message;
       container.appendChild(toast);
 
       setTimeout(() => {
         toast.style.opacity = '0';
         setTimeout(() => toast.remove(), 220);
-      }, 3200);
+      }, 3400);
     }
 
     function copyTextSafe(text, successMsg = 'Đã sao chép vào bộ nhớ tạm!') {
@@ -989,10 +1085,12 @@
       document.body.removeChild(ta);
     }
 
-    // Cập nhật đồng hồ thời gian thực trên Header mỗi giây
+    // =========================================================================
+    // 3. ĐỒNG HỒ THỜI GIAN THỰC & BỘ NHẬN SỰ KIỆN TRỰC TIẾP TỪ INDEX.HTML
+    // =========================================================================
     function startLiveClock() {
       const tick = () => {
-        const { displayDate, exactTime } = getCurrentDateTimeParts();
+        const { exactTime, displayDate } = getCurrentDateTimeParts();
         const timeEl = document.getElementById('live-clock-time');
         const dateEl = document.getElementById('live-clock-date');
         if (timeEl) timeEl.textContent = exactTime;
@@ -1002,20 +1100,72 @@
       setInterval(tick, 1000);
     }
 
+    function ingestIncomingLiveLog(raw) {
+      if (!raw || !raw.aiOutput) return;
+      const incomingId = raw.id || `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      if (state.logs.some((item) => item.id === incomingId)) return;
+
+      const record = {
+        id: incomingId,
+        userName: raw.userName || 'Sinh viên USSH',
+        userId: raw.userId || '',
+        date: raw.date || getCurrentDateTimeParts().isoDate,
+        time: raw.time || getCurrentDateTimeParts().exactTime,
+        model: raw.model || 'ScholarVerify Worker AI',
+        purpose: raw.purpose || 'Phản biện & kiểm chứng bản nháp học thuật',
+        prompt: raw.prompt || '',
+        aiOutput: raw.aiOutput || '',
+        status: raw.status || 'PENDING',
+        managerNote: raw.managerNote || ''
+      };
+
+      state.logs.unshift(record);
+      saveLocalAuditLogs(state.logs);
+      renderAll();
+      showToast('success', `Vừa ghi nhận lượt dùng AI mới của ${record.userName} lúc ${record.time}!`);
+    }
+
+    function initLiveEventReceivers() {
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          const channel = new BroadcastChannel('scholarverify_ai_live_audit');
+          channel.onmessage = (event) => {
+            if (event.data && event.data.type === 'SCHOLARVERIFY_AI_USAGE_EVENT') {
+              ingestIncomingLiveLog(event.data);
+            }
+          };
+        }
+      } catch (e) {}
+
+      window.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'SCHOLARVERIFY_AI_USAGE_EVENT') {
+          ingestIncomingLiveLog(event.data);
+        }
+      });
+
+      window.addEventListener('storage', (event) => {
+        if (event.key === LOCAL_AUDIT_LOGS_STORAGE_KEY) {
+          state.logs = loadLocalAuditLogs();
+          renderAll();
+        }
+      });
+    }
+
     // =========================================================================
-    // 4. LỌC & SẮP XẾP DỮ LIỆU LƯỢT SỬ DỤNG
+    // 4. LỌC, SẮP XẾP DỮ LIỆU & THỐNG KÊ KPI / BIỂU ĐỒ THEO GIỜ
     // =========================================================================
     function getFilteredAndSortedLogs() {
-      const q = state.filters.search.trim().toLowerCase();
-      const dateFilter = state.filters.date;
-      const modelFilter = state.filters.model;
-      const statusFilter = state.filters.status;
+      const keyword = (state.filters.search || '').trim().toLowerCase();
+      const targetDate = (state.filters.date || '').trim();
+      const targetModel = state.filters.model || 'ALL';
+      const targetStatus = state.filters.status || 'ALL';
 
       const filtered = state.logs.filter((log) => {
-        if (dateFilter && log.date !== dateFilter) return false;
-        if (modelFilter !== 'ALL' && log.model !== modelFilter) return false;
-        if (statusFilter !== 'ALL' && log.status !== statusFilter) return false;
-        if (q) {
+        if (targetDate && log.date !== targetDate) return false;
+        if (targetModel !== 'ALL' && log.model !== targetModel) return false;
+        if (targetStatus !== 'ALL' && log.status !== targetStatus) return false;
+
+        if (keyword) {
           const haystack = [
             log.userName,
             log.userId,
@@ -1023,13 +1173,11 @@
             log.purpose,
             log.prompt,
             log.aiOutput,
-            log.managerNote,
-            log.time,
-            formatDisplayDate(log.date)
+            log.managerNote
           ]
             .join(' ')
             .toLowerCase();
-          if (!haystack.includes(q)) return false;
+          if (!haystack.includes(keyword)) return false;
         }
         return true;
       });
@@ -1038,136 +1186,121 @@
         if (state.sortBy === 'LONGEST_OUTPUT') {
           return countWords(b.aiOutput) - countWords(a.aiOutput);
         }
-        const keyA = `${a.date}T${a.time}`;
-        const keyB = `${b.date}T${b.time}`;
+        const keyA = `${a.date || ''}T${a.time || '00:00:00'}`;
+        const keyB = `${b.date || ''}T${b.time || '00:00:00'}`;
         return state.sortBy === 'OLDEST' ? keyA.localeCompare(keyB) : keyB.localeCompare(keyA);
       });
     }
 
     function clearFilters() {
-      state.filters = { search: '', date: '', model: 'ALL', status: 'ALL' };
-      const sEl = document.getElementById('filter-search');
-      const dEl = document.getElementById('filter-date');
-      const mEl = document.getElementById('filter-model');
-      const stEl = document.getElementById('filter-status');
-      if (sEl) sEl.value = '';
-      if (dEl) dEl.value = '';
-      if (mEl) mEl.value = 'ALL';
-      if (stEl) stEl.value = 'ALL';
+      state.filters = {
+        search: '',
+        date: '',
+        model: 'ALL',
+        status: 'ALL'
+      };
+      const searchEl = document.getElementById('filter-search');
+      const dateEl = document.getElementById('filter-date');
+      const modelEl = document.getElementById('filter-model');
+      const statusEl = document.getElementById('filter-status');
+      if (searchEl) searchEl.value = '';
+      if (dateEl) dateEl.value = '';
+      if (modelEl) modelEl.value = 'ALL';
+      if (statusEl) statusEl.value = 'ALL';
       renderLogsTable();
     }
 
-    // =========================================================================
-    // 5. HIỂN THỊ THỐNG KÊ KPI & BIỂU ĐỒ MẬT ĐỘ THEO GIỜ (00H - 23H)
-    // =========================================================================
     function renderDashboardAnalytics() {
+      const kpiEl = document.getElementById('kpi-section');
+      const chartEl = document.getElementById('hourly-chart-container');
+      const peakEl = document.getElementById('peak-hour-badge');
+
       const totalLogs = state.logs.length;
-      const totalOutputWords = state.logs.reduce((sum, item) => sum + countWords(item.aiOutput), 0);
-      const uniqueUsers = new Set(
-        state.logs.map((item) => `${item.userName.trim().toLowerCase()}|${item.userId.trim()}`)
-      ).size;
+      const totalWords = state.logs.reduce((acc, item) => acc + countWords(item.aiOutput), 0);
       const verifiedCount = state.logs.filter((item) => item.status === 'VERIFIED').length;
-      const flaggedCount = state.logs.filter((item) => item.status === 'FLAGGED').length;
+      const uniqueUsers = new Set(
+        state.logs.map((item) => (item.userId || item.userName || '').trim().toLowerCase()).filter(Boolean)
+      ).size;
 
-      const kpiSection = document.getElementById('kpi-section');
-      if (kpiSection) {
-        kpiSection.innerHTML = `
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-start justify-between">
-            <div>
-              <p class="text-xs font-semibold text-slate-500">Tổng lượt sử dụng AI</p>
-              <p class="text-2xl font-extrabold text-slate-900 mt-1 font-mono">${totalLogs}</p>
-              <p class="text-[11px] text-slate-500 mt-1">Ghi nhận chính xác từng giây</p>
+      if (kpiEl) {
+        kpiEl.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>Tổng lượt sử dụng AI</span>
+              <i data-lucide="layers" class="w-4 h-4 text-blue-600"></i>
             </div>
-            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-              <i data-lucide="layers" class="w-5 h-5"></i>
-            </div>
+            <div class="mt-2 font-mono text-2xl font-extrabold text-slate-900">${totalLogs}</div>
+            <div class="mt-1 text-[11px] text-slate-500">Ghi nhận trực tiếp theo thời gian thực</div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-start justify-between">
-            <div>
-              <p class="text-xs font-semibold text-slate-500">Tổng lượng bài AI trả ra</p>
-              <p class="text-2xl font-extrabold text-slate-900 mt-1 font-mono">${totalOutputWords.toLocaleString('vi-VN')} <span class="text-xs font-sans font-semibold text-slate-500">từ</span></p>
-              <p class="text-[11px] text-slate-500 mt-1">Trung bình ${totalLogs ? Math.round(totalOutputWords / totalLogs) : 0} từ / lượt</p>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>Tổng từ AI xuất ra</span>
+              <i data-lucide="file-text" class="w-4 h-4 text-indigo-600"></i>
             </div>
-            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-              <i data-lucide="file-output" class="w-5 h-5"></i>
-            </div>
+            <div class="mt-2 font-mono text-2xl font-extrabold text-slate-900">${totalWords.toLocaleString('vi-VN')}</div>
+            <div class="mt-1 text-[11px] text-slate-500">Trung bình ${totalLogs ? Math.round(totalWords / totalLogs) : 0} từ / lượt</div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-start justify-between">
-            <div>
-              <p class="text-xs font-semibold text-slate-500">Người sử dụng ghi nhận</p>
-              <p class="text-2xl font-extrabold text-slate-900 mt-1 font-mono">${uniqueUsers}</p>
-              <p class="text-[11px] text-slate-500 mt-1">Tài khoản / Sinh viên tham gia</p>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>Đã kiểm chứng nguồn</span>
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
             </div>
-            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <i data-lucide="users" class="w-5 h-5"></i>
-            </div>
+            <div class="mt-2 font-mono text-2xl font-extrabold text-emerald-700">${verifiedCount}/${totalLogs}</div>
+            <div class="mt-1 text-[11px] text-slate-500">Tỷ lệ hoàn tất đối chiếu: ${totalLogs ? Math.round((verifiedCount / totalLogs) * 100) : 0}%</div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-start justify-between">
-            <div>
-              <p class="text-xs font-semibold text-slate-500">Trạng thái kiểm duyệt</p>
-              <p class="text-2xl font-extrabold text-emerald-600 mt-1 font-mono">${verifiedCount}/${totalLogs}</p>
-              <p class="text-[11px] ${flaggedCount > 0 ? 'text-rose-600 font-semibold' : 'text-slate-500'} mt-1">
-                ${flaggedCount > 0 ? `⚠ ${flaggedCount} lượt gắn cờ rủi ro` : 'Không có lượt vi phạm'}
-              </p>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>Người dùng ghi nhận</span>
+              <i data-lucide="users" class="w-4 h-4 text-amber-600"></i>
             </div>
-            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-              <i data-lucide="shield-check" class="w-5 h-5"></i>
-            </div>
+            <div class="mt-2 font-mono text-2xl font-extrabold text-slate-900">${uniqueUsers}</div>
+            <div class="mt-1 text-[11px] text-slate-500">Sinh viên / Tài khoản thực tế</div>
           </div>
         `;
       }
 
-      // Tính toán mật độ theo từng giờ 00..23
-      const hourCounts = new Array(24).fill(0);
+      const hourlyCounts = new Array(24).fill(0);
       state.logs.forEach((log) => {
         const hourPart = parseInt(String(log.time || '').split(':')[0], 10);
-        if (!isNaN(hourPart) && hourPart >= 0 && hourPart <= 23) {
-          hourCounts[hourPart]++;
+        if (!Number.isNaN(hourPart) && hourPart >= 0 && hourPart <= 23) {
+          hourlyCounts[hourPart]++;
         }
       });
 
-      const maxCount = Math.max(...hourCounts, 1);
+      const maxCount = Math.max(...hourlyCounts, 0);
       let peakHour = -1;
-      let peakVal = 0;
-      hourCounts.forEach((cnt, hr) => {
-        if (cnt > peakVal) {
-          peakVal = cnt;
+      hourlyCounts.forEach((cnt, hr) => {
+        if (cnt > 0 && (peakHour === -1 || cnt > hourlyCounts[peakHour])) {
           peakHour = hr;
         }
       });
 
-      const peakBadge = document.getElementById('peak-hour-badge');
-      if (peakBadge) {
-        peakBadge.textContent =
-          peakHour >= 0 && peakVal > 0
-            ? `Cao điểm: ${String(peakHour).padStart(2, '0')}:00–${String(peakHour).padStart(2, '0')}:59 (${peakVal} lượt)`
-            : 'Cao điểm: Chưa có dữ liệu';
+      if (peakEl) {
+        peakEl.textContent =
+          peakHour !== -1
+            ? `Cao điểm: ${String(peakHour).padStart(2, '0')}:00 (${hourlyCounts[peakHour]} lượt)`
+            : 'Cao điểm: --:--';
       }
 
-      const chartEl = document.getElementById('hourly-chart-container');
       if (chartEl) {
         chartEl.innerHTML = `
-          <div class="grid grid-cols-12 sm:grid-cols-24 gap-1 sm:gap-1.5 items-end h-28 pt-4 px-1 bg-slate-50 rounded-xl border border-slate-100">
-            ${hourCounts
+          <div class="grid grid-cols-12 sm:grid-cols-24 gap-1 items-end h-28 pt-4">
+            ${hourlyCounts
               .map((cnt, hr) => {
-                const heightPct = cnt === 0 ? 6 : Math.max(18, Math.round((cnt / maxCount) * 100));
-                const isPeak = cnt > 0 && hr === peakHour;
-                const barColor =
-                  cnt === 0
-                    ? 'bg-slate-200'
-                    : isPeak
-                    ? 'bg-amber-500'
-                    : 'bg-blue-500 hover:bg-blue-600';
+                const heightPct = maxCount > 0 ? Math.max(cnt > 0 ? 18 : 6, Math.round((cnt / maxCount) * 100)) : 6;
+                const barColor = cnt > 0 ? 'bg-blue-600 hover:bg-blue-700' : 'bg-slate-100';
                 return `
-                  <div class="flex flex-col items-center justify-end h-full group relative" title="${String(hr).padStart(2, '0')}h: ${cnt} lượt sử dụng">
-                    <span class="text-[9px] font-mono font-bold text-slate-600 mb-0.5 ${cnt === 0 ? 'opacity-0' : ''}">
+                  <div class="flex flex-col items-center gap-1 group" title="${String(hr).padStart(2, '0')}:00 — ${cnt} lượt">
+                    <span class="font-mono text-[9px] font-bold ${cnt > 0 ? 'text-blue-700' : 'text-transparent'}">
                       ${cnt}
                     </span>
-                    <div class="w-full rounded-t transition-all duration-300 ${barColor}" style="height: ${heightPct}%"></div>
-                    <span class="text-[9px] font-mono text-slate-400 mt-1">${String(hr).padStart(2, '0')}</span>
+                    <div class="w-full h-16 flex items-end justify-center">
+                      <div class="w-full max-w-[14px] rounded-t ${barColor} transition-all" style="height: ${heightPct}%;"></div>
+                    </div>
+                    <span class="font-mono text-[9px] text-slate-400">${String(hr).padStart(2, '0')}</span>
                   </div>
                 `;
               })
@@ -1638,6 +1771,16 @@
       if (!log) return;
       log.status = newStatus;
 
+      if (state.workerUrl) {
+        try {
+          await fetch(state.workerUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+            body: JSON.stringify({ action: 'update_log', log: { id, status: newStatus } })
+          });
+        } catch (e) {}
+      }
+
       if (db && currentUser) {
         const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'ai_usage_logs', id);
         await updateDoc(docRef, { status: newStatus });
@@ -1685,6 +1828,15 @@
         'Toàn bộ các lượt sử dụng AI hiện tại sẽ bị xóa sạch để bạn nhập dữ liệu mới từ đầu.';
       const btn = document.getElementById('confirm-modal-action-btn');
       btn.onclick = async () => {
+        if (state.workerUrl) {
+          try {
+            await fetch(state.workerUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+              body: JSON.stringify({ action: 'clear_logs' })
+            });
+          } catch (e) {}
+        }
         if (db && currentUser) {
           const allIds = state.logs.map((item) => item.id);
           await Promise.all(allIds.map((docId) => removeLogRecordFromCloud(docId)));
@@ -1705,12 +1857,33 @@
     }
 
     function openDeployGuideModal() {
+      const wInput = document.getElementById('worker-url-config-input');
+      if (wInput) wInput.value = state.workerUrl;
       document.getElementById('deploy-guide-modal').classList.remove('hidden');
       refreshLucideIcons();
     }
 
     function closeDeployGuideModal() {
       document.getElementById('deploy-guide-modal').classList.add('hidden');
+    }
+
+    async function handleSaveWorkerUrlConfig() {
+      const wInput = document.getElementById('worker-url-config-input');
+      const normalized = normalizeWorkerUrl(wInput ? wInput.value : '');
+      if (!normalized) {
+        showToast('error', 'Vui lòng nhập URL Cloudflare Worker hợp lệ!');
+        return;
+      }
+      state.workerUrl = normalized;
+      try {
+        const raw = localStorage.getItem(AI_CONFIG_STORAGE_KEY);
+        const prev = raw ? JSON.parse(raw) : {};
+        localStorage.setItem(AI_CONFIG_STORAGE_KEY, JSON.stringify({ ...prev, workerUrl: normalized }));
+      } catch (e) {}
+      const workerUrlSpan = document.getElementById('active-worker-url-text');
+      if (workerUrlSpan) workerUrlSpan.textContent = normalized;
+      closeDeployGuideModal();
+      await syncLogsFromCloudflareWorker(false);
     }
 
     function openLinkedWorkspaceTab() {
@@ -1941,7 +2114,9 @@
       openDeployGuideModal,
       closeDeployGuideModal,
       openLinkedWorkspaceTab,
-      handleConnectCustomFirebase
+      handleConnectCustomFirebase,
+      handleSaveWorkerUrlConfig,
+      syncLogsFromCloudflareWorker
     });
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -1950,6 +2125,8 @@
       initLiveEventReceivers();
       initCloudLiveConnection();
       renderAll();
+      syncLogsFromCloudflareWorker(true);
+      setInterval(() => syncLogsFromCloudflareWorker(true), 5000);
     });
   </script>
 </body>
